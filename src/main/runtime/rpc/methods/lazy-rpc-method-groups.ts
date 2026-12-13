@@ -119,6 +119,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       (await import('./paired-server-asks/paired-server-asks-methods')).PAIRED_SERVER_ASKS_METHODS
   ),
   group(['reference.'], async () => (await import('./reference/reference')).REFERENCE_METHODS),
+  // ORCA-ORIGIN: agentes de projeto do fork (perfis em .orca/agents, apelidos de conta, roteamento
+  // e fila de fallback). Lazy para não pesar no boot de quem não usa; ver src/shared/project-agents/README.md.
+  group(
+    ['projectAgents.'],
+    async () => (await import('./project-agents/project-agents-methods')).PROJECT_AGENTS_METHODS,
+    { streamingNames: ['projectAgents.subscribe'] }
+  ),
   group(
     [],
     async () => (await import('./workspaces/worktree-archive-methods')).WORKTREE_ARCHIVE_METHODS,

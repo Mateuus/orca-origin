@@ -70,6 +70,24 @@ import {
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
+  ProjectAgentsAgentParams,
+  ProjectAgentsAliasBindParams,
+  ProjectAgentsAliasParams,
+  ProjectAgentsAliasUnbindParams,
+  ProjectAgentsCreateParams,
+  ProjectAgentsDeleteParams,
+  ProjectAgentsFallbackActionParams,
+  ProjectAgentsInstructionsApplyParams,
+  ProjectAgentsInstructionsPlanParams,
+  ProjectAgentsLaunchParams,
+  ProjectAgentsLaunchPreviewParams,
+  ProjectAgentsRepoParams,
+  ProjectAgentsSaveParams,
+  ProjectAgentsSetOrchestratorParams,
+  ProjectAgentsSetProjectStateParams,
+  ProjectAgentsSubscribeParams
+} from '../project-agents/project-agent-rpc-schemas'
+import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
 } from '../remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
@@ -2339,6 +2357,25 @@ export const RPC_PARAMS_BY_METHOD = {
   'project.listSecretBindings': ProjectSecretBindingsList,
   'project.setSecretBinding': ProjectSecretBindingSet,
   'project.update': ProjectUpdate,
+  'projectAgents.aliasBind': ProjectAgentsAliasBindParams,
+  'projectAgents.aliasCreate': ProjectAgentsAliasParams,
+  'projectAgents.aliasDelete': ProjectAgentsAliasParams,
+  'projectAgents.aliasUnbind': ProjectAgentsAliasUnbindParams,
+  'projectAgents.aliases': null,
+  'projectAgents.createProfile': ProjectAgentsCreateParams,
+  'projectAgents.deleteProfile': ProjectAgentsDeleteParams,
+  'projectAgents.fallbackAction': ProjectAgentsFallbackActionParams,
+  'projectAgents.instructionsApply': ProjectAgentsInstructionsApplyParams,
+  'projectAgents.instructionsPlan': ProjectAgentsInstructionsPlanParams,
+  'projectAgents.launch': ProjectAgentsLaunchParams,
+  'projectAgents.launchPreview': ProjectAgentsLaunchPreviewParams,
+  'projectAgents.readProfile': ProjectAgentsAgentParams,
+  'projectAgents.saveProfile': ProjectAgentsSaveParams,
+  'projectAgents.sessions': ProjectAgentsRepoParams,
+  'projectAgents.setOrchestrator': ProjectAgentsSetOrchestratorParams,
+  'projectAgents.setProjectState': ProjectAgentsSetProjectStateParams,
+  'projectAgents.snapshot': ProjectAgentsRepoParams,
+  'projectAgents.subscribe': ProjectAgentsSubscribeParams,
   'projectGroup.checkHooks': ProjectGroupHooksCheck,
   'projectGroup.create': ProjectGroupCreate,
   'projectGroup.delete': ProjectGroupSelector,

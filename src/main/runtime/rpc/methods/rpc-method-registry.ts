@@ -52,6 +52,8 @@ import { MOBILE_WEB_BUNDLE_METHODS } from './mobile-delivery/mobile-web-bundle'
 import { ORCHESTRATION_METHODS } from './orchestration/orchestration'
 import { PAIRED_SERVER_ASKS_METHODS } from './paired-server-asks/paired-server-asks-methods'
 import { REFERENCE_METHODS } from './reference/reference'
+// ORCA-ORIGIN: agentes de projeto do fork; carregados sob demanda pelo grupo lazy `projectAgents.`.
+import { PROJECT_AGENTS_METHODS } from './project-agents/project-agents-methods'
 import { BROWSER_CORE_METHODS } from './browser/browser-core'
 import { BROWSER_IDENTITY_METHODS } from './browser/browser-identity-rpc'
 import { BROWSER_EXTRA_METHODS } from './browser/browser-extras'
@@ -109,6 +111,8 @@ const CORE_RPC_METHODS = [
   ...AGENT_CLI_UPDATE_METHODS,
   ...PAIRED_SERVER_ASKS_METHODS,
   ...REFERENCE_METHODS,
+  // ORCA-ORIGIN: agentes de projeto (ver lazy-rpc-method-groups.ts).
+  ...PROJECT_AGENTS_METHODS,
   ...ORCAD_MIGRATION_METHODS,
   ...WORKSPACE_CLEANUP_RUNNER_METHODS,
   ...WORKSPACE_CLEANUP_SCAN_METHODS,
