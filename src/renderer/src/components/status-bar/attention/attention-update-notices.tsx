@@ -7,6 +7,7 @@ import type { SkillUpdateRun } from '../../skills/freshness/skill-update-run-sto
 import { updatedSkillsLabel } from '../../skills/freshness/skill-plan-op-copy'
 import type { AgentCliUpdateHostRow } from '../../../../../shared/agent-launch/installation/agent-cli-update-runs'
 import type { AttentionUpdateFact } from './attention-summary'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 export type AttentionUpdateId = 'app' | 'servers' | 'wsl-runtime' | 'skills'
 
@@ -47,7 +48,8 @@ export function appUpdateNotice(
       tooltip: t(
         'auto.components.status.bar.UpdateStatusSegment.248ee5d8ef',
         'Orca v{{value0}} downloading… {{value1}}%',
-        { value0: status.version, value1: pct }
+        // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+        { value0: formatOriginVersionLabel(status.version), value1: pct }
       ),
       attention: false,
       count: 1
@@ -97,7 +99,8 @@ export function appUpdateNotice(
       tooltip: t(
         'auto.components.status.bar.UpdateStatusSegment.9d13213a56',
         'Orca v{{value0}} ready to install',
-        { value0: readyVersion }
+        // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+        { value0: formatOriginVersionLabel(readyVersion) }
       ),
       attention: false,
       count: 1

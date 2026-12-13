@@ -16,6 +16,7 @@ import {
   hasFeedbackTextSavedForRestart,
   takeFeedbackTextSavedForRestart
 } from './feedback-update-prompt'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 type FeedbackUpdatePromptDialogProps = {
   hasImages: boolean
@@ -101,7 +102,8 @@ export function FeedbackUpdatePromptDialog({
             {t(
               'auto.components.sidebar.SidebarFeedbackDialog.updateFirstDescription',
               'New version {{version}} is out and may already fix this.',
-              { version: shownVersion }
+              // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+              { version: formatOriginVersionLabel(shownVersion) }
             )}
           </DialogDescription>
         </DialogHeader>

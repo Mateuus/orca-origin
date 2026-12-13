@@ -544,11 +544,13 @@ describe('resolveRemoteServerReleaseTarget', () => {
     let cappedPage = 0
     mainHttpFetchMock.mockImplementation(async (url: string) => {
       if (url.endsWith('/releases.atom')) {
-        return atomFeed('v1.4.295', new Date(NOW - DAY_MS).toISOString())
+        // ORCA-ORIGIN: as tags do fork levam -origin.
+        return atomFeed('v1.4.295-origin', new Date(NOW - DAY_MS).toISOString())
       }
       cappedPage += 1
       const pageEntries = Array.from({ length: 20 }, (_, i) => ({
-        tag_name: `v1.4.${304 - ((cappedPage - 1) * 20 + i)}`,
+        // ORCA-ORIGIN: as tags do fork levam -origin.
+        tag_name: `v1.4.${304 - ((cappedPage - 1) * 20 + i)}-origin`,
         published_at: new Date(NOW - DAY_MS).toISOString(),
         assets: [{ name: 'latest-linux.yml' }, { name: 'latest-linux-arm64.yml' }]
       }))
@@ -574,7 +576,8 @@ describe('resolveRemoteServerReleaseTarget', () => {
     })
     expect(cappedCheck).toEqual({
       kind: 'forward',
-      params: { targetTag: 'v1.4.205' },
+      // ORCA-ORIGIN: as tags do fork levam -origin.
+      params: { targetTag: 'v1.4.205-origin' },
       validatedRuntimeId: 'rt_1'
     })
     const cappedInstall = await enforceRemoteServerUpdaterPolicy({
@@ -721,10 +724,11 @@ describe('resolveHostPinnedRemoteTarget', () => {
         // Verify age lookup uses a no-op manifest probe rather than probing unrelated manifests.
         const probeResult = await opts?.probeManifestStatus?.('v2.1.4')
         ageProbeCalled = probeResult?.readiness === 'ready'
+        // ORCA-ORIGIN: a tag oficial pedida (v2.1.5) vira a tag do fork (v2.1.5-origin).
         return {
-          tags: ['v2.1.5'],
+          tags: ['v2.1.5-origin'],
           state: 'ready',
-          releaseDelay: { heldRelease: null, isTagOldEnough: (tag) => tag === 'v2.1.5' }
+          releaseDelay: { heldRelease: null, isTagOldEnough: (tag) => tag === 'v2.1.5-origin' }
         }
       },
       probeManifest: async (tag) => {
@@ -733,7 +737,7 @@ describe('resolveHostPinnedRemoteTarget', () => {
       }
     })
     expect(ageProbeCalled).toBe(true)
-    expect(manifestProbes).toEqual(['v2.1.5'])
+    expect(manifestProbes).toEqual(['v2.1.5-origin'])
     expect(result.kind).toBe('ready')
   })
 

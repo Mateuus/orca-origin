@@ -10,6 +10,7 @@ import {
 } from './arguments/args'
 import { specPaths } from './discovery/command-spec'
 import { readOrcaCliVersion } from './cli-version'
+import { formatOriginVersionLabel } from '../shared/origin/origin-version-label'
 import { dispatch } from './dispatch/dispatch'
 import {
   resolveEnvironmentSelectorForStore,
@@ -60,7 +61,8 @@ export async function runCliMain(
       process.exitCode = 1
       return
     }
-    process.stdout.write(`${version}\n`)
+    // ORCA-ORIGIN: o nome da versão do fork leva -origin (a versão técnica não muda).
+    process.stdout.write(`${formatOriginVersionLabel(version)}\n`)
     return
   }
   if (argv[0] === 'agent-teams-tmux') {

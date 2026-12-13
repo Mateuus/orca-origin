@@ -3,6 +3,7 @@ import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
 import { getPlatformManifestStatus, type PlatformManifestStatus } from './updater-release-readiness'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { isHeldForDaemonProtocol } from './updater-daemon-protocol-hold'
+import { stripOriginVersionLabel } from '../../../shared/origin/origin-version-label'
 
 import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import {
@@ -20,7 +21,8 @@ const MAX_MANIFEST_PROBE_CANDIDATES = 6
 const ABANDONED_RELEASE_AGE_MS = 24 * 60 * 60 * 1000
 
 export function normalizeTagToVersion(tag: string): string {
-  return tag.replace(/^v/i, '')
+  // ORCA-ORIGIN: tags do fork são v<versão>-origin; a versão técnica não leva o sufixo.
+  return stripOriginVersionLabel(tag.replace(/^v/i, ''))
 }
 
 type ReleaseFeedTag = DatedReleaseTag

@@ -92,12 +92,15 @@ fi
 if ! printf '%s' "$TARGET" | grep -Eq "$STABLE_TAG"; then
   echo "Aviso: '$TARGET' nao e uma tag estavel; o updater trata qualquer '-' como RC." >&2
 fi
-current="$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$PATCH_BRANCH" 2>/dev/null || true)"
+# As tags de release do fork (v<versao>-origin) apontam para commits da propria origin-patches;
+# a base do rebase e sempre a tag do upstream, entao elas ficam fora do describe.
+current="$(git describe --tags --match 'v[0-9]*' --exclude '*-origin' --abbrev=0 "$PATCH_BRANCH" 2>/dev/null || true)"
 if [ -z "$current" ]; then
   fail "Nao achei a tag base de '$PATCH_BRANCH' (git describe)."
   exit 1
 fi
-release_branch="release/$TARGET"
+# Nome da versao do fork = <versao oficial>-origin (ORIGIN_VERSION_LABEL_SUFFIX); a versao tecnica nao muda.
+release_branch="release/$TARGET-origin"
 already_rebased=0
 if [ "$current" = "$TARGET" ]; then
   if git rev-parse --verify --quiet "refs/heads/$release_branch" >/dev/null; then
@@ -202,6 +205,6 @@ Sync concluido: $PATCH_BRANCH agora esta sobre $TARGET (backup em $backup).
 Revise e publique voce mesmo (este script nunca faz push):
   git push --force-with-lease origin $PATCH_BRANCH
   git push origin $release_branch
-Depois, para gerar o release (confirme antes):
+Depois, para gerar o release $TARGET-origin (confirme antes):
   gh workflow run origin-release.yml --ref $release_branch -R Mateuus/orca-origin
 EOF

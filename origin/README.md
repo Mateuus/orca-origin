@@ -15,9 +15,20 @@ O que muda em relação ao Orca oficial:
   valem sobre o modelo configurado no agente.
 - **Identidade própria**: instala e roda ao lado do Orca oficial (veja abaixo).
 
-A versão do Orca Origin é sempre **igual à tag do Orca oficial** em que ele se baseia
-(ex.: Orca Origin 1.4.308 = Orca 1.4.308 + commits do fork). Não use sufixo com `-`: o updater
-trata qualquer `-` como RC.
+### Versão e nome da versão
+
+- **Versão técnica** = sempre **igual à do Orca oficial** em que o fork se baseia (ex.: `1.4.308`).
+  É a do `package.json`, a que vai no `latest.yml`/`stable.yml`, a que o updater compara e a que
+  vai nos protocolos com o celular e os servidores. Não mude: o updater trata qualquer `-` como RC
+  e, no semver, `1.4.308-origin` < `1.4.308`.
+- **Nome da versão** = `<versão oficial>-origin` (ex.: `1.4.308-origin`). É o que aparece para quem
+  usa o app (Configurações, Sobre, cartões e avisos de atualização, relatório de falha,
+  `orca --version`), a tag do release (`v1.4.308-origin`), o título do release
+  (`Orca Origin 1.4.308-origin`) e a branch de release (`release/v1.4.308-origin`).
+- O sufixo mora num ponto só: `ORIGIN_VERSION_LABEL_SUFFIX` em
+  `src/shared/origin/origin-product-identity.ts`; `formatOriginVersionLabel` e
+  `formatOriginReleaseTag` (`src/shared/origin/origin-version-label.ts`) montam o nome e a tag. O
+  updater remove o sufixo ao ler as tags do fork (`normalizeTagToVersion`).
 
 ## Convivência com o Orca oficial
 
@@ -97,7 +108,7 @@ isso o fork não faz merge da `main`. O modelo é:
 - `origin-patches` = tag de release do oficial + commits do fork por cima;
 - a cada release novo, os commits do fork são **reaplicados** sobre a tag nova:
   `git rebase --onto <tag nova> <tag atual> origin-patches`;
-- `release/vX.Y.Z` = foto da `origin-patches` usada para gerar o release.
+- `release/vX.Y.Z-origin` = foto da `origin-patches` usada para gerar o release `vX.Y.Z-origin`.
 
 Na raiz do repositório, na branch `origin-patches`, com a árvore limpa:
 
@@ -118,7 +129,8 @@ O script:
 2. `git fetch upstream --tags --prune --force` e `git fetch origin --no-tags` (as tags locais
    espelham as do oficial);
 3. escolhe o alvo (argumento ou a maior tag `vX.Y.Z`) e a base atual
-   (`git describe --tags --match 'v[0-9]*' --abbrev=0 origin-patches`); sai se já estiver nela;
+   (`git describe --tags --match 'v[0-9]*' --exclude '*-origin' --abbrev=0 origin-patches`; as tags
+   `-origin` do próprio fork ficam de fora); sai se já estiver nela;
 4. cria `backup/origin-patches-<data>` e roda o rebase;
 5. em conflito, lista os arquivos e sai com código 2. Resolva (o marcador `ORCA-ORIGIN` explica
    cada mudança do fork), `git add`, `git rebase --continue` e **rode o script de novo**: ele vê
@@ -128,13 +140,13 @@ O script:
    `verify-origin-identity`, `tc:node`/`tc:web`/`tc:cli`, oxlint nos arquivos do fork e os testes
    do updater (com `ORCA_BACKGROUND_LAUNCH=1`). Falhou: corrija com commits novos e rode de novo
    (código 3);
-7. cria `release/vX.Y.Z` e **só imprime** os comandos de push. Ele nunca faz push.
+7. cria `release/vX.Y.Z-origin` e **só imprime** os comandos de push. Ele nunca faz push.
 
 Depois, você mesmo:
 
 ```powershell
 git push --force-with-lease origin origin-patches
-git push origin release/vX.Y.Z
+git push origin release/vX.Y.Z-origin
 ```
 
 ## Instalação de dependências no Windows
@@ -190,16 +202,18 @@ O app atualiza a partir de `https://github.com/Mateuus/orca-origin/releases/late
 Cada release precisa ter: `orca-origin-windows-setup.exe`, `orca-origin-windows-setup.exe.blockmap`,
 `latest.yml`, `stable.yml` (cópia do `latest.yml`: o app no Windows lê o `stable.yml`),
 `orca-origin-linux.AppImage` e `latest-linux.yml`. O release tem que estar **publicado** (não
-draft nem prerelease), com a tag `vX.Y.Z` igual à versão do `package.json`.
+draft nem prerelease), com a tag `vX.Y.Z-origin` (versão do `package.json` + `-origin`) e o
+título `Orca Origin X.Y.Z-origin`. O feed `releases/latest/download/stable.yml` não depende do nome
+da tag: ele segue o release marcado como _latest_, e o app lê a versão técnica de dentro do yml.
 
 Passos (confirme cada um antes):
 
-1. Rode o sync (acima) e confira que ele terminou sem erros e criou `release/vX.Y.Z`.
+1. Rode o sync (acima) e confira que ele terminou sem erros e criou `release/vX.Y.Z-origin`.
 2. Publique as branches: `git push --force-with-lease origin origin-patches` e
-   `git push origin release/vX.Y.Z`.
+   `git push origin release/vX.Y.Z-origin`.
 3. Dispare o workflow manual na branch de release:
    ```powershell
-   gh workflow run origin-release.yml --ref release/vX.Y.Z -R Mateuus/orca-origin
+   gh workflow run origin-release.yml --ref release/vX.Y.Z-origin -R Mateuus/orca-origin
    gh run watch -R Mateuus/orca-origin
    ```
    Ele gera Windows x64 e AppImage Linux x64 sem assinatura, cria o `stable.yml` e publica o
@@ -207,16 +221,16 @@ Passos (confirme cada um antes):
    refazer um release que já existe (apague-o à mão se precisar).
 4. No Orca Origin instalado, Configurações > Sobre > procurar atualizações.
 
-Sobre a tag: se o repositório do fork for um fork do GitHub, ele pode já ter a tag `vX.Y.Z` do
-oficial. O release reaproveita a tag existente (o workflow avisa); os arquivos do updater são os
-do fork, só o "Source code" anexado pelo GitHub será o da tag oficial.
+Sobre a tag: como a tag do fork é `vX.Y.Z-origin`, ela não colide com a tag `vX.Y.Z` do oficial
+que um fork do GitHub costuma herdar. Se a `vX.Y.Z-origin` já existir em outro commit, o workflow
+avisa e reaproveita a tag (o "Source code" anexado pelo GitHub será o dela).
 
 Release manual (sem workflow), com os arquivos gerados localmente:
 
 ```powershell
 Copy-Item dist\latest.yml dist\stable.yml
-gh release create vX.Y.Z dist\orca-origin-windows-setup.exe dist\orca-origin-windows-setup.exe.blockmap `
-  dist\latest.yml dist\stable.yml -R Mateuus/orca-origin --title "Orca Origin X.Y.Z" --notes "Baseado no Orca vX.Y.Z" --latest
+gh release create vX.Y.Z-origin dist\orca-origin-windows-setup.exe dist\orca-origin-windows-setup.exe.blockmap `
+  dist\latest.yml dist\stable.yml -R Mateuus/orca-origin --title "Orca Origin X.Y.Z-origin" --notes "Baseado no Orca vX.Y.Z" --latest
 ```
 
 ## Desativar os workflows do Orca oficial no fork

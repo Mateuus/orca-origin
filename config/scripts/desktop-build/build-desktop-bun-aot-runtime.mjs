@@ -86,6 +86,8 @@ const bundledWorkerEntries = [
 ]
 
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+// ORCA-ORIGIN: `orca --version` do fork imprime <versão>-origin (src/shared/origin/origin-version-label.ts).
+const cliVersionLabel = `${cliVersion}-origin`
 
 const buildHashPath = join(outDir, '.build-hash')
 const sha256Path = `${runtimeBinPath}.sha256`
@@ -232,9 +234,9 @@ try {
       }
 
       const directVer = runProbe('orca-runtime --version', ['--version'], orderEnv('cli'))
-      if (directVer.res.stdout.trim() !== cliVersion) {
+      if (directVer.res.stdout.trim() !== cliVersionLabel) {
         throw new Error(
-          `orca-runtime --version mismatch: expected ${cliVersion}, got ${directVer.res.stdout.trim()}`
+          `orca-runtime --version mismatch: expected ${cliVersionLabel}, got ${directVer.res.stdout.trim()}`
         )
       }
       const cliVer = runProbe('orca-runtime --orca-internal-child cli --version', [
@@ -242,9 +244,9 @@ try {
         'cli',
         '--version'
       ])
-      if (cliVer.res.stdout.trim() !== cliVersion) {
+      if (cliVer.res.stdout.trim() !== cliVersionLabel) {
         throw new Error(
-          `internal cli --version mismatch: expected ${cliVersion}, got ${cliVer.res.stdout.trim()}`
+          `internal cli --version mismatch: expected ${cliVersionLabel}, got ${cliVer.res.stdout.trim()}`
         )
       }
       const daemonCheck = runProbe(

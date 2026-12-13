@@ -3,6 +3,7 @@ import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import type { UpdateStatusRowModel } from './update-status-row-model'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 /** The text kept behind the About status row's "Show details", or null when there is none. */
 export function detailsText(
@@ -51,7 +52,8 @@ export function detailsText(
             'macosUpdateRequirement.settingsStatus',
             'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
             {
-              version: status.unsupportedSystemUpdate.version,
+              // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+              version: formatOriginVersionLabel(status.unsupportedSystemUpdate.version),
               macos: status.unsupportedSystemUpdate.minimumMacosVersion
             }
           )
@@ -61,7 +63,8 @@ export function detailsText(
         ? t(
             'auto.components.settings.GeneralUpdateSettingsSection.externallyManagedVersionAvailable',
             'Version {{version}} is available. Update Orca through your system package manager — Orca cannot install this release itself.',
-            { version: status.version }
+            // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+            { version: formatOriginVersionLabel(status.version) }
           )
         : null
   }

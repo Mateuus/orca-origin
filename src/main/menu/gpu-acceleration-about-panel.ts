@@ -1,4 +1,5 @@
 import { translateMain } from '../i18n/main-i18n'
+import { formatOriginVersionLabel } from '../../shared/origin/origin-version-label'
 export type GpuAccelerationAboutPanelOptions = {
   appName: string
   appVersion: string
@@ -46,7 +47,8 @@ export function createGpuAccelerationAboutPanelOptions({
   })
   return {
     applicationName: appName,
-    applicationVersion: appVersion,
+    // ORCA-ORIGIN: versão exibida no Sobre com o sufixo -origin.
+    applicationVersion: formatOriginVersionLabel(appVersion),
     ...(platform === 'linux' ? { copyright: status } : { credits: status })
   }
 }

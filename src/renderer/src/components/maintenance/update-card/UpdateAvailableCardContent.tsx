@@ -4,6 +4,7 @@ import { NoticeCloseButton } from '../../ui/notice-close-button'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 function isAnimatedGif(url: string | undefined): boolean {
   return typeof url === 'string' && url.toLowerCase().endsWith('.gif')
@@ -139,7 +140,8 @@ export function UpdateAvailableSimpleContent({
       </h3>
       <p className="text-sm text-muted-foreground">
         {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
-          value0: version
+          // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+          value0: formatOriginVersionLabel(version)
         })}
       </p>
       {externallyManaged ? (

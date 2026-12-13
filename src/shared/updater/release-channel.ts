@@ -1,5 +1,6 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
 import { DESKTOP_UPDATE_REPO } from '../origin/origin-product-identity'
+import { formatOriginReleaseTag, stripOriginVersionLabel } from '../origin/origin-version-label'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'adhoc'
 
@@ -100,7 +101,8 @@ export function getDesktopReleaseRepoForChannel(_channel: ReleaseChannel): strin
 }
 
 export function normalizeTagToVersion(tag: string): string {
-  return tag.replace(/^v/i, '')
+  // ORCA-ORIGIN: tags do fork são v<versão>-origin; a versão técnica não leva o sufixo.
+  return stripOriginVersionLabel(tag.replace(/^v/i, ''))
 }
 
 /** Timestamp versions prevent electron-updater treating successive builds as identical (1.4.160-hourly.202607281400). */
@@ -171,10 +173,10 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
 /** Dev tags need their publishing repo or links 404. Missing versions use the releases list; latest can fail during GitHub API degradation. */
 export function getReleaseNotesUrlForVersion(version: string | null): string {
   const channel = version ? getVersionChannel(version) : null
-  // ORCA-ORIGIN: notas de release apontam para o release do fork.
+  // ORCA-ORIGIN: notas de release apontam para o release do fork (tag v<versão>-origin).
   const repo = channel ? getDesktopReleaseRepoForChannel(channel) : DESKTOP_UPDATE_REPO
   return version
-    ? `https://github.com/${repo}/releases/tag/v${normalizeTagToVersion(version)}`
+    ? `https://github.com/${repo}/releases/tag/${formatOriginReleaseTag(normalizeTagToVersion(version))}`
     : `https://github.com/${repo}/releases`
 }
 
