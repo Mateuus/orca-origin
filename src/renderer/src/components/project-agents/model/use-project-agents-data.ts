@@ -14,6 +14,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { subscribeProjectAgentEvents } from './project-agents-subscription'
 import { projectAgentsTargetForRepo, useStableProjectAgentsTarget } from './project-agents-target'
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 export type ProjectAgentsLoadState =
   | { status: 'no-project' }
@@ -68,33 +69,38 @@ export function useProjectAgentsData(repo: Repo | null): ProjectAgentsData {
       if (mode === 'user') {
         setRefreshing(true)
       }
-      try {
-        const [snapshot, nextAliases] = await Promise.all([
-          client.snapshot(repoId),
-          // Sem apelidos o resto da página ainda funciona; o seletor de conta só fica vazio.
-          client.aliases().catch(() => null)
-        ])
-        if (generation === snapshotGeneration.current) {
-          setLoad({ status: 'ready', snapshot })
-          setAliases(nextAliases)
-        }
-      } catch (error) {
-        if (generation !== snapshotGeneration.current) {
-          return
-        }
-        // Com dados na tela, uma releitura que falha não os apaga; só o pedido do usuário avisa.
-        if (hasSnapshotRef.current && mode !== 'initial') {
-          if (mode === 'user') {
-            toast.error(refreshFailedLabel, { description: errorMessage(error) })
+      await runThenSettle(
+        async () => {
+          try {
+            const [snapshot, nextAliases] = await Promise.all([
+              client.snapshot(repoId),
+              // Sem apelidos o resto da página ainda funciona; o seletor de conta só fica vazio.
+              client.aliases().catch(() => null)
+            ])
+            if (generation === snapshotGeneration.current) {
+              setLoad({ status: 'ready', snapshot })
+              setAliases(nextAliases)
+            }
+          } catch (error) {
+            if (generation !== snapshotGeneration.current) {
+              return
+            }
+            // Com dados na tela, uma releitura que falha não os apaga; só o pedido do usuário avisa.
+            if (hasSnapshotRef.current && mode !== 'initial') {
+              if (mode === 'user') {
+                toast.error(refreshFailedLabel, { description: errorMessage(error) })
+              }
+              return
+            }
+            setLoad({ status: 'error', message: errorMessage(error) })
           }
-          return
+        },
+        () => {
+          if (generation === snapshotGeneration.current) {
+            setRefreshing(false)
+          }
         }
-        setLoad({ status: 'error', message: errorMessage(error) })
-      } finally {
-        if (generation === snapshotGeneration.current) {
-          setRefreshing(false)
-        }
-      }
+      )
     },
     [client, repoId, refreshFailedLabel]
   )

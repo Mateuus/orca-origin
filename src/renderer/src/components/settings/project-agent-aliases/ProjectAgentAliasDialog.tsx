@@ -34,6 +34,7 @@ import {
   projectAgentProviderLabel
 } from '../../project-agents/model/project-agent-labels'
 import type { ProjectAgentAliasBinding } from './ProjectAgentAliasesView'
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 export type ProjectAgentAliasDialogRequest = { mode: 'create' } | { mode: 'bind'; alias: string }
 
@@ -122,17 +123,22 @@ function AliasDialogBody({
     setSubmitting(true)
     onBusy(true)
     setFailure(null)
-    try {
-      await onSubmit({
-        name: trimmed,
-        binding: accountId ? { provider, environment, accountId } : null
-      })
-    } catch (error) {
-      setFailure(errorMessage(error))
-    } finally {
-      setSubmitting(false)
-      onBusy(false)
-    }
+    await runThenSettle(
+      async () => {
+        try {
+          await onSubmit({
+            name: trimmed,
+            binding: accountId ? { provider, environment, accountId } : null
+          })
+        } catch (error) {
+          setFailure(errorMessage(error))
+        }
+      },
+      () => {
+        setSubmitting(false)
+        onBusy(false)
+      }
+    )
   }
 
   return (

@@ -15,6 +15,7 @@ import {
   projectAgentWriteFailure,
   type ProjectAgentWriteFailure
 } from '../model/project-agent-errors'
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 export type ProjectAgentEditorRequest = { mode: 'create' } | { mode: 'edit'; agentId: string }
 
@@ -127,17 +128,22 @@ export function useProjectAgentEditor(
     }
     setSaving(true)
     setFailure(null)
-    try {
-      await (phase.document === null
-        ? apiRef.current.create(phase.draft)
-        : apiRef.current.save(phase.draft, phase.document))
-      return phase.draft.agentId.trim()
-    } catch (error) {
-      setFailure(projectAgentWriteFailure(error))
-      return null
-    } finally {
-      setSaving(false)
-    }
+    return runThenSettle(
+      async () => {
+        try {
+          await (phase.document === null
+            ? apiRef.current.create(phase.draft)
+            : apiRef.current.save(phase.draft, phase.document))
+          return phase.draft.agentId.trim()
+        } catch (error) {
+          setFailure(projectAgentWriteFailure(error))
+          return null
+        }
+      },
+      () => {
+        setSaving(false)
+      }
+    )
   }, [phase])
 
   return { phase, saving, failure, update, updateRouting, reload, submit }

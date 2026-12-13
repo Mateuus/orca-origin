@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import type { ProjectAgentView } from '../../../../../shared/project-agents/project-agent-api-types'
@@ -6,7 +6,7 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { useTranslate } from '@/i18n/use-translate'
 import { openProjectAgentProfile } from '@/lib/project-agents/open-project-agent-profile'
-import { useAppStore } from '@/store/index'
+import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import type { ProjectAgentEditorSheetProps } from '../editor/ProjectAgentEditorSheet'
 import type { ProjectAgentEditorRequest } from '../editor/use-project-agent-editor'
 import { projectAgentDisplayName } from '../list/project-agent-row-model'
@@ -20,8 +20,7 @@ import { projectAgentEditorApi, projectAgentInstructionsApi } from '../model/pro
 import type { ProjectAgentsData } from '../model/use-project-agents-data'
 import { openProjectAgentAliasSettings } from '../navigation/open-project-agent-alias-settings'
 import type { ProjectAgentsPageHandlers } from './ProjectAgentsPageView'
-
-const NO_WORKTREES: readonly Worktree[] = []
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 /** Ações da página e estado dos diálogos; toda escrita leva o hash lido no snapshot. */
 export function useProjectAgentsPageController({
@@ -41,8 +40,7 @@ export function useProjectAgentsPageController({
   const { client, load, reload } = data
   const snapshot = load.status === 'ready' ? load.snapshot : null
   const repoId = repo?.id ?? null
-  const worktrees =
-    useAppStore((s) => (repoId ? s.worktreesByRepo[repoId] : undefined)) ?? NO_WORKTREES
+  const worktrees: readonly Worktree[] = useWorktreesForRepo(repoId)
   const [editorRequest, setEditorRequest] = useState<ProjectAgentEditorRequest | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ProjectAgentView | null>(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
@@ -50,32 +48,33 @@ export function useProjectAgentsPageController({
   const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [writing, setWriting] = useState(false)
   const [pendingSessionId, setPendingSessionId] = useState<string | null>(null)
-  // Por que ref: as APIs memorizadas leem o hash do snapshot mais recente no momento da escrita.
-  const routingHashRef = useRef<string | null>(null)
+  // Cada escrita leva o hash do snapshot exibido; a API do editor é refeita quando ele muda.
   const routingHash = snapshot?.routingHash ?? null
-  useEffect(() => {
-    routingHashRef.current = routingHash
-  }, [routingHash])
 
   const write = useCallback(
     async (run: () => Promise<unknown>, failedLabel: string): Promise<void> => {
       setWriting(true)
-      try {
-        await run()
-      } catch (error) {
-        toast.error(
-          isProjectAgentConflict(error)
-            ? t(
-                'projectAgents.page.conflict',
-                'The project changed meanwhile. Showing the current version.'
-              )
-            : failedLabel,
-          { description: isProjectAgentConflict(error) ? undefined : errorMessage(error) }
-        )
-      } finally {
-        setWriting(false)
-        reload('silent')
-      }
+      await runThenSettle(
+        async () => {
+          try {
+            await run()
+          } catch (error) {
+            toast.error(
+              isProjectAgentConflict(error)
+                ? t(
+                    'projectAgents.page.conflict',
+                    'The project changed meanwhile. Showing the current version.'
+                  )
+                : failedLabel,
+              { description: isProjectAgentConflict(error) ? undefined : errorMessage(error) }
+            )
+          }
+        },
+        () => {
+          setWriting(false)
+          reload('silent')
+        }
+      )
     },
     [reload, t]
   )
@@ -119,7 +118,7 @@ export function useProjectAgentsPageController({
           client.setOrchestrator({
             repo: repoId,
             agentId,
-            expectedRoutingHash: routingHashRef.current
+            expectedRoutingHash: routingHash
           }),
         t('projectAgents.page.orchestratorFailed', 'Could not change the default orchestrator')
       )
@@ -153,9 +152,8 @@ export function useProjectAgentsPageController({
   }
 
   const editorApi = useMemo(
-    () =>
-      client && repoId ? projectAgentEditorApi(client, repoId, () => routingHashRef.current) : null,
-    [client, repoId]
+    () => (client && repoId ? projectAgentEditorApi(client, repoId, () => routingHash) : null),
+    [client, repoId, routingHash]
   )
   const instructionsApi = useMemo(
     () => (client && repoId ? projectAgentInstructionsApi(client, repoId) : null),
@@ -198,7 +196,7 @@ export function useProjectAgentsPageController({
         repo: repoId,
         agentId: agent.id,
         profileHash: agent.profile.hash,
-        routingHash: routingHashRef.current
+        routingHash
       })
       .then(
         () => {
