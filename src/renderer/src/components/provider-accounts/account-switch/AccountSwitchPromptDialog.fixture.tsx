@@ -5,6 +5,7 @@ import {
 } from '@/lib/provider-accounts/account-switch-copy'
 import type { AccountSwitchPrompt } from '@/lib/provider-accounts/account-switch-prompt'
 import AccountSwitchPromptDialog from './AccountSwitchPromptDialog'
+import { pinFixtureLanguage, waitForFixtureLanguage } from '../../skills/skill-fixture-language'
 
 const LEAF_A = '11111111-1111-4111-8111-111111111111'
 const LEAF_B = '22222222-2222-4222-8222-222222222222'
@@ -120,4 +121,28 @@ export const claudeOne = defineFixture({
   render: () => (
     <AccountSwitchPromptDialog prompt={one} copy={claudeAccountSwitchCopy()} onAnswer={() => {}} />
   )
+})
+
+// ORCA-ORIGIN: um terminal fixado numa conta fica em "Não dá para mover", sem caixa de seleção.
+export const claudePinned = defineFixture({
+  store,
+  width: 640,
+  setup: () => pinFixtureLanguage('pt'),
+  render: () => (
+    <AccountSwitchPromptDialog
+      prompt={{
+        ...one,
+        sessions: {
+          ...one.sessions,
+          cantMove: [
+            { ...session('pty-b', 'wt-api', 'tab-b', LEAF_B), reason: 'pinned-account' },
+            { ...session('pty-c', 'wt-web', 'tab-c', LEAF_C), reason: 'pinned-account' }
+          ]
+        }
+      }}
+      copy={claudeAccountSwitchCopy()}
+      onAnswer={() => {}}
+    />
+  ),
+  interact: (frame) => waitForFixtureLanguage(frame, 'pt')
 })

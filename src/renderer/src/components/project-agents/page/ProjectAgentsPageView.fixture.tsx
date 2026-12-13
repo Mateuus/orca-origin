@@ -170,3 +170,23 @@ export const routingErrors = defineFixture({
     />
   )
 })
+
+/** Projeto no WSL: o host não fixa conta por sessão lá, e a faixa diz isso pelo ambiente. */
+export const wslNoAccountPin = defineFixture({
+  width: 1180,
+  ...pt,
+  render: () => (
+    <Frame
+      load={{
+        status: 'ready',
+        snapshot: fixtureSnapshot({
+          projectEnvironment: 'wsl:Ubuntu',
+          detectedEnvironment: 'wsl:Ubuntu',
+          accountPerLaunch: false,
+          accountPinRefusal: 'wsl'
+        })
+      }}
+      height={560}
+    />
+  )
+})

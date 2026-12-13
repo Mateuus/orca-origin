@@ -18,6 +18,7 @@ import { ProjectAgentList } from '../list/ProjectAgentList'
 import { ProjectAgentOrchestratorBand } from '../list/ProjectAgentOrchestratorBand'
 import type { ProjectAgentRowActions } from '../list/ProjectAgentRow'
 import type { ProjectAgentsLoadState } from '../model/use-project-agents-data'
+import { projectAgentAccountPinNotice } from '../model/project-agent-labels'
 import {
   ProjectAgentSessionList,
   type ProjectAgentSessionAction
@@ -219,10 +220,7 @@ export function ProjectAgentsPageView({
           {snapshot.accountPerLaunch ? null : (
             <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
               <Info className="mt-px size-3.5 shrink-0" aria-hidden />
-              {t(
-                'projectAgents.page.noAccountPerLaunch',
-                'This Orca can’t pin an account per session yet. Agents with an alias start only when the selected account is the alias’s account.'
-              )}
+              {projectAgentAccountPinNotice(t, snapshot)}
             </p>
           )}
         </RailPageNotice>

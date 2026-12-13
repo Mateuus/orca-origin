@@ -21,6 +21,7 @@ import {
 } from './claude-pane-inventory'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ClaudeManagedAccount } from '../../../../../../shared/agent-accounts/managed-account-types'
+import { terminalPinnedAccountId } from '@/origin/account-pin/session-pinned-account'
 
 export type { ClaudeSessionMoveCandidate } from './claude-pane-inventory'
 
@@ -61,6 +62,8 @@ export type ClaudeSessionCantMoveReason =
   | 'no-session'
   | 'hooks-off'
   | 'shared-session'
+  // ORCA-ORIGIN: terminal fixado numa conta; o main recusa movê-lo.
+  | 'pinned-account'
 
 /** Running Claude sessions a switch can see, by what a restart would do for them. */
 export type ClaudeSwitchSessions = {
@@ -98,6 +101,13 @@ function scanPane(
     return args.hostSwitch && isWslLane(pane.laneKey)
       ? { group: 'cantMove', pane, reason: 'wsl-terminal' }
       : null
+  }
+  // ORCA-ORIGIN: um terminal fixado fica na sua conta; aparece em "Não dá para mover", com o motivo.
+  const pinned = terminalPinnedAccountId(useAppStore.getState(), pane.tabId, pane.leafId)
+  if (pinned) {
+    return pinned === args.toAccountId
+      ? null
+      : { group: 'cantMove', pane, reason: 'pinned-account' }
   }
   if (!pane.resumable) {
     // Why: only status hooks name a running session, so with them off panes with no saved record land here.

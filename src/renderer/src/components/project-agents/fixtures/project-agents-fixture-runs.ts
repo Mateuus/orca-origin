@@ -26,7 +26,7 @@ function session(patch: Partial<ProjectAgentSessionView>): ProjectAgentSessionVi
     summary: 'trabalho · Claude · sonnet · Windows',
     target: fixtureTarget({ model: 'sonnet', accountAlias: 'trabalho', surface: 'terminal' }),
     accountId: 'acc-claude-work',
-    accountMode: 'global-selection',
+    accountMode: 'per-launch',
     status: 'running',
     detail: null,
     liveState: 'working',
@@ -78,7 +78,7 @@ export const FIXTURE_PREVIEW: ProjectAgentLaunchPreview = {
   brief:
     'Você é o Revisor de backend deste projeto.\nSiga o perfil em .orca/agents/revisor-backend.md.\n\nTarefa: revisar o PR de pagamentos.',
   summary: 'trabalho · Claude · sonnet · Windows',
-  accountMode: 'global-selection',
+  accountMode: 'per-launch',
   surface: 'terminal',
   issues: [],
   warnings: [],

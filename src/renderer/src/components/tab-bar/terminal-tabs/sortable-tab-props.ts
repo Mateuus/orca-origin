@@ -61,4 +61,6 @@ export type SortableTabProps = {
   unread?: boolean
   /** A forked chat: the title carries the fork mark; the hover card names the source. */
   fork?: { describeSource: () => string; markedTitle: string }
+  /** ORCA-ORIGIN: marca depois do título, como o selo da conta fixada de um terminal. */
+  accessory?: React.ReactNode
 }
