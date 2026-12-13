@@ -33,6 +33,7 @@ import '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { workspaceKindForWorktreeId } from '../../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { launchOnceHostAnswered, routeNewTabLaunch } from './launch-agent-in-new-tab-host-agents'
 import type { AgentTabLaunchOutcome } from './launch-agent-in-new-tab-host-agents'
+import * as accountPin from '@/origin/account-pin/agent-tab-account-pin'
 
 /**
  * Create a new terminal tab and queue the agent's launch command, optionally
@@ -102,6 +103,8 @@ function openAgentInNewTab(
     ...(args.chatSessionOptions !== undefined
       ? { chatLaunchOptions: args.chatSessionOptions }
       : {}),
+    // ORCA-ORIGIN: conta fixada do lançamento.
+    ...(args.accountId ? { accountId: args.accountId } : {}),
     onPromptDelivered,
     ...(args.promptKeptByCaller ? { promptKeptByCaller: true as const } : {})
   })
@@ -113,7 +116,8 @@ function openAgentInNewTab(
       notifyFailure && !args.presentsRefusal ? notify : undefined
     )
   }
-  const { plan } = route
+  // ORCA-ORIGIN: um plano pronto do chamador também leva a conta fixada.
+  const plan = accountPin.pinnedLaunchPlan(route.plan, args.accountId)
   if (plan?.route === 'structured-native-chat') {
     const structured = launchStructuredAgentFromNewTab({
       plan,
@@ -179,6 +183,14 @@ function openAgentInNewTab(
     })
   args.focusIntent?.cancel()
   const runtimeEnvironmentId = runtimeEnvironmentIdOrLocalUnlessTwin(store, worktreeId)
+  // ORCA-ORIGIN: terminal fixado só local nativo; recusa em vez de abrir na conta selecionada.
+  const pinRefusal = accountPin.pinnedTerminalRefusal(
+    args.accountId,
+    isRemote || isWebRuntimeSessionActive(runtimeEnvironmentId)
+  )
+  if (pinRefusal) {
+    return refuseAgentTabLaunch(args, pinRefusal, () => toast.error(pinRefusal), notifyFailure)
+  }
   if (isWebRuntimeSessionActive(runtimeEnvironmentId)) {
     if (beforeSurfaceOpen?.({ kind: 'host-published' }) === false) {
       return null
@@ -221,6 +233,8 @@ function openAgentInNewTab(
   }
   if (
     pasteDraftAfterLaunch !== null &&
+    // ORCA-ORIGIN: o caminho pelo host não leva o pin; um terminal fixado abre pelo caminho local.
+    !args.accountId &&
     newTabPromptLaunchesThroughHost({ promptDelivery, pastesPrompt: true, isRemote })
   ) {
     const launched = launchNewTabPromptThroughHost({
@@ -257,8 +271,8 @@ function openAgentInNewTab(
     pendingStartup: {
       ...(trustWorktreeId ? { trustWorktreeId } : {}),
       command: startupPlan.launchCommand,
-      ...(startupPlan.env ? { env: startupPlan.env } : {}),
-      launchConfig: startupPlan.launchConfig,
+      // ORCA-ORIGIN: env e launchConfig com `ORCA_PINNED_ACCOUNT_ID` quando a conta é fixada.
+      ...accountPin.pinnedPendingStartup(startupPlan, args.accountId),
       launchAgent: agent,
       ...(agentArgs !== undefined ? { agentArgsOverride: agentArgs } : {}),
       ...(startupPlan.startupCommandDelivery

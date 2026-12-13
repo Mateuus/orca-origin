@@ -62,6 +62,12 @@ export type LaunchAgentInNewTabArgs = LaunchAgentInNewTabRequest & {
   ) => boolean | void
   /** Opens instead of this agent's terminal when the host declines its structured chat. */
   onStructuredHostDeclined?: () => StructuredLaunchTerminal
+  /**
+   * ORCA-ORIGIN: conta gerenciada (Claude/Codex) em que a sessão fica fixada pela vida inteira,
+   * sem trocar a seleção global. O chat leva no create; o terminal local, no env do spawn. Fora do
+   * local nativo (SSH, host web) o lançamento é recusado, nunca aberto na conta selecionada.
+   */
+  accountId?: string
 }
 
 export function snapshotAgentTabLaunchArgs(args: LaunchAgentInNewTabArgs): LaunchAgentInNewTabArgs {

@@ -5,6 +5,7 @@
     "reconnectServer": "Reconecte-se ao servidor Orca deste espaço de trabalho e tente novamente.",
     "updateServer": "Atualize o Orca no servidor deste espaço de trabalho e tente novamente.",
     "checkSettings": "Verifique as configurações de inicialização do agente e tente novamente.",
+    "pinnedAccountUnsupported": "Este terminal não pode ser fixado numa conta aqui: só terminais locais nativos suportam isso.",
     "invalidArgs": "Os argumentos da CLI de {{value0}} têm uma aspa não fechada. Corrija-os e tente novamente.",
     "opencode": {
       "updateRequired": "Esta versão do OpenCode não pode iniciar com segurança com o modelo escolhido. Atualize o OpenCode para uma versão compatível ou omita a escolha do modelo.",
