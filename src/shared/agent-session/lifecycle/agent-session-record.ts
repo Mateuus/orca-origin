@@ -136,6 +136,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   accountHome: AgentSessionAccountHome
   /** Where the latest proven runtime actually launched; absent before any or from older hosts. */
   launchedAccount?: AgentSessionLaunchedAccount
+  /** ORCA-ORIGIN: conta gerenciada em que a sessão foi fixada no lançamento; ausente segue a seleção global. */
+  pinnedAccountId?: string
   /** Where the last run started (in this app or under which daemon start); read through
    *  `agentSessionRunPlacement`, which drops a malformed one. */
   lastRunPlacement?: AgentSessionRunPlacement
@@ -327,6 +329,7 @@ export function isPersistedAgentSessionObservationRecord(
     isStructuredAgentId(record.provider) &&
     isAgentSessionAccountHome(record.accountHome) &&
     isOptionalAgentSessionLaunchedAccount(record.launchedAccount) &&
+    (record.pinnedAccountId === undefined || isBoundedString(record.pinnedAccountId, 128)) &&
     (record.launchDirectory === undefined ||
       isBoundedString(record.launchDirectory, MAX_PATH_LENGTH)) &&
     (record.options === undefined || isAgentSessionOptions(record.options)) &&

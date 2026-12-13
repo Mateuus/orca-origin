@@ -59,6 +59,8 @@ export type AgentLaunchIntent = {
   nativeChatDefault?: boolean
   /** `agent.launch`'s `surface`: the user's pick for this launch, ahead of either default. */
   surface?: AgentLaunchSurface
+  /** ORCA-ORIGIN: `agent.launch`'s `accountId`: conta gerenciada fixada para a vida da sessão. */
+  accountId?: string
 }
 
 /** Placement cannot fail a launch: missing groups fall back to the anchor's group, then the active group. */

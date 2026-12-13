@@ -40,6 +40,7 @@ import { SOURCE_CONTROL_RUNTIME_CAPABILITIES } from '../../source-control/runtim
 import { TASK_SOURCE_RUNTIME_CAPABILITIES } from '../../work-items/task-source-runtime-capabilities'
 import { TERMINAL_RUNTIME_CAPABILITIES } from '../../terminal/runtime-policy/terminal-runtime-capabilities'
 import { WORKSPACE_PORTS_RUNTIME_CAPABILITIES } from './workspace-ports-runtime-capabilities'
+import { AGENT_LAUNCH_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '../../origin/account-pin/agent-account-pin'
 import {
   REPO_SEARCH_CANONICAL_REFS_RUNTIME_CAPABILITY,
   REPO_SEARCH_QUALIFIED_REFS_RUNTIME_CAPABILITY,
@@ -89,6 +90,8 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     ...ORCAD_RUNTIME_CAPABILITIES,
     ...ORCHESTRATION_RUNTIME_CAPABILITIES,
     ...agentLaunchCapabilities.AGENT_LAUNCH_RUNTIME_CAPABILITIES,
+    // ORCA-ORIGIN: host aceita `accountId` (conta fixada) em agent.launch e workerStart.
+    AGENT_LAUNCH_ACCOUNT_PIN_RUNTIME_CAPABILITY,
     ...AGENT_SESSION_RUNTIME_CAPABILITIES,
     ...ACCOUNT_RUNTIME_CAPABILITIES,
     ...SKILL_RUNTIME_CAPABILITIES,

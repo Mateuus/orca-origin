@@ -231,6 +231,8 @@ export type AgentSessionStatusSummary = {
   }
   /** Display only: the held usage-limit turn another saved account may take over. Never saved; older hosts omit it. */
   usageLimitSwitch?: { turnItemId: string }
+  /** ORCA-ORIGIN: conta gerenciada em que a sessão foi fixada no lançamento; ausente segue a seleção. */
+  pinnedAccountId?: string
   latestPrompt: string
   /** Provider model in force for the next turn; absent until the host has read the options. */
   model?: string
