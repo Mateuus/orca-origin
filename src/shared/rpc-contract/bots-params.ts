@@ -16,6 +16,8 @@ import { botLookAround, patchLookAround } from '../bots/bot-look-around'
 import { withBotOfferAnswer } from '../bots/bot-offer-answers'
 import { type BotCancelledWait, withBotCancelledWait } from '../bots/bot-cancelled-waits'
 import { withUnrecordedBotHomeAgents } from '../bots/bot-home-of'
+// ORCA-ORIGIN: conta do bot por apelido.
+import { nextBotAccount } from '../origin/bot-accounts/bot-account-config'
 import { OptionalBoolean, OptionalString, requiredString } from './rpc-param-primitives'
 import type { BotCreate, BotDelete, BotUpdate } from './bots-lifecycle-params'
 
@@ -226,9 +228,21 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     cancelledWait,
     lookAtRevision,
     lookAtEpoch,
+    account,
     ...rest
   } = updates
   const next: Bot = { ...bot, ...rest }
+  // ORCA-ORIGIN: conta do provedor de IA do bot (apelido + fallback); ver bot-account-config.
+  const nextAccount = nextBotAccount(
+    bot.account,
+    account,
+    rest.agent !== undefined && rest.agent !== bot.agent
+  )
+  if (nextAccount) {
+    next.account = nextAccount
+  } else {
+    delete next.account
+  }
   if (projectId === null) {
     delete next.projectId
   } else if (projectId !== undefined) {
