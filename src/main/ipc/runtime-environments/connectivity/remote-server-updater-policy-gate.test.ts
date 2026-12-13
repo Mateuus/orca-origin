@@ -272,12 +272,17 @@ describe('enforceRemoteServerUpdaterPolicy', () => {
   })
 
   it('host atomically refuses updater.install on version mismatch and desktop blocks un-aged installs under team delay', async () => {
+    // ORCA-ORIGIN: as tags do fork levam -origin.
     const fetchReleaseTags = async () => ({
-      tags: ['v2.1.0'],
+      tags: ['v2.1.0-origin'],
       state: 'ready' as const,
       releaseDelay: {
-        heldRelease: { tag: 'v2.2.0', version: '2.2.0', releasedAt: FIXED_NOW - 3_600_000 },
-        isTagOldEnough: (tag: string) => tag === 'v2.1.0'
+        heldRelease: {
+          tag: 'v2.2.0-origin',
+          version: '2.2.0',
+          releasedAt: FIXED_NOW - 3_600_000
+        },
+        isTagOldEnough: (tag: string) => tag === 'v2.1.0-origin'
       }
     })
     const decision = await enforceRemoteServerUpdaterPolicy({
