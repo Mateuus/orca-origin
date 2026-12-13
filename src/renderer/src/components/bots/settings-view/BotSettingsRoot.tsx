@@ -14,6 +14,7 @@ import {
   Shield,
   Smile,
   Trash2,
+  UserRound,
   Users,
   Wrench
 } from 'lucide-react'
@@ -57,6 +58,8 @@ import { SettingsControlsOffContext, SettingsInsetGroup, SettingsInsetRow } from
 import { BotItemsSettingsGroup } from './BotItemsSettingsGroup'
 import { BotProjectBindingGroup } from './BotProjectBindingGroup'
 import { appStoreActions } from '@/store/actions'
+// ORCA-ORIGIN: linha "Conta" (conta do provedor de IA e fallback do bot).
+import { botAccountRowValue } from '@/origin/bot-accounts/bot-account-copy'
 
 type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 
@@ -346,6 +349,13 @@ export function BotSettingsRoot({
           value={permissionValue}
           page="permissions"
           onOpen={() => open('permissions')}
+        />
+        <SettingsInsetRow
+          icon={<UserRound />}
+          title={t('bots.account.title', 'Account')}
+          value={botAccountRowValue(bot, t)}
+          page="account"
+          onOpen={() => open('account')}
         />
         <SettingsInsetRow
           icon={bot.hostId === 'local' ? <Laptop /> : <Server />}

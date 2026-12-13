@@ -210,6 +210,16 @@ export const accountNotMoved = defineFixture({
   )
 })
 
+// ORCA-ORIGIN: chat de bot fixado que o fallback moveu de conta ao bater o limite de uso.
+export const accountLimitMove = defineFixture({
+  width: 600,
+  render: () => (
+    <AccountSwitchNote
+      notice={{ from: 'personal@example.com', to: 'work@example.com', cause: 'usage-limit' }}
+    />
+  )
+})
+
 // A Claude chat where Full access was picked during a running reply that can't take it live.
 export const permissionNextMessage = defineFixture({
   width: 600,

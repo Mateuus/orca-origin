@@ -23179,6 +23179,7 @@
         "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
         "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
+        "accountLimitMove": "{{from}} reached its usage limit. This chat continues on {{to}}.",
         "permissionNextMessage": "{{mode}} applies from your next message. Stop this reply to apply it now.",
         "permissionOwnNextMessage": "{{agent}} settings apply from your next message. Stop this reply to apply them now.",
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
@@ -30251,6 +30252,39 @@
     }
   },
   "bots": {
+    "account": {
+      "title": "Account",
+      "primary": "Main account",
+      "followsSelection": "Orca’s selection",
+      "followsSelectionDetail": "Uses the account selected in Accounts",
+      "rowWithFallback": "{{alias}} + {{count}} fallback",
+      "primaryFoot": "New chats start pinned to this account. Aliases are shared with Project agents.",
+      "noAccountHere": "no account here",
+      "unsupportedAgent": "{{agent}} has no managed accounts. Only Claude and Codex chats can be pinned to an account.",
+      "hostRefusal": "With an account set, new chats of {{name}} are refused instead of using Orca’s selection: {{reason}}",
+      "fallbackTitle": "Fallback",
+      "addFallback": "Add",
+      "fallbackFoot": "When a chat reaches its usage limit, it continues on the next account in this list. If every account is limited, the bot waits. New chats always start on the main account.",
+      "noFallback": "No fallback",
+      "noFallbackDetail": "At the usage limit, the bot waits for the reset",
+      "model": "Model",
+      "sameModel": "Same model",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeFallback": "Remove",
+      "switchesTitle": "Recent switches",
+      "switchReasonLimit": "{{account}} reached its usage limit",
+      "problem": {
+        "aliasMissing": "This alias no longer exists",
+        "aliasUnbound": "No {{agent}} account on {{where}}",
+        "accountMissing": "Its account was removed from Accounts",
+        "signedOut": "Signed out — sign in again in Accounts",
+        "wrongProvider": "Not an {{agent}} account",
+        "wrongRuntime": "Made for another environment",
+        "notFound": "Not among the managed accounts",
+        "unsupportedHost": "Can’t be pinned where this bot runs"
+      }
+    },
     "sharedAgents": {
       "ownerOffline": "{{ownerName}}’s computer is offline",
       "unshared": "This agent is no longer shared."

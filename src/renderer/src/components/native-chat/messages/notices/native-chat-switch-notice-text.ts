@@ -7,6 +7,7 @@ import { agentPermissionSettingsSourceName } from '../../../../../../shared/agen
 import * as Fallback from '../../../../../../shared/native-chat/transcript/notices/claude-model-fallback'
 import * as CodexReroute from '../../../../../../shared/native-chat/transcript/notices/codex-model-reroute'
 import {
+  AGENT_ACCOUNT_LIMIT_MOVE_COPY,
   AGENT_ACCOUNT_NOT_MOVED_COPY,
   AGENT_ACCOUNT_SWITCH_COPY
 } from '../../../../../../shared/native-chat/transcript/notices/agent-account-switch-notice'
@@ -25,6 +26,13 @@ export function nativeChatSwitchNoticeText(
   t: Translate
 ): string {
   if (look.kind === 'account-switch') {
+    // ORCA-ORIGIN: troca de conta fixada pelo fallback de um bot ao bater o limite de uso.
+    if ('cause' in look) {
+      return t('components.native-chat.notices.accountLimitMove', AGENT_ACCOUNT_LIMIT_MOVE_COPY, {
+        from: look.from,
+        to: look.to
+      })
+    }
     return 'reason' in look
       ? t('components.native-chat.notices.accountNotMoved', AGENT_ACCOUNT_NOT_MOVED_COPY, {
           to: look.to,
