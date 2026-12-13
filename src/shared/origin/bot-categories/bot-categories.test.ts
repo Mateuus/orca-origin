@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   EMPTY_BOT_CATEGORIES,
   assignBotCategory,
-  botCategoryRepo,
+  botCategoryProject,
   deleteBotCategory,
+  migrateBotCategoryRepos,
   normalizeBotCategories,
   partitionBotCategoryEntries
 } from './bot-categories'
@@ -13,19 +14,22 @@ describe('normalizeBotCategories', () => {
     expect(
       normalizeBotCategories({
         categories: [
-          { id: 'a', name: '  Infra   bots ', repoId: 'repo-1', collapsed: true },
+          { id: 'a', name: '  Infra   bots ', projectId: 'project-1', collapsed: true },
           { id: 'a', name: 'Duplicada' },
           { id: 'b', name: '   ' },
           { name: 'Sem id' },
           'lixo',
-          { id: 'c', name: 'Docs', repoId: 42, collapsed: 'sim' }
+          { id: 'c', name: 'Docs', projectId: 42, collapsed: 'sim' },
+          // Legado: vínculo por repo, lido como está até a migração.
+          { id: 'd', name: 'Legado', repoId: 'repo-1' }
         ],
         assignments: { 'local/x': 'a', 'local/y': 'sumiu', 'local/z': 7, 'ssh-1/x': 'c' }
       })
     ).toEqual({
       categories: [
-        { id: 'a', name: 'Infra bots', repoId: 'repo-1', collapsed: true },
-        { id: 'c', name: 'Docs' }
+        { id: 'a', name: 'Infra bots', projectId: 'project-1', collapsed: true },
+        { id: 'c', name: 'Docs' },
+        { id: 'd', name: 'Legado', repoId: 'repo-1' }
       ],
       assignments: { 'local/x': 'a', 'ssh-1/x': 'c' }
     })
@@ -39,7 +43,7 @@ describe('normalizeBotCategories', () => {
 describe('categorias e bots', () => {
   const state = normalizeBotCategories({
     categories: [
-      { id: 'a', name: 'A', repoId: 'repo-removido' },
+      { id: 'a', name: 'A', projectId: 'project-removido' },
       { id: 'b', name: 'B' }
     ],
     assignments: { 'local/1': 'b', 'local/3': 'a', 'remote/1': 'a' }
@@ -73,9 +77,34 @@ describe('categorias e bots', () => {
   })
 
   it('projeto removido: a categoria continua, só sem o vínculo', () => {
-    expect(botCategoryRepo(state.categories[0]!, [{ id: 'repo-1' }])).toBeNull()
-    expect(botCategoryRepo(state.categories[0]!, [{ id: 'repo-removido' }])).toEqual({
-      id: 'repo-removido'
+    expect(botCategoryProject(state.categories[0]!, [{ id: 'project-1' }])).toBeNull()
+    expect(botCategoryProject(state.categories[0]!, [{ id: 'project-removido' }])).toEqual({
+      id: 'project-removido'
     })
+  })
+})
+
+describe('migrateBotCategoryRepos', () => {
+  const legacy = normalizeBotCategories({
+    categories: [
+      { id: 'a', name: 'A', repoId: 'repo-app' },
+      { id: 'b', name: 'B', repoId: 'repo-sumiu' },
+      { id: 'c', name: 'C', projectId: 'project-x' }
+    ],
+    assignments: {}
+  })
+  const projectIdForRepo = (repoId: string): string | null =>
+    repoId === 'repo-app' ? 'project-app' : null
+
+  it('troca o repo pelo projeto dele; o que não resolve fica para a próxima leitura', () => {
+    expect(migrateBotCategoryRepos(legacy, projectIdForRepo).categories).toEqual([
+      { id: 'a', name: 'A', projectId: 'project-app' },
+      { id: 'b', name: 'B', repoId: 'repo-sumiu' },
+      { id: 'c', name: 'C', projectId: 'project-x' }
+    ])
+  })
+
+  it('sem nada a migrar devolve o mesmo estado (nada é gravado)', () => {
+    expect(migrateBotCategoryRepos(legacy, () => null)).toBe(legacy)
   })
 })

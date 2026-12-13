@@ -5,13 +5,13 @@ import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
-import { RepoMark } from '@/components/repo/RepoMark'
+import { BotProjectMark } from '@/components/bots/BotProjectPicker'
 import { ProjectHeaderActions } from '@/components/sidebar/worktree-list/rows/ProjectHeaderActions'
 import { shouldIgnoreRepoHeaderToggle } from '@/components/sidebar/worktree-list/rows/header-event-guards'
 import { BotFoldChevron } from '@/components/bots/BotFoldChevron'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import {
-  botCategoryRepo,
+  botCategoryProject,
   setBotCategoryCollapsed
 } from '../../../../shared/origin/bot-categories/bot-categories'
 import type { BotCategoryHeaderRow } from './use-bot-category-rows'
@@ -23,11 +23,11 @@ export const BOT_CATEGORY_HEADER_ATTRIBUTE = 'data-bot-category-header'
 export function BotCategoryHeader({ row }: { row: BotCategoryHeaderRow }): React.JSX.Element {
   const t = useTranslate()
   const { category } = row
-  const repo = useAppStore((s) => (category ? botCategoryRepo(category, s.repos) : null))
+  const project = useAppStore((s) => (category ? botCategoryProject(category, s.projects) : null))
   const update = useAppStore((s) => s.updateBotCategories)
   const collapsed = category?.collapsed === true
   const label = category
-    ? (repo?.displayName ?? category.name)
+    ? (project?.displayName ?? category.name)
     : t('bots.categories.uncategorized', 'Uncategorized')
   const toggle = (): void => {
     if (category) {
@@ -77,9 +77,9 @@ export function BotCategoryHeader({ row }: { row: BotCategoryHeaderRow }): React
       <span className="flex size-3 shrink-0 items-center justify-center">
         {category ? <BotFoldChevron open={!collapsed} className="size-3" /> : null}
       </span>
-      {repo ? (
+      {project ? (
         <span className="flex size-4 shrink-0 items-center justify-center rounded-[4px]">
-          <RepoMark repo={repo} size="md" />
+          <BotProjectMark project={project} />
         </span>
       ) : null}
       <span className="flex min-w-0 flex-1 items-center gap-1.5">

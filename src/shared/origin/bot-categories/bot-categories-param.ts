@@ -18,6 +18,8 @@ export const BotCategoriesParam = lazyZodSchema(() =>
             .object({
               id: Id(),
               name: z.string().min(1).max(BOT_CATEGORY_NAME_MAX),
+              projectId: Id().optional(),
+              // Legado: categorias salvas antes do vínculo por projeto.
               repoId: Id().optional(),
               collapsed: z.boolean().optional()
             })

@@ -4,12 +4,21 @@ import { FolderGit2 } from 'lucide-react'
 import { FilterToggleRow } from '@/components/sidebar/worktree-list/controls/FilterToggleRow'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import type { HostedEntry } from '../../../../shared/bots/bot-sidebar-host-filter'
 
-/** O filtro só faz sentido com alguma categoria vinculada a projeto; ligado, fica para desligar. */
-function useBotProjectScopeOffered(): boolean {
-  return useAppStore(
-    (s) => s.botsProjectScoped || s.botCategories.categories.some((category) => category.repoId)
+/** O bot tem "Projeto vinculado"? As linhas da seção trazem o bot inteiro; o tipo do menu, não. */
+const boundToProject = (entry: HostedEntry): boolean =>
+  entry.kind === 'bot' && 'projectId' in entry.bot && typeof entry.bot.projectId === 'string'
+
+/** O filtro só faz sentido com algum bot ou categoria vinculados a projeto; ligado, fica para
+ *  desligar. */
+function useBotProjectScopeOffered(entries: readonly HostedEntry[]): boolean {
+  const offered = useAppStore(
+    (s) =>
+      s.botsProjectScoped ||
+      s.botCategories.categories.some((category) => category.projectId || category.repoId)
   )
+  return offered || entries.some(boundToProject)
 }
 
 /** Conta nos filtros ativos do menu enquanto está ligado. */
@@ -17,9 +26,13 @@ export function useBotProjectScopeFilterCount(): number {
   return Number(useAppStore((s) => s.botsProjectScoped))
 }
 
-export function BotProjectScopeToggle(): React.JSX.Element | null {
+export function BotProjectScopeToggle({
+  entries
+}: {
+  entries: readonly HostedEntry[]
+}): React.JSX.Element | null {
   const t = useTranslate()
-  const offered = useBotProjectScopeOffered()
+  const offered = useBotProjectScopeOffered(entries)
   const checked = useAppStore((s) => s.botsProjectScoped)
   const setScoped = useAppStore((s) => s.setBotsProjectScoped)
   if (!offered) {
@@ -31,7 +44,7 @@ export function BotProjectScopeToggle(): React.JSX.Element | null {
       label={t('bots.categories.scope.toggle', "Show only the open project's bots")}
       ariaLabel={t(
         'bots.categories.scope.toggleAria',
-        'Show only the categories linked to the open project'
+        'Show only the bots and categories linked to the open project'
       )}
       checked={checked}
       onChange={setScoped}

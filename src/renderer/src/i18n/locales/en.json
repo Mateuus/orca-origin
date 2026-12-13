@@ -30308,7 +30308,7 @@
       "newCategory": "New category…",
       "scope": {
         "toggle": "Show only the open project's bots",
-        "toggleAria": "Show only the categories linked to the open project",
+        "toggleAria": "Show only the bots and categories linked to the open project",
         "hidden_one": "{{count}} bot from other projects hidden",
         "hidden_other": "{{count}} bots from other projects hidden",
         "showAll": "Show all"

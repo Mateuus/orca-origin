@@ -11,7 +11,10 @@ const MAX_ID_LENGTH = 128
 export type BotCategory = {
   id: string
   name: string
-  /** Projeto a que a categoria se liga; o rótulo vira o nome e o ícone dele. */
+  /** O `Project` a que a categoria se liga (o mesmo id de `bot.projectId` e da seção Projetos); o
+   *  rótulo vira o nome e o ícone dele. */
+  projectId?: string
+  /** Legado: o vínculo antigo, por repo. `migrateBotCategoryRepos` o troca pelo projeto ao ler. */
   repoId?: string
   collapsed?: boolean
 }
@@ -48,7 +51,8 @@ function readCategory(raw: unknown): BotCategory | null {
   return {
     id: raw.id,
     name,
-    ...(isId(raw.repoId) ? { repoId: raw.repoId } : {}),
+    ...(isId(raw.projectId) ? { projectId: raw.projectId } : {}),
+    ...(isId(raw.repoId) && !isId(raw.projectId) ? { repoId: raw.repoId } : {}),
     ...(raw.collapsed === true ? { collapsed: true } : {})
   }
 }
@@ -79,7 +83,7 @@ export function normalizeBotCategories(raw: unknown): BotCategoriesState {
 
 export function createBotCategory(
   state: BotCategoriesState,
-  category: { id: string; name: string; repoId?: string | null }
+  category: { id: string; name: string; projectId?: string | null }
 ): BotCategoriesState {
   const name = cleanBotCategoryName(category.name)
   if (!name || state.categories.length >= BOT_CATEGORIES_MAX) {
@@ -88,7 +92,7 @@ export function createBotCategory(
   const next: BotCategory = {
     id: category.id,
     name,
-    ...(category.repoId ? { repoId: category.repoId } : {})
+    ...(category.projectId ? { projectId: category.projectId } : {})
   }
   return { ...state, categories: [...state.categories, next] }
 }
@@ -124,18 +128,37 @@ export function renameBotCategory(
 }
 
 /** Null desfaz o vínculo; a categoria e os bots dela ficam. */
-export function setBotCategoryRepo(
+export function setBotCategoryProject(
   state: BotCategoriesState,
   id: string,
-  repoId: string | null
+  projectId: string | null
 ): BotCategoriesState {
   return patchCategory(state, id, (category) => {
-    if ((category.repoId ?? null) === repoId) {
+    if ((category.projectId ?? null) === projectId && category.repoId === undefined) {
       return category
     }
-    const { repoId: _old, ...rest } = category
-    return repoId ? { ...rest, repoId } : rest
+    const { projectId: _old, repoId: _legacy, ...rest } = category
+    return projectId ? { ...rest, projectId } : rest
   })
+}
+
+/** Troca o vínculo legado por repo pelo projeto desse repo. O que ainda não resolve (projetos não
+ *  carregados, repo que sumiu) fica como está e tenta de novo na próxima leitura. */
+export function migrateBotCategoryRepos(
+  state: BotCategoriesState,
+  projectIdForRepo: (repoId: string) => string | null
+): BotCategoriesState {
+  let changed = false
+  const categories = state.categories.map((category) => {
+    const projectId = category.repoId ? projectIdForRepo(category.repoId) : null
+    if (!projectId) {
+      return category
+    }
+    changed = true
+    const { repoId: _legacy, ...rest } = category
+    return { ...rest, projectId }
+  })
+  return changed ? { ...state, categories } : state
 }
 
 export function setBotCategoryCollapsed(
@@ -211,9 +234,11 @@ export function partitionBotCategoryEntries<E extends { id: string }>(
 }
 
 /** O projeto da categoria, se ainda existe; um projeto removido só tira o vínculo do rótulo. */
-export function botCategoryRepo<R extends { id: string }>(
-  category: Pick<BotCategory, 'repoId'>,
-  repos: readonly R[]
-): R | null {
-  return category.repoId ? (repos.find((repo) => repo.id === category.repoId) ?? null) : null
+export function botCategoryProject<P extends { id: string }>(
+  category: Pick<BotCategory, 'projectId'>,
+  projects: readonly P[]
+): P | null {
+  return category.projectId
+    ? (projects.find((project) => project.id === category.projectId) ?? null)
+    : null
 }

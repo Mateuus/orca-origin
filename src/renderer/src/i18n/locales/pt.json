@@ -30841,7 +30841,7 @@
       "newCategory": "Nova categoria…",
       "scope": {
         "toggle": "Mostrar só os bots do projeto aberto",
-        "toggleAria": "Mostrar só as categorias vinculadas ao projeto aberto",
+        "toggleAria": "Mostrar só os bots e as categorias vinculados ao projeto aberto",
         "hidden_one": "{{count}} bot de outros projetos oculto",
         "hidden_other": "{{count}} bots de outros projetos ocultos",
         "hidden_many": "{{count}} bots de outros projetos ocultos",

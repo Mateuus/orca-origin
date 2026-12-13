@@ -12,7 +12,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import {
   assignBotCategory,
-  botCategoryRepo
+  botCategoryProject
 } from '../../../../shared/origin/bot-categories/bot-categories'
 import { openBotCategoryNameDialog } from './bot-category-name-dialog-state'
 
@@ -20,7 +20,7 @@ export function BotCategoryMoveMenuItem({ entryKey }: { entryKey: string }): Rea
   const t = useTranslate()
   const state = useAppStore((s) => s.botCategories)
   const update = useAppStore((s) => s.updateBotCategories)
-  const repos = useAppStore((s) => s.repos)
+  const projects = useAppStore((s) => s.projects)
   const current = state.assignments[entryKey] ?? null
   const move = (categoryId: string | null): void =>
     update((next) => assignBotCategory(next, entryKey, categoryId))
@@ -36,7 +36,7 @@ export function BotCategoryMoveMenuItem({ entryKey }: { entryKey: string }): Rea
           {state.categories.map((category) => (
             <ContextMenuItem key={category.id} onSelect={() => move(category.id)}>
               <span className="min-w-0 flex-1 truncate">
-                {botCategoryRepo(category, repos)?.displayName ?? category.name}
+                {botCategoryProject(category, projects)?.displayName ?? category.name}
               </span>
               {current === category.id ? <Check className="size-3.5" /> : null}
             </ContextMenuItem>

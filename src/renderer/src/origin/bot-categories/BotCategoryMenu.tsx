@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { RepoMark } from '@/components/repo/RepoMark'
+import { BotProjectMark } from '@/components/bots/BotProjectPicker'
 import {
   handleRepoHeaderActionPointerDown,
   stopRepoHeaderKeyboardToggle,
@@ -22,7 +22,7 @@ import {
 } from '@/components/sidebar/worktree-list/rows/header-event-guards'
 import {
   deleteBotCategory,
-  setBotCategoryRepo,
+  setBotCategoryProject,
   type BotCategory
 } from '../../../../shared/origin/bot-categories/bot-categories'
 import { openBotCategoryNameDialog } from './bot-category-name-dialog-state'
@@ -63,9 +63,12 @@ export function BotCategoryMenu({
 
 function BotCategoryMenuContent({ category }: { category: BotCategory }): React.JSX.Element {
   const t = useTranslate()
-  const repos = useAppStore((s) => s.repos)
+  // Os mesmos projetos do "Projeto vinculado" das configurações do bot.
+  const projects = useAppStore((s) => s.projects)
   const update = useAppStore((s) => s.updateBotCategories)
-  const linked = category.repoId ? repos.find((repo) => repo.id === category.repoId) : undefined
+  const linked = category.projectId
+    ? projects.find((project) => project.id === category.projectId)
+    : undefined
   return (
     <DropdownMenuContent
       align="end"
@@ -92,26 +95,28 @@ function BotCategoryMenuContent({ category }: { category: BotCategory }): React.
         {t('bots.categories.rename', 'Rename…')}
       </DropdownMenuItem>
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger disabled={repos.length === 0}>
+        <DropdownMenuSubTrigger disabled={projects.length === 0}>
           <FolderGit2 className="size-3.5" />
           {t('bots.categories.linkProject', 'Link to project')}
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent scrollable className="max-h-72 w-56">
-          {repos.map((repo) => (
+          {projects.map((project) => (
             <DropdownMenuItem
-              key={repo.id}
-              onSelect={() => update((state) => setBotCategoryRepo(state, category.id, repo.id))}
+              key={project.id}
+              onSelect={() =>
+                update((state) => setBotCategoryProject(state, category.id, project.id))
+              }
             >
-              <RepoMark repo={repo} size="sm" />
-              <span className="min-w-0 flex-1 truncate">{repo.displayName}</span>
-              {repo.id === category.repoId ? <Check className="size-3.5" /> : null}
+              <BotProjectMark project={project} />
+              <span className="min-w-0 flex-1 truncate">{project.displayName}</span>
+              {project.id === category.projectId ? <Check className="size-3.5" /> : null}
             </DropdownMenuItem>
           ))}
         </DropdownMenuSubContent>
       </DropdownMenuSub>
-      {category.repoId ? (
+      {category.projectId || category.repoId ? (
         <DropdownMenuItem
-          onSelect={() => update((state) => setBotCategoryRepo(state, category.id, null))}
+          onSelect={() => update((state) => setBotCategoryProject(state, category.id, null))}
         >
           <Unlink className="size-3.5" />
           {linked
