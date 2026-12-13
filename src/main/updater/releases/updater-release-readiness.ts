@@ -11,10 +11,19 @@ import { answerProxyLoginOnce } from '../../network/electron-proxy-credentials'
 import { getMainHttpClient } from '../../network/http-client'
 import { isWindowsArm64 } from '../../windows-arm64'
 import { raceWithAbort } from './updater-release-delay'
+import {
+  DESKTOP_UPDATE_REPO_PATTERN,
+  DESKTOP_UPDATE_REPO_URL
+} from '../../../shared/origin/origin-product-identity'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
+// ORCA-ORIGIN: manifestos e instaladores vêm dos releases do fork.
+const RELEASES_DOWNLOAD_BASE = `${DESKTOP_UPDATE_REPO_URL}/releases/download`
+const RELEASE_ASSET_URL = new RegExp(
+  `^https://github\\.com/${DESKTOP_UPDATE_REPO_PATTERN}/releases/download/`,
+  'i'
+)
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -148,9 +157,7 @@ async function getReleaseAssetReadiness(
   const isRelativeAsset = !/^https?:\/\//i.test(assetName)
   const isGitHubReleaseAsset =
     forceManualRedirect ||
-    (process.platform === 'win32' &&
-      (isRelativeAsset ||
-        /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)))
+    (process.platform === 'win32' && (isRelativeAsset || RELEASE_ASSET_URL.test(assetName)))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName
