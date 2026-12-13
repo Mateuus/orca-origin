@@ -30285,6 +30285,35 @@
         "unsupportedHost": "Can’t be pinned where this bot runs"
       }
     },
+    "categories": {
+      "createTitle": "New category",
+      "renameTitle": "Rename category",
+      "createDescription": "Categories group bots in the sidebar. Only this computer sees them.",
+      "renameDescription": "Choose a new name for this category.",
+      "nameLabel": "Category name",
+      "cancel": "Cancel",
+      "create": "Create",
+      "save": "Save",
+      "uncategorized": "Uncategorized",
+      "count_one": "{{count}} bot",
+      "count_other": "{{count}} bots",
+      "working": "{{count}} running",
+      "actions": "Category actions for {{name}}",
+      "rename": "Rename…",
+      "linkProject": "Link to project",
+      "unlinkProject": "Unlink {{project}}",
+      "unlinkMissing": "Unlink removed project",
+      "delete": "Delete category",
+      "moveTo": "Move to category",
+      "newCategory": "New category…",
+      "scope": {
+        "toggle": "Show only the open project's bots",
+        "toggleAria": "Show only the categories linked to the open project",
+        "hidden_one": "{{count}} bot from other projects hidden",
+        "hidden_other": "{{count}} bots from other projects hidden",
+        "showAll": "Show all"
+      }
+    },
     "sharedAgents": {
       "ownerOffline": "{{ownerName}}’s computer is offline",
       "unshared": "This agent is no longer shared."

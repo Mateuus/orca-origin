@@ -30,6 +30,9 @@ import { botErrorMessage } from './bot-presentation'
 import { openBotSettings } from './bot-settings-open'
 import { useDeleteBot } from './use-delete-bot'
 import { appStoreActions } from '@/store/actions'
+// ORCA-ORIGIN: categorias da seção Bots.
+import { BotCategoryMoveMenuItem } from '@/origin/bot-categories/BotCategoryMoveMenu'
+import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 
 export function BotSidebarRowMenuContent({
   workspaceId,
@@ -102,6 +105,7 @@ export function BotRowMenuItems({
         {bot.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
         {bot.paused ? t('bots.row.resume', 'Resume bot') : t('bots.row.pause', 'Pause bot')}
       </ContextMenuItem>
+      <BotCategoryMoveMenuItem entryKey={botSidebarEntryKey(bot)} />
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={() => window.api.ui.writeClipboardText(home.folderPath)}>
         <Copy className="size-3.5" />

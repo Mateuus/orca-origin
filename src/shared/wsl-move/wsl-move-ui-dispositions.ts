@@ -116,6 +116,9 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'botSidebarView',
   'botsVisibleHostIds',
   'botChatFolds',
+  // ORCA-ORIGIN: categorias da seção Bots e o filtro por projeto; um move mantém os ids de projeto que elas citam.
+  'botCategories',
+  'botsProjectScoped',
   'botItemActivityMarks',
   'activityMarkSeeds',
   'agentsShowChildAgents',

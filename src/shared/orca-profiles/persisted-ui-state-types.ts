@@ -1,6 +1,8 @@
 import type { GitHistoryRefs } from '../git/history/git-history-types'
 import type { BotChatFold } from '../bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../bots/bot-item-activity-marks'
+// ORCA-ORIGIN: categorias da seção Bots.
+import type { BotCategoriesState } from '../origin/bot-categories/bot-categories'
 import type { JiraQuickFilterState } from '../jira/jira-quick-filters'
 import type { BrowserDevToolsDockLayout } from '../browser/devtools/browser-devtools-dock'
 import type { JiraSavedFilterState } from '../jira/jira-saved-filters'
@@ -120,6 +122,10 @@ export type PersistedUIState = {
   botsVisibleHostIds?: VisibleWorkspaceHostIds
   /** A bot chat's manual fold in Activity and the sidebar, by `botChatFoldKey`. Absent means none. */
   botChatFolds?: Record<string, BotChatFold>
+  /** ORCA-ORIGIN: categorias da seção Bots, deste cliente. Ausente: nenhuma categoria. */
+  botCategories?: BotCategoriesState
+  /** ORCA-ORIGIN: mostrar só as categorias vinculadas ao projeto aberto. Ausente: desligado. */
+  botsProjectScoped?: boolean
   /** Activity's per-item read/clear/unread marks on bots' Needs you items, keyed host\0bot\0uid; this device's own. */
   botItemActivityMarks?: Record<string, BotItemActivityMark>
   /**

@@ -5,6 +5,9 @@ type BotUiKey =
   | 'botSidebarView'
   | 'botsVisibleHostIds'
   | 'botChatFolds'
+  // ORCA-ORIGIN: categorias da seção Bots e o filtro por projeto.
+  | 'botCategories'
+  | 'botsProjectScoped'
   | 'botItemActivityMarks'
   | 'activityMarkSeeds'
 type BotUiState = { [K in BotUiKey]: PersistedUIState[K] }
@@ -16,6 +19,8 @@ export function pinnedBotUiState(local: PersistedUIState): BotUiState {
     botSidebarView: local.botSidebarView,
     botsVisibleHostIds: local.botsVisibleHostIds,
     botChatFolds: local.botChatFolds,
+    botCategories: local.botCategories,
+    botsProjectScoped: local.botsProjectScoped,
     botItemActivityMarks: local.botItemActivityMarks,
     activityMarkSeeds: local.activityMarkSeeds
   }

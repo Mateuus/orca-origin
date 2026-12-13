@@ -30,6 +30,11 @@ import {
   type BotSidebarSortBy
 } from '../../../../shared/bots/bot-sidebar-view'
 import { appStoreActions } from '@/store/actions'
+// ORCA-ORIGIN: filtro "Mostrar só os bots do projeto aberto", das categorias da seção Bots.
+import {
+  BotProjectScopeToggle,
+  useBotProjectScopeFilterCount
+} from '@/origin/bot-categories/BotProjectScopeToggle'
 
 // Take the render's t: React Compiler caches the choices on their inputs, so module translate()
 // here kept the sort menu in the previous language after a switch.
@@ -91,9 +96,11 @@ export function BotSidebarOptionsMenu({
   const view = useAppStore((s) => s.botSidebarView)
   const setView = appStoreActions.setBotSidebarView
   const hostFiltered = useAppStore((s) => s.botsVisibleHostIds !== null)
+  const projectScopeFilters = useBotProjectScopeFilterCount() // ORCA-ORIGIN
   const activeFilterCount =
     countActiveBotSidebarFilters(sharingOffered ? view : { ...view, hideSharedBots: false }) +
-    Number(hostFiltered)
+    Number(hostFiltered) +
+    projectScopeFilters
   // Only while team sharing is offered and something is shared with this account (or on to undo).
   const showHideShared = sharingOffered && (anyShared || view.hideSharedBots)
   const title = t('bots.options.title', 'Bot options')
@@ -164,6 +171,8 @@ export function BotSidebarOptionsMenu({
           onChange={(hideSharedBots) => setView({ hideSharedBots })}
         />
       ) : null}
+      {/* ORCA-ORIGIN: só aparece com alguma categoria vinculada a projeto (ou ligado). */}
+      <BotProjectScopeToggle />
     </SidebarOptionsPopover>
   )
 }

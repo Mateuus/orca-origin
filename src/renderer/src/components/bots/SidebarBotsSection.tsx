@@ -1,10 +1,7 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { useFloatingProjectGroupHeaderDrag } from '@/components/sidebar/worktree-list/drag/use-floating-project-group-header-drag'
-import {
-  ROOT_PROJECT_GROUP_HEADER_BUCKET,
-  type ProjectGroupHeaderDragItem
-} from '@/components/sidebar/worktree-list/drag/project-group-header-drop'
+import type { ProjectGroupHeaderDragItem } from '@/components/sidebar/worktree-list/drag/project-group-header-drop'
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
 import { SidebarSectionHeader } from '@/components/sidebar/SidebarSectionHeader'
 import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
@@ -16,10 +13,7 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
-import {
-  folderWorkspaceKey,
-  getActiveSidebarWorkspaceId
-} from '../../../../shared/workspace/identity/workspace-scope'
+import { getActiveSidebarWorkspaceId } from '../../../../shared/workspace/identity/workspace-scope'
 import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
 import { botSidebarEntryKey, getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { readBotHostState } from '@/lib/bot-catalog-snapshot'
@@ -41,10 +35,7 @@ import {
   LazyNewBotDialog
 } from './lazy-bot-dialogs'
 import { BotCollapsedPreview, useBotPreviewFacts } from './BotCollapsedPreview'
-import {
-  botPreviewSignal,
-  summarizeBotPreview
-} from '../../../../shared/bots/bot-collapsed-preview'
+import { summarizeBotPreview } from '../../../../shared/bots/bot-collapsed-preview'
 import { BotSidebarSearchHost } from './BotSidebarSearch'
 import { useBotCollapseAll } from './use-bot-collapse-all'
 import { useBotSidebarSearch } from './use-bot-sidebar-search'
@@ -59,6 +50,9 @@ import {
   useBotsActiveHome,
   useBotsKeyboardCyclePublication
 } from './bots-keyboard-cycle-publication'
+// ORCA-ORIGIN: categorias da seção Bots; o filtro e a ordem saíram para use-bot-sort-facts pelo limite de linhas.
+import * as BotCategories from '@/origin/bot-categories/bot-categories-section'
+import { useBotSortFacts } from './use-bot-sort-facts'
 
 /** Lists bots from this computer and paired servers in the sidebar. */
 export function SidebarBotsSection({
@@ -125,26 +119,10 @@ export function SidebarBotsSection({
     [savedEntries]
   )
   const savedFacts = useBotPreviewFacts(savedRows, homeWorkersByHostIdentity)
-  const sortSignals = useMemo(
-    () => new Map(savedFacts.map((fact) => [botSidebarEntryKey(fact.bot), fact.sortSignal])),
-    [savedFacts]
-  )
-  // Hide sleeping bots keeps the open bot, as the projects' Hide sleeping keeps the open workspace.
-  const asleepIds = useMemo(
-    () =>
-      new Set(
-        savedFacts
-          .filter(
-            (fact) =>
-              botPreviewSignal(fact) === null &&
-              activeWorkspaceId !== folderWorkspaceKey(fact.home.id) &&
-              !homeWorkersByHostIdentity
-                .get(getFolderWorkspaceHostIdentity(fact.home))
-                ?.workers.some((worker) => worker.id === activeWorkspaceId)
-          )
-          .map((fact) => botSidebarEntryKey(fact.bot))
-      ),
-    [savedFacts, activeWorkspaceId, homeWorkersByHostIdentity]
+  const { sortSignals, asleepIds } = useBotSortFacts(
+    savedFacts,
+    activeWorkspaceId,
+    homeWorkersByHostIdentity
   )
   const entries = useBotSidebarArrangement(savedEntries, savedHomeWorkers, asleepIds, sortSignals)
   const listRef = useRef<HTMLDivElement>(null)
@@ -171,11 +149,10 @@ export function SidebarBotsSection({
     return entries.flatMap((entry) => factById.get(entry.id) ?? [])
   }, [savedFacts, entries])
   const preview = summarizeBotPreview(facts)
+  // ORCA-ORIGIN: categorias primeiro, depois "Sem categoria"; `shown` é o que se vê, na ordem da tela.
+  const categories = BotCategories.useBotCategorySection(entries, savedFacts)
   // Bots reorder through the project-group header drag: one root bucket, each bot's order saved on its host.
-  const botIdsByBucket = useMemo(
-    () => new Map([[ROOT_PROJECT_GROUP_HEADER_BUCKET, entries.map(({ id }) => id)]]),
-    [entries]
-  )
+  const { botIdsByBucket } = categories
   const dragItemById = useMemo(
     () =>
       new Map<string, ProjectGroupHeaderDragItem>(
@@ -217,11 +194,13 @@ export function SidebarBotsSection({
     onCommitProjectGroupTabOrder: commitOrder,
     getScrollContainer: () => listRef.current
   })
+  const onEntryPointerDown = BotCategories.useBotCategoryDrop(listRef, drag, draggable)
   const listShown = !collapsed && entries.length > 0
   const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
   // Previous/Next workspace reaches the bot rows on screen, and a held key previews them as in Projects.
-  useBotsKeyboardCyclePublication({ entries, listRef, listShown, onOpenBot })
+  useBotsKeyboardCyclePublication({ entries: categories.shown, listRef, listShown, onOpenBot })
   const { keyboardPreview, isActiveHome } = useBotsActiveHome(activeWorkspaceId, entries)
+  BotCategories.useOpenBotCategoryFor(pendingRenameKey, reveal.request, keyboardPreview)
   const handleRenameFromPreview = useCallback(
     (entryKey: string) => {
       setPendingRenameKey(entryKey)
@@ -349,18 +328,21 @@ export function SidebarBotsSection({
             ) : collapsed ? null : (
               <>
                 <BotSidebarVirtualRows
-                  entries={entries}
+                  entries={categories.rows}
                   draggingId={drag.state.draggingGroupId}
                   revealId={pendingRenameKey ?? reveal.request?.target.entryKey}
                   previewId={keyboardPreview?.botEntryKey}
-                  renderEntry={(entry, index) => {
+                  renderEntry={(entry) => {
+                    if (BotCategories.isBotCategoryRow(entry)) {
+                      return <BotCategories.BotCategoryRow row={entry} />
+                    }
                     const entryDrag: BotSidebarEntryDrag | undefined = draggable
                       ? {
-                          index,
+                          index: categories.shownIndex.get(entry.id) ?? -1,
                           dragging: drag.state.draggingGroupId === entry.id,
                           settling: drag.state.draggingGroupId !== null,
                           offset: drag.state.previewOffsetsById?.get(entry.id) ?? 0,
-                          onPointerDown: (event) => drag.onHandlePointerDown(event, entry.id)
+                          onPointerDown: (event) => onEntryPointerDown(event, entry.id)
                         }
                       : undefined
                     return entry.kind === 'group' ? (
@@ -410,6 +392,7 @@ export function SidebarBotsSection({
       {importOpen ? (
         <LazyImportBotDialog open={importOpen} onOpenChange={setImportOpen} onCreated={onOpenBot} />
       ) : null}
+      <BotCategories.BotCategoryNameDialogHost />
       {editingGroup ? (
         <LazyBotGroupMembersDialog
           group={editingGroup === 'new' ? undefined : editingGroup}
