@@ -53,7 +53,9 @@ export function normalizeRightSidebarRoute(
     tab === 'bot-automations' ||
     tab === 'bot-connectors' ||
     tab === 'bot-chats' ||
-    tab === 'bot-people'
+    tab === 'bot-people' ||
+    // ORCA-ORIGIN: aba "Agentes de projeto".
+    tab === 'project-agents'
   ) {
     return {
       rightSidebarTab: tab,

@@ -20,6 +20,8 @@ import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
+// ORCA-ORIGIN: linha "Agentes de projeto" (some sozinha com o rail ligado ou oculta).
+import { ProjectAgentsSidebarNavButton } from '../../project-agents/navigation/ProjectAgentsSidebarNavButton'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined

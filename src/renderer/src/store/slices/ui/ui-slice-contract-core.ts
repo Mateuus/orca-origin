@@ -143,6 +143,8 @@ export type UiViewHistory =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  // ORCA-ORIGIN: página "Agentes de projeto".
+  | 'project-agents'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -192,6 +194,8 @@ export type UISliceCore = {
   previousViewBeforeMobile: Exclude<UiViewHistory, 'mobile'>
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
+  // ORCA-ORIGIN: volta da página "Agentes de projeto" para a tela anterior.
+  previousViewBeforeProjectAgents: Exclude<UiViewHistory, 'project-agents'>
   setActiveView: (view: UISliceCore['activeView']) => void
   taskPageData: TaskPageData
   taskResumeState: TaskResumeState | undefined
@@ -235,6 +239,9 @@ export type UISliceCore = {
   closeSpacePage: () => void
   openSkillsPage: () => void
   closeSkillsPage: () => void
+  // ORCA-ORIGIN: abre/fecha a página "Agentes de projeto".
+  openProjectAgentsPage: () => void
+  closeProjectAgentsPage: () => void
   /** The template Bot templates last showed; it reopens on it. Null shows the first. */
   botTemplateSelected: string | null
   selectBotTemplate: (templateId: string) => void

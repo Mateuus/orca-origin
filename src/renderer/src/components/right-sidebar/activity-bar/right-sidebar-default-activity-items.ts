@@ -7,6 +7,8 @@ import {
   MessagesSquare,
   Plug,
   Users,
+  // ORCA-ORIGIN: ícone da aba "Agentes de projeto".
+  UsersRound,
   Workflow
 } from 'lucide-react'
 import type { Translate } from '@/i18n/use-translate'
@@ -107,6 +109,15 @@ export function getDefaultRightSidebarActivityItems({
       icon: AgentSessionHistoryIcon,
       title: t('auto.components.right.sidebar.index.aiVaultSessionHistory', 'Agents'),
       shortcut: ''
+    },
+    // ORCA-ORIGIN: lista resumida dos agentes do projeto, com lançamento rápido. Só em repositório
+    // git: o lançamento escolhe um worktree, que uma pasta solta não tem.
+    {
+      id: 'project-agents',
+      icon: UsersRound,
+      title: t('projectAgents.page.title', 'Project agents'),
+      shortcut: '',
+      gitOnly: true
     },
     {
       id: 'workspaces',

@@ -184,6 +184,19 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    // ORCA-ORIGIN: página "Agentes de projeto", no molde de Plugins/Mobile (sem histórico próprio).
+    openProjectAgentsPage: () =>
+      set((state) => ({
+        activeView: 'project-agents',
+        previousViewBeforeProjectAgents:
+          state.activeView === 'project-agents'
+            ? state.previousViewBeforeProjectAgents
+            : state.activeView
+      })),
+    closeProjectAgentsPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeProjectAgents
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

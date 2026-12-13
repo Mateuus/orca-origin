@@ -14,6 +14,8 @@ const APP_RAIL_ITEM_IDS = [
   'automations',
   'artifacts',
   'skills',
+  // ORCA-ORIGIN: página "Agentes de projeto".
+  'project-agents',
   'plugins',
   'mobile',
   'customize',

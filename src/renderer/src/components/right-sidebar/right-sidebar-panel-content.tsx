@@ -40,6 +40,7 @@ function ExplorerPanel({
     <EmptyFileExplorer />
   )
 }
+const ProjectAgentsSidebarPane = lazy(() => import('../project-agents/ProjectAgentsSidebarPane'))
 
 type RightSidebarPanelContentProps = {
   effectiveTab: ActiveRightSidebarTab
@@ -103,6 +104,7 @@ export function RightSidebarPanelContent({
       {effectiveTab === 'bot-chats' && <BotChatsPanel.WithFallback {...loading} />}
       {effectiveTab === 'bot-people' && <BotPeoplePanel.WithFallback {...loading} />}
       {/* Plugin panels render in RetainedPluginPanels, which can keep one alive while hidden. */}
+      {effectiveTab === 'project-agents' && <ProjectAgentsSidebarPane.WithFallback {...loading} />}
     </div>
   )
 }

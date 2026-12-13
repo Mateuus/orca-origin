@@ -8,7 +8,9 @@ import {
   Layers,
   List,
   PanelLeftDashed,
-  Smartphone
+  Smartphone,
+  // ORCA-ORIGIN: ícone da página "Agentes de projeto".
+  UsersRound
 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -245,6 +247,9 @@ export function AppRail({
         return t('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')
       case 'skills':
         return t('auto.components.sidebar.SidebarNav.skills', 'Skills')
+      // ORCA-ORIGIN: página "Agentes de projeto".
+      case 'project-agents':
+        return t('projectAgents.page.title', 'Project agents')
       case 'plugins':
         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
       case 'mobile':
@@ -267,6 +272,8 @@ export function AppRail({
         return <Files {...props} />
       case 'skills':
         return <BookOpen {...props} />
+      case 'project-agents':
+        return <UsersRound {...props} />
       case 'plugins':
         return <Blocks {...props} />
       case 'mobile':
