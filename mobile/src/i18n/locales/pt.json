@@ -615,7 +615,8 @@
       "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}.",
       "verifyGoogleAccount": "Verificar conta do Google",
       "googleVerificationHelp": "Ajuda com a verificação do Google",
-      "harnessSwitched": "Mudou de {{from}} para {{to}}"
+      "harnessSwitched": "Mudou de {{from}} para {{to}}",
+      "accountLimitMove": "{{from}} atingiu o limite de uso. Este chat continua em {{to}}."
     },
     "ciResultLine": {
       "failingLead": "CI falhando em",

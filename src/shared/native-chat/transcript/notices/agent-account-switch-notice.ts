@@ -20,6 +20,9 @@ export const AGENT_ACCOUNT_UNKNOWN_COPY = {
   accountNotMovedToUnknown: "Couldn't move this chat to the selected account: {{reason}}"
 }
 export type AgentAccountUnknownCopy = keyof typeof AGENT_ACCOUNT_UNKNOWN_COPY
+// ORCA-ORIGIN: fallback de conta de um bot: a conversa fixada foi movida de conta pelo limite de uso.
+export const AGENT_ACCOUNT_LIMIT_MOVE_COPY =
+  '{{from}} reached its usage limit. This chat continues on {{to}}.'
 const MAX_ACCOUNT_LABEL_CHARS = 320
 const MAX_REASON_CHARS = 1_000
 // i18next leaves placeholders past this many raw.
@@ -29,6 +32,8 @@ const MAX_PLACEHOLDERS = 1_000
 export type AgentAccountSwitchNotice =
   | { from: string; to: string; fromUnknown?: true; toUnknown?: true }
   | { to: string; reason: string; toUnknown?: true }
+  // ORCA-ORIGIN: troca explícita de conta fixada (fallback de bot); clientes antigos leem `{from,to}`.
+  | { from: string; to: string; cause: 'usage-limit' }
 
 function label(value: unknown, max = MAX_ACCOUNT_LABEL_CHARS): string | null {
   const text = typeof value === 'string' ? value.trim() : ''
@@ -59,6 +64,9 @@ export function readAgentAccountSwitchFrame(
     const from = label('from' in value ? value.from : null)
     const fromUnknown = 'fromUnknown' in value &&
       value.fromUnknown === true && { fromUnknown: true as const }
+    if (from && to && 'cause' in value && value.cause === 'usage-limit') {
+      return { from, to, cause: 'usage-limit' }
+    }
     return from && to ? { from, to, ...fromUnknown, ...toUnknown } : null
   } catch {
     return null
@@ -67,6 +75,12 @@ export function readAgentAccountSwitchFrame(
 
 /** The sentence clients that predate the notice print. */
 export function agentAccountSwitchText(notice: AgentAccountSwitchNotice): string {
+  if ('cause' in notice) {
+    return AGENT_ACCOUNT_LIMIT_MOVE_COPY.replace('{{from}}', () => notice.from).replace(
+      '{{to}}',
+      () => notice.to
+    )
+  }
   return 'reason' in notice
     ? AGENT_ACCOUNT_NOT_MOVED_COPY.replace('{{to}}', () => notice.to).replace(
         '{{reason}}',

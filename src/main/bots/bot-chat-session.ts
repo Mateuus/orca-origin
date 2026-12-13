@@ -28,8 +28,8 @@ export { botMessageBody, type BotChatSender, type BotRunFields } from './bot-cha
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { StructuredAgentTurnHost } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
-import { createStructuredAgentSessionForWorktreeLazily } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create-lazy'
-import { createBackgroundStructuredAgentSession } from '../runtime/rpc/methods/structured-agent-session-create-background'
+// ORCA-ORIGIN: o create de um chat de bot passa pela conta do bot (fixada na principal, ou recusa).
+import { createBotStructuredSession } from '../origin/bot-accounts/bot-session-create'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import type { StructuredAgentSessionCloseOutcome } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
 import type { BotController } from './bot-controller'
@@ -282,13 +282,11 @@ export async function startBotSession(
   }
   const host = botStructuredHost(runtime, input.refuseDuringShutdown)
   // A chat the owner made in a teammate's workspace is listed there, as theirs are: no host tab.
-  const create =
+  const background =
     input.background ||
     input.actsFor?.listHolder !== undefined ||
     !opensHostTab(input.actsFor?.actsFor)
-      ? createBackgroundStructuredAgentSession
-      : createStructuredAgentSessionForWorktreeLazily
-  const created = await create({
+  const created = await createBotStructuredSession(bot, background, {
     runtime,
     ensureHost: host,
     caller: { callerKey: `bot:${bot.id}` },

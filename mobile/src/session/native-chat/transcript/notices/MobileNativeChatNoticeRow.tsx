@@ -2,6 +2,8 @@ import { MobileNativeChatGoalCheckNotice } from './MobileNativeChatGoalCheckNoti
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
 import * as CodexReroute from '../../../../../../src/shared/native-chat/transcript/notices/codex-model-reroute'
+// ORCA-ORIGIN: aviso do fallback de conta de um bot.
+import { AGENT_ACCOUNT_LIMIT_MOVE_COPY } from '../../../../../../src/shared/native-chat/transcript/notices/agent-account-switch-notice'
 import { MobileNativeChatPermissionNextMessageRow } from './MobileNativeChatPermissionNextMessageRow'
 import { useContext, useId, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -250,7 +252,13 @@ export function MobileNativeChatNoticeRow({
     case 'account-switch':
       return (
         <MobileNativeChatQuietNotice {...quiet}>
-          {nativeChatAccountSwitchNoticeText(look, t)}
+          {'cause' in look
+            ? // ORCA-ORIGIN: `cause` é a troca de conta fixada pelo fallback de um bot no limite de uso.
+              t('chat.notice.accountLimitMove', AGENT_ACCOUNT_LIMIT_MOVE_COPY, {
+                from: look.from,
+                to: look.to
+              })
+            : nativeChatAccountSwitchNoticeText(look, t)}
         </MobileNativeChatQuietNotice>
       )
     case 'permission-next-message':
