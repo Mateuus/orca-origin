@@ -214,9 +214,7 @@ export const accountNotMoved = defineFixture({
 export const accountLimitMove = defineFixture({
   width: 600,
   render: () => (
-    <AccountSwitchNote
-      notice={{ from: 'personal@example.com', to: 'work@example.com', cause: 'usage-limit' }}
-    />
+    <AccountSwitchNote notice={{ from: 'trabalho', to: 'pessoal', cause: 'usage-limit' }} />
   )
 })
 

@@ -10,8 +10,9 @@ export const AGENT_ACCOUNT_SWITCH_COPY =
   'Finishing this turn on {{from}}. Your next message uses {{to}}.'
 export const AGENT_ACCOUNT_NOT_MOVED_COPY = "Couldn't move this chat to {{to}}: {{reason}}"
 // ORCA-ORIGIN: fallback de conta de um bot: a conversa fixada foi movida de conta pelo limite de uso.
+// `from`/`to` são os apelidos das contas, os mesmos da tela "Conta" do bot.
 export const AGENT_ACCOUNT_LIMIT_MOVE_COPY =
-  '{{from}} reached its usage limit. This chat continues on {{to}}.'
+  'The {{from}} account reached its usage limit. This chat continues on {{to}}.'
 const MAX_ACCOUNT_LABEL_CHARS = 320
 const MAX_REASON_CHARS = 1_000
 
