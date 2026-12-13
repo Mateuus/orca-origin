@@ -1,6 +1,6 @@
 // ORCA-ORIGIN: conta fixada em terminais de agente. O pin viaja como `ORCA_PINNED_ACCOUNT_ID` no env
 // do spawn e no `SleepingAgentLaunchConfig.agentEnv`; os dois preflights de spawn trocam o roteamento
-// global (ponteiro do Claude, CODEX_HOME selecionado) pelo da conta fixada.
+// global (ponteiro do Claude, CODEX_HOME selecionado) pelo da conta fixada, no host ou na distro WSL.
 
 import type { SleepingAgentLaunchConfig } from '../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import {
@@ -10,7 +10,10 @@ import {
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
-import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import {
+  getClaudeProfileRouter,
+  getClaudeWslProfileRouter
+} from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
   AgentLaunchAccountInvalidError,
   assertPinnedAccountLaunchable
@@ -77,16 +80,26 @@ export function terminalAccountPinForSpawn(input: {
     accountId: raw,
     settings: input.settings,
     connectionId: input.connectionId ?? null,
-    wsl: input.target.runtime === 'wsl'
+    target: input.target
   })
   return { accountId: raw, provider: agent === 'codex' ? 'codex' : 'claude' }
 }
 
 /** O preparo do Claude da conta fixada: ponteiro fixo + CLAUDE_CONFIG_DIR. Substitui
- *  `withClaudeProfileTerminalEnv` e `prepareClaudeAuth` num terminal fixado. */
+ *  `withClaudeProfileTerminalEnv` e `prepareClaudeAuth` num terminal fixado. No WSL o ponteiro fixo
+ *  fica dentro da distro, ao lado do ponteiro da seleção dela, que não é lido nem escrito. */
 export async function preparePinnedClaudeTerminal(
-  accountId: string
+  accountId: string,
+  target: ClaudeAccountSelectionTarget
 ): Promise<ClaudeRuntimeAuthPreparation> {
+  if (target.runtime === 'wsl') {
+    const wslRouter = getClaudeWslProfileRouter()
+    const distro = target.wslDistro?.trim()
+    if (!wslRouter || !distro) {
+      throw new AgentLaunchAccountInvalidError('unsupported_host', accountId, 'claude')
+    }
+    return wslRouter.prepareAccountLaunch(distro, accountId)
+  }
   const router = getClaudeProfileRouter()
   if (!router) {
     throw new AgentLaunchAccountInvalidError('unsupported_host', accountId, 'claude')
@@ -115,7 +128,10 @@ export async function pinnedSpawnAccount(input: {
     return { claude: null, codexAccountId: undefined }
   }
   return pin.provider === 'claude'
-    ? { claude: await preparePinnedClaudeTerminal(pin.accountId), codexAccountId: undefined }
+    ? {
+        claude: await preparePinnedClaudeTerminal(pin.accountId, input.target),
+        codexAccountId: undefined
+      }
     : { claude: null, codexAccountId: pin.accountId }
 }
 

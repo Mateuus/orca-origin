@@ -30,6 +30,7 @@ import {
   getClaudeWslSelectionKey,
   getSelectedClaudeAccountIdForTarget
 } from '../../selection/runtime-selection'
+import { pinnedWslClaudeLaunch } from '../../../origin/account-pin/claude-wsl-pinned-account-launch'
 
 type WslSetup = (distro: string, guestHome: string, accountId: string) => Promise<void>
 
@@ -151,6 +152,16 @@ export class ClaudeWslProfileRouter {
       await writePointer(distro, this.pointerIn(home), current?.home ?? '')
     }
     return this.preparationFor(distro, home, profile, selected?.accountId ?? null)
+  }
+
+  /** ORCA-ORIGIN: launch de sessão fixada nesta conta na distro; não lê nem escreve a seleção dela. */
+  prepareAccountLaunch(distro: string, accountId: string): Promise<ClaudeRuntimeAuthPreparation> {
+    return pinnedWslClaudeLaunch(distro, accountId, this.args.dataRoot, {
+      hasMarker: (profile) => hasMarker(distro, profile),
+      setUp: (home) => this.setUp(distro, home, accountId),
+      ownLogin: async (stateFile) => Boolean(await guestLogin(distro, stateFile)),
+      writePointer: (pointer, home) => writePointer(distro, pointer, home)
+    })
   }
 
   /** Compare pre-routing terminals against the selection; null means no account is selected. */

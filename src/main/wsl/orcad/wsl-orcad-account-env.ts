@@ -14,6 +14,7 @@ import {
   wslOrcadHostDistro,
   type WslOrcadHostCapabilityVerdict
 } from './wsl-orcad-host-environments'
+import { wslOrcadAccountPinRefusal } from '../../origin/account-pin/wsl-orcad-account-pin'
 
 export type WslAccountTarget = { runtime: 'wsl'; wslDistro: string }
 
@@ -180,6 +181,11 @@ export async function withWslOrcadAccountEnv(
 ): Promise<WslOrcadAccountEnvResult> {
   const { params } = call
   const distro = distroOf(call.environmentId)
+  // ORCA-ORIGIN: conta fixada não vai ao orcad da distro; recusa clara em vez da conta selecionada.
+  const pinRefusal = distro ? wslOrcadAccountPinRefusal(call.method, params) : null
+  if (pinRefusal) {
+    return { ok: false, message: pinRefusal }
+  }
   const plan = distro && dependencies && isRecord(params) ? envPatchPlan(call.method, params) : null
   if (!plan || !distro || !dependencies || !isRecord(params)) {
     return { ok: true, params }

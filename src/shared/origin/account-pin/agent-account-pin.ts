@@ -24,6 +24,8 @@ export type AgentLaunchAccountInvalidReason =
   | 'wrong_runtime'
   | 'signed_out'
   | 'unsupported_host'
+  /** SSH ou servidor Orca (inclusive o host WSL, orcad na distro): as contas do desktop não vão até lá. */
+  | 'remote_host'
 
 /** Só Claude e Codex têm contas gerenciadas que um lançamento pode fixar. */
 export type PinnableAccountAgent = 'claude' | 'codex'
@@ -68,10 +70,13 @@ export function withPinnedAccountEnv<Env extends Record<string, string> | undefi
 const REASON_MESSAGES: Record<AgentLaunchAccountInvalidReason, string> = {
   not_found: 'A conta {id} não existe entre as contas gerenciadas.',
   wrong_provider: 'A conta {id} não pertence ao agente {agent}.',
-  wrong_runtime: 'A conta {id} foi criada para outro ambiente (host/WSL) e não roda aqui.',
+  wrong_runtime:
+    'A conta {id} foi criada para outro ambiente (o host ou outra distro WSL) e não roda aqui.',
   signed_out: 'A conta {id} está desconectada; entre nela de novo antes de lançar.',
   unsupported_host:
-    'Este lançamento não pode fixar a conta {id}: só há suporte a sessões locais nativas (sem SSH nem WSL).'
+    'Este lançamento não pode fixar a conta {id}: o Orca não tem como aplicá-la aqui (terminal reaproveitado, chat no WSL ou serviço de contas indisponível neste processo).',
+  remote_host:
+    'Este lançamento não pode fixar a conta {id}: sessões por SSH ou num servidor Orca (inclusive o host WSL) não fixam conta; só as deste computador, nativas ou no WSL.'
 }
 
 export function agentLaunchAccountInvalidMessage(
