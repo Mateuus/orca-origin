@@ -1,8 +1,10 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import { DESKTOP_UPDATE_REPO } from '../origin/origin-product-identity'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'adhoc'
 
-export const RELEASE_CHANNELS: readonly ReleaseChannel[] = ['stable', 'rc', 'hourly', 'adhoc']
+// ORCA-ORIGIN: hourly/adhoc são builds oficiais (stablyai/orca-hourly|adhoc); o fork não os oferece.
+export const RELEASE_CHANNELS: readonly ReleaseChannel[] = ['stable', 'rc']
 
 export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = {
   stable: 'Stable',
@@ -92,6 +94,11 @@ export function getReleaseRepoForChannel(channel: ReleaseChannel): string {
   return CHANNEL_RELEASE_REPOS[channel]
 }
 
+/** ORCA-ORIGIN: o updater do desktop só consulta o fork, em qualquer canal; nunca um build oficial. */
+export function getDesktopReleaseRepoForChannel(_channel: ReleaseChannel): string {
+  return DESKTOP_UPDATE_REPO
+}
+
 export function normalizeTagToVersion(tag: string): string {
   return tag.replace(/^v/i, '')
 }
@@ -164,7 +171,8 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
 /** Dev tags need their publishing repo or links 404. Missing versions use the releases list; latest can fail during GitHub API degradation. */
 export function getReleaseNotesUrlForVersion(version: string | null): string {
   const channel = version ? getVersionChannel(version) : null
-  const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
+  // ORCA-ORIGIN: notas de release apontam para o release do fork.
+  const repo = channel ? getDesktopReleaseRepoForChannel(channel) : DESKTOP_UPDATE_REPO
   return version
     ? `https://github.com/${repo}/releases/tag/v${normalizeTagToVersion(version)}`
     : `https://github.com/${repo}/releases`

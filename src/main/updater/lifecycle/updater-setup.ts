@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { DESKTOP_UPDATE_REPO_URL } from '../../../shared/origin/origin-product-identity'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
@@ -229,7 +230,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
+        // ORCA-ORIGIN: o desktop do fork se atualiza pelos releases do fork.
+        getGenericUpdateFeedOptions(`${DESKTOP_UPDATE_REPO_URL}/releases/latest/download`)
       )
     }
     if (this.autoUpdaterInitialized) {

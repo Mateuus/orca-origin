@@ -1,0 +1,248 @@
+# ORCA-ORIGIN: release do Orca Origin (fork). Só roda manualmente, no repositório do fork.
+# Gera instalador Windows x64 e AppImage Linux x64 SEM assinatura e publica um release (não draft,
+# não prerelease) com os arquivos que o updater do app lê:
+#   Windows: orca-origin-windows-setup.exe(.blockmap), latest.yml e stable.yml (cópia do latest.yml;
+#            o app lê stable.yml, ver WINDOWS_X64_UPDATE_CHANNEL em src/shared/updater/release-channel.ts)
+#   Linux:   orca-origin-linux.AppImage e latest-linux.yml
+# Versão = a do package.json (igual à tag do upstream); tag do release = v<versão>.
+# Disparo (confirme antes): gh workflow run origin-release.yml --ref release/vX.Y.Z -R Mateuus/orca-origin
+name: Orca Origin Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: origin-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'Mateuus/orca-origin'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Resolver versão e tag
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Versão '$version' não é estável X.Y.Z; o updater trata qualquer '-' como RC."
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "tag=v$version" >>"$GITHUB_OUTPUT"
+
+      - name: Recusar release já existente
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::O release $TAG já existe em $GITHUB_REPOSITORY. Apague-o manualmente se quiser refazer."
+            exit 1
+          fi
+
+  build-win:
+    needs: prepare
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ORCA_BUILD_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build (inclui build:native e build:mobile-web)
+        shell: bash
+        run: pnpm build:release
+
+      - name: Conferir identidade do fork no bundle
+        run: node config/origin/verify-origin-identity.mjs
+
+      - name: Empacotar instalador (sem publicar)
+        shell: pwsh
+        run: |
+          pnpm ensure:electron-runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm exec electron-builder --config config/origin/electron-builder.origin.cjs --win --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Gerar stable.yml e conferir artefatos
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp dist/latest.yml dist/stable.yml
+          for required in orca-origin-windows-setup.exe orca-origin-windows-setup.exe.blockmap latest.yml stable.yml; do
+            if [[ ! -s "dist/$required" ]]; then
+              echo "::error::Artefato Windows ausente ou vazio: $required"
+              exit 1
+            fi
+          done
+          node config/origin/verify-origin-identity.mjs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: origin-win
+          if-no-files-found: error
+          path: |
+            dist/orca-origin-windows-setup.exe
+            dist/orca-origin-windows-setup.exe.blockmap
+            dist/latest.yml
+            dist/stable.yml
+
+  build-linux:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ORCA_BUILD_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Dependências do provider computer-use (Linux)
+        run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - uses: ./.github/actions/prepare-wayland-clipboard
+
+      - name: Build (inclui build:native e build:mobile-web)
+        run: pnpm build:release
+
+      - name: Conferir identidade do fork no bundle
+        run: node config/origin/verify-origin-identity.mjs
+
+      # Só AppImage: o .deb do fork instala ícones com o mesmo nome (orca-ide) do .deb oficial e o dpkg recusa os dois juntos.
+      - name: Empacotar AppImage (sem publicar)
+        run: |
+          set -euo pipefail
+          pnpm ensure:electron-runtime
+          pnpm exec electron-builder --config config/origin/electron-builder.origin.cjs --linux AppImage --x64 --publish never
+
+      - name: Conferir artefatos
+        run: |
+          set -euo pipefail
+          for required in orca-origin-linux.AppImage latest-linux.yml; do
+            if [[ ! -s "dist/$required" ]]; then
+              echo "::error::Artefato Linux ausente ou vazio: $required"
+              exit 1
+            fi
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: origin-linux
+          if-no-files-found: error
+          path: |
+            dist/orca-origin-linux.AppImage
+            dist/latest-linux.yml
+
+  publish:
+    needs: [prepare, build-win, build-linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Avisar se a tag já existe em outro commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing="$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$TAG^{}" "refs/tags/$TAG" | head -n 1 | cut -f1)"
+          if [[ -n "$existing" && "$existing" != "$GITHUB_SHA" ]]; then
+            echo "::warning::A tag $TAG já existe no fork apontando para $existing (provavelmente a tag oficial copiada no fork). O release usará essa tag; o código-fonte anexado pelo GitHub será o dela, não o de $GITHUB_SHA."
+          fi
+
+      - name: Publicar release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -la release-assets
+          notes="Orca Origin $VERSION, baseado no Orca oficial $TAG (https://github.com/stablyai/orca/releases/tag/$TAG). Build sem assinatura de código."
+          gh release create "$TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Orca Origin $VERSION" \
+            --notes "$notes" \
+            --latest
+
+      - name: Conferir release publicado
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          state="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')"
+          if [[ "$state" != "false false" ]]; then
+            echo "::error::Release $TAG deveria estar publicado (não draft/prerelease); veio: $state"
+            exit 1
+          fi
+          assets="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          for required in orca-origin-windows-setup.exe orca-origin-windows-setup.exe.blockmap latest.yml stable.yml orca-origin-linux.AppImage latest-linux.yml; do
+            if ! grep -qx "$required" <<<"$assets"; then
+              echo "::error::Release $TAG sem o arquivo $required"
+              exit 1
+            fi
+          done
+          echo "Release $TAG publicado com todos os arquivos do updater."
