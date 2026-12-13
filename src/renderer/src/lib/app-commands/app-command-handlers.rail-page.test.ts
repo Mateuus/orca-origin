@@ -17,7 +17,9 @@ const OPEN_PAGE: Record<(typeof APP_RAIL_DESTINATION_IDS)[number], (s: AppState)
   artifacts: (s) => s.openArtifactsPage(),
   skills: (s) => s.openSkillsPage(),
   mobile: (s) => s.openMobilePage(),
-  plugins: (s) => s.openPluginsPage()
+  plugins: (s) => s.openPluginsPage(),
+  // ORCA-ORIGIN: página dos agentes de projeto também é destino do rail.
+  'project-agents': (s) => s.openProjectAgentsPage()
 }
 
 const initial = useAppStore.getState()

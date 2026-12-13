@@ -8,6 +8,8 @@ import {
 } from '@/components/sidebar/chrome/SidebarNav'
 import { navigateFromRail } from './app-rail-navigation'
 import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
+// ORCA-ORIGIN: visibilidade do destino "Agentes de projeto".
+import { shouldShowProjectAgentsButton } from '../project-agents/navigation/project-agents-nav-visibility'
 import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
@@ -21,6 +23,7 @@ const DESTINATION_VISIBLE: Record<
   automations: shouldShowAutomationsButton,
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
+  'project-agents': shouldShowProjectAgentsButton,
   plugins: shouldShowPluginsRailPage,
   mobile: shouldShowMobileButton
 }
@@ -32,6 +35,7 @@ const DESTINATION_SETTING: Record<
   | 'showAutomationsButton'
   | 'showArtifactsButton'
   | 'showSkillsButton'
+  | 'showProjectAgentsButton'
   | 'showPluginsButton'
   | 'showMobileButton'
 > = {
@@ -39,6 +43,7 @@ const DESTINATION_SETTING: Record<
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
+  'project-agents': 'showProjectAgentsButton',
   plugins: 'showPluginsButton',
   mobile: 'showMobileButton'
 }
@@ -53,6 +58,7 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   automations: (state) => state.openAutomationsPage(),
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),
+  'project-agents': (state) => state.openProjectAgentsPage(),
   plugins: (state) => state.openPluginsPage(),
   mobile: (state) => state.openMobilePage()
 }

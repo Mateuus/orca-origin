@@ -15,7 +15,9 @@ const RIGHT_SIDEBAR_SUPPRESSED_VIEWS = new Set<ActiveView>([
   'skills',
   'artifacts',
   'mobile',
-  'plugins'
+  'plugins',
+  // ORCA-ORIGIN: a página "Agentes de projeto" ocupa a largura toda, como as outras do rail.
+  'project-agents'
 ])
 
 export function canShowRightSidebarForView(activeView: ActiveView): boolean {

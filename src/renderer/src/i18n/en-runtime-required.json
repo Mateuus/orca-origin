@@ -3323,6 +3323,22 @@
       "tfc425a57": "Multipass VM Recipes"
     }
   },
+  "projectAgents": {
+    "delete": {
+      "confirmLabel": "Type <name>{{name}}</name> to confirm",
+      "description": "Deletes <path>{{path}}</path> and its routing entry. If the file is in git, you can restore it from there."
+    },
+    "instructions": {
+      "applied_one": "{{count}} file updated",
+      "applied_other": "{{count}} files updated",
+      "apply_one": "Apply {{count}} change",
+      "apply_other": "Apply {{count}} changes"
+    },
+    "sessions": {
+      "switches_one": "{{count}} switch",
+      "switches_other": "{{count}} switches"
+    }
+  },
   "projectViews": {
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",

@@ -7,6 +7,8 @@ import { CONNECTOR_REPLY_ERROR_CODES } from '../../../shared/rpc-contract/connec
 import { BOT_ERROR_CODES } from '../../../shared/rpc-contract/bots-params'
 import { AGENT_SESSION_RPC_ERROR_CODES } from '../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { BOT_TELEGRAM_OFF } from '../../../shared/connector-bot-telegram-contract'
+// ORCA-ORIGIN: códigos estruturados do fork, reexportados aqui para não crescer o rpc-response.ts.
+export { ORIGIN_STRUCTURED_CODES } from '../../../shared/origin/origin-structured-passthrough-codes'
 
 // Runtime plain Error messages are stable codes; changing this allowlist also requires updating the CLI.
 export const RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([

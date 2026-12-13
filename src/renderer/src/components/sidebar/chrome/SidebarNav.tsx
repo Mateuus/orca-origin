@@ -17,6 +17,8 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { appStoreActions } from '@/store/actions'
+// ORCA-ORIGIN: linha "Agentes de projeto" (some sozinha com o rail ligado ou oculta).
+import { ProjectAgentsSidebarNavButton } from '../../project-agents/navigation/ProjectAgentsSidebarNavButton'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -201,6 +203,7 @@ const SidebarNav = React.memo(function SidebarNav() {
           <HideSidebarMenu onHide={hideSkillsButton} />
         </ContextMenu>
       ) : null}
+      <ProjectAgentsSidebarNavButton />
       {showAutomationsButton && !appRailVisible ? (
         <ContextMenu>
           <ContextMenuTrigger asChild>
