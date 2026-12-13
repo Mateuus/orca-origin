@@ -7,7 +7,10 @@ import { ClaudeWslProfileRouter } from '../../claude-accounts/profiles/wsl/claud
 import type { ClaudeProfileRouterSettings } from '../../claude-accounts/profiles/routing/claude-profile-router'
 
 // A distro simulada: arquivos da home do usuário, lidos pelo share e escritos por `wsl.exe`.
-const guest = vi.hoisted(() => ({ files: new Map<string, string>(), writes: [] as string[] }))
+const guest = vi.hoisted(() => {
+  const writes: string[] = []
+  return { files: new Map<string, string>(), writes }
+})
 
 function guestPath(uncPath: string): string {
   const parsed = parseWslUncPath(uncPath)
