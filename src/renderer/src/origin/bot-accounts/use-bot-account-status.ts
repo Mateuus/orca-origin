@@ -14,14 +14,16 @@ export type BotAccountStatusRead =
   | { state: 'failed'; message: string }
 
 export function useBotAccountStatus(bot: Bot): BotAccountStatusRead {
-  const key = JSON.stringify([bot.hostId, bot.id, bot.agent, bot.account ?? null])
+  const { hostId, id: botId } = bot
+  // A leitura vale para este bot com esta conta salva e este agente; mudou um deles, relê.
+  const key = JSON.stringify([hostId, botId, bot.agent, bot.account ?? null])
   const [read, setRead] = useState<{ key: string; value: BotAccountStatusRead }>({
     key,
     value: { state: 'loading' }
   })
   useEffect(() => {
     let live = true
-    callBotRpc<BotAccountStatus>(bot, BOT_ACCOUNT_STATUS_METHOD, { botId: bot.id })
+    callBotRpc<BotAccountStatus>({ hostId }, BOT_ACCOUNT_STATUS_METHOD, { botId })
       .then((status) => live && setRead({ key, value: { state: 'ready', status } }))
       .catch(
         (error: unknown) =>
@@ -37,9 +39,7 @@ export function useBotAccountStatus(bot: Bot): BotAccountStatusRead {
     return () => {
       live = false
     }
-    // `key` já carrega o que muda a leitura.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, hostId, botId])
   // Uma leitura de outra conta salva não vale enquanto a nova não chega.
   return read.key === key ? read.value : { state: 'loading' }
 }
