@@ -1,7 +1,7 @@
 // ORCA-ORIGIN: conta fixada por lançamento. Uma sessão com pin roda só naquela conta gerenciada,
 // pela vida inteira, sem mexer na seleção global e sem cair nela quando algo falha.
 
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 /** Ids de conta gerenciada são UUIDs ou slugs; nada que vire caminho ou argumento de shell. */

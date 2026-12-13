@@ -1,6 +1,6 @@
 // Parâmetros dos métodos `projectAgents.*` do runtime. Validados no host do projeto, que é quem
 // lê e escreve os arquivos e conhece as contas.
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { isProjectAgentEnvironment } from './project-agent-environment'
 import { isValidProjectAgentAliasName, isValidProjectAgentId } from './project-agent-ids'
