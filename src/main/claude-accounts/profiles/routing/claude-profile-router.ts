@@ -53,6 +53,7 @@ import {
   type ClaudeFolderLogin
 } from '../../sign-in/claude-account-folder'
 import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
+import { pinnedClaudeLaunch } from '../../../origin/account-pin/claude-pinned-account-launch'
 
 export type ClaudeProfileRouterSettings = Pick<
   GlobalSettings,
@@ -211,6 +212,11 @@ export class ClaudeProfileRouter {
 
   accountHome(accountId: string): string {
     return this.describe(accountId).home
+  }
+
+  /** ORCA-ORIGIN: launch de sessão fixada nesta conta; não lê nem escreve a seleção global. */
+  prepareAccountLaunch(accountId: string): Promise<ClaudeRuntimeAuthPreparation> {
+    return pinnedClaudeLaunch(this.pointerPath, this.describe(accountId), (p) => this.setUp(p))
   }
 
   async prepareAccount(accountId: string): Promise<string> {

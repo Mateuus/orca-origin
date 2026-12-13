@@ -119,6 +119,8 @@ export async function structuredSessionRecoveryOptions(
     if (
       router &&
       record.provider === 'claude' &&
+      // ORCA-ORIGIN: um chat fixado não troca de conta.
+      !record.pinnedAccountId &&
       record.location.wslDistro === null &&
       metadata.launchFollowsSelection?.()
     ) {
