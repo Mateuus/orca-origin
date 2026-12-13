@@ -4,16 +4,12 @@
 
 import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import type { AgentLaunchAccountInvalidReason } from '../../../shared/origin/account-pin/agent-account-pin'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionRecordStore } from '../../runtime/agent-session/records/agent-session-record-store'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import {
-  AgentLaunchAccountInvalidError,
-  assertPinnedAccountLaunchable,
-  type PinnedAccountLaunchCheck
-} from './agent-account-pin-validation'
+import type { PinnedAccountLaunchCheck } from './agent-account-pin-validation'
+import { structuredSessionPinRefusal } from './structured-session-account-pin'
 
 export type SessionRepinRefusal =
   | AgentLaunchAccountInvalidReason
@@ -33,28 +29,14 @@ export type SessionPinPlace = {
 }
 
 /** Por que o host não fixaria `accountId` no lugar onde este chat roda; null fixa. A única recusa
- *  de pin dos bots (repin e conversa nova): ao entrar o pin em WSL, só o corpo daqui muda. */
+ *  de pin dos bots (repin e conversa nova): a mesma regra do chat estruturado fixado, que recusa WSL
+ *  (o chat não roda numa distro) e servidor remoto. */
 export function sessionPinRefusal(
   record: SessionPinPlace,
   accountId: string,
   settings: PinnedAccountLaunchCheck['settings']
 ): AgentLaunchAccountInvalidReason | null {
-  const { executionHostId, wslDistro } = record.location
-  try {
-    assertPinnedAccountLaunchable({
-      agent: record.provider,
-      accountId,
-      settings,
-      connectionId: executionHostId !== LOCAL_EXECUTION_HOST_ID ? executionHostId : null,
-      wsl: Boolean(wslDistro)
-    })
-    return null
-  } catch (error) {
-    if (error instanceof AgentLaunchAccountInvalidError) {
-      return error.reason
-    }
-    throw error
-  }
+  return structuredSessionPinRefusal(record.provider, accountId, record.location, settings)
 }
 
 /** As homes Claude gerenciadas ligam `projects` à home padrão; só assim `--resume` acha a conversa
