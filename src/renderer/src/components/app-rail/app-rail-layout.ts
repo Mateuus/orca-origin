@@ -31,6 +31,8 @@ export const APP_RAIL_DESTINATION_IDS = [
   'automations',
   'artifacts',
   'skills',
+  // ORCA-ORIGIN: página "Agentes de projeto" no rail.
+  'project-agents',
   'plugins',
   'mobile'
 ] as const

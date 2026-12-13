@@ -23,6 +23,10 @@ const BotActivityPanel = lazy(() => import('../bots/BotActivityPanel'))
 const BotConnectorsPanel = lazy(() => import('../bots/BotConnectorsPanel'))
 const BotChatsPanel = lazy(() => import('../bots/BotChatsPanel'))
 const BotPeoplePanel = lazy(() => import('../bots/people/BotPeoplePanel'))
+// ORCA-ORIGIN: aba compacta dos agentes de projeto.
+const ProjectAgentsSidebarPanel = lazy(
+  () => import('../project-agents/sidebar/ProjectAgentsSidebarPanel')
+)
 
 type RightSidebarPanelContentProps = {
   effectiveTab: ActiveRightSidebarTab
@@ -77,6 +81,7 @@ export function RightSidebarPanelContent({
         {effectiveTab === 'bot-connectors' && <BotConnectorsPanel />}
         {effectiveTab === 'bot-chats' && <BotChatsPanel />}
         {effectiveTab === 'bot-people' && <BotPeoplePanel />}
+        {effectiveTab === 'project-agents' && <ProjectAgentsSidebarPanel />}
         {/* Plugin panels render in RetainedPluginPanels, which can keep one alive while hidden. */}
       </Suspense>
     </div>

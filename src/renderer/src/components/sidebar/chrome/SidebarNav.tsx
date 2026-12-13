@@ -16,6 +16,8 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
+// ORCA-ORIGIN: linha "Agentes de projeto" (some sozinha com o rail ligado ou oculta).
+import { ProjectAgentsSidebarNavButton } from '../../project-agents/navigation/ProjectAgentsSidebarNavButton'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -200,6 +202,7 @@ const SidebarNav = React.memo(function SidebarNav() {
           <HideSidebarMenu onHide={hideSkillsButton} />
         </ContextMenu>
       ) : null}
+      <ProjectAgentsSidebarNavButton />
       {showAutomationsButton && !appRailVisible ? (
         <ContextMenu>
           <ContextMenuTrigger asChild>

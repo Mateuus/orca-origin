@@ -107,7 +107,9 @@ export const STATIC_RIGHT_SIDEBAR_TABS = [
   'bot-automations',
   'bot-connectors',
   'bot-chats',
-  'bot-people'
+  'bot-people',
+  // ORCA-ORIGIN: aba compacta dos agentes de projeto na barra lateral direita.
+  'project-agents'
 ] as const
 export type StaticRightSidebarTab = (typeof STATIC_RIGHT_SIDEBAR_TABS)[number]
 export type RightSidebarTab =
@@ -139,3 +141,5 @@ export type TopLevelView =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  // ORCA-ORIGIN: página nativa "Agentes de projeto" (substitui o plugin origin-agents).
+  | 'project-agents'
