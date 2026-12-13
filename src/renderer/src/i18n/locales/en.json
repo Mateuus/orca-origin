@@ -35954,5 +35954,16 @@
   "forms": {
     "required": "This field is required.",
     "port": "Enter a port from 1 to 65535."
+  },
+  "origin": {
+    "titlebar": {
+      "appName": "Orca Origin"
+    },
+    "feedback": {
+      "description": "Orca Origin doesn't send feedback to the official Orca team. Report problems in the fork's GitHub issues below."
+    },
+    "cli": {
+      "registrationDisabled": "Orca Origin doesn't register the global orca command, so the official Orca keeps it. Terminals opened in Orca Origin already use its own CLI."
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { appendFeedbackImagesToFormData } from './feedback-image-attachments'
 import { mainSessionFetch } from '../../network/main-session-fetch'
+import { ORIGIN_FEEDBACK_DISABLED_MESSAGE } from '../../../shared/origin/origin-product-identity'
 import type {
   FeedbackImageAttachment,
   FeedbackRequestFailure
@@ -38,6 +39,10 @@ export async function postFeedback(
   timeoutMs = FEEDBACK_REQUEST_TIMEOUT_MS,
   readResponse?: (response: Response) => Promise<void>
 ): Promise<Response> {
+  // ORCA-ORIGIN: feedback e crash reports do fork nunca chegam à equipe do Orca oficial.
+  if (url === FEEDBACK_API_URL) {
+    throw new Error(ORIGIN_FEEDBACK_DISABLED_MESSAGE)
+  }
   const controller = new AbortController()
   // Bound IPC even when the endpoint stays silent.
   const timeout = setTimeout(() => controller.abort(), timeoutMs)

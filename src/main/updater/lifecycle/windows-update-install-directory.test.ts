@@ -10,7 +10,8 @@ function installLayout(directory: string): string {
   mkdirSync(join(directory, 'locales'), { recursive: true })
   mkdirSync(join(directory, 'resources'), { recursive: true })
   writeFileSync(join(directory, 'Orca.exe'), '')
-  writeFileSync(join(directory, 'Uninstall Orca.exe'), '')
+  // ORCA-ORIGIN: o NSIS nomeia o desinstalador pelo productName do fork.
+  writeFileSync(join(directory, 'Uninstall Orca Origin.exe'), '')
   return directory
 }
 

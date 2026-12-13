@@ -8,6 +8,8 @@ import {
 } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { runtimeAccessDeniedError } from '../connection/runtime-access-denied'
 import { RuntimeClientError } from '../connection/types'
+// ORCA-ORIGIN: o perfil padrão do fork é `orca-origin`, nunca o `orca` do oficial.
+import { ORIGIN_USER_DATA_DIR_NAME } from '../../../shared/origin/origin-product-identity'
 
 export function readMetadata(userDataPath: string): RuntimeMetadata {
   const metadataPath = getRuntimeMetadataPath(userDataPath)
@@ -85,7 +87,7 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'orca')
+    return join(homeDir, 'Library', 'Application Support', ORIGIN_USER_DATA_DIR_NAME)
   }
   if (platform === 'win32') {
     const appData = process.env.APPDATA
@@ -95,8 +97,8 @@ export function getPlatformUserDataPath(
         'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
       )
     }
-    return join(appData, 'orca')
+    return join(appData, ORIGIN_USER_DATA_DIR_NAME)
   }
   // Match Electron’s packaged userData path.
-  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')
+  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), ORIGIN_USER_DATA_DIR_NAME)
 }

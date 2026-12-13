@@ -36519,5 +36519,16 @@
   "forms": {
     "required": "Este campo é obrigatório.",
     "port": "Insira uma porta entre 1 e 65535."
+  },
+  "origin": {
+    "titlebar": {
+      "appName": "Orca Origin"
+    },
+    "feedback": {
+      "description": "O Orca Origin não envia feedback para a equipe do Orca oficial. Relate problemas nas issues do fork no GitHub, no botão abaixo."
+    },
+    "cli": {
+      "registrationDisabled": "O Orca Origin não registra o comando global orca, que continua sendo do Orca oficial. Os terminais abertos no Orca Origin já usam o CLI dele."
+    }
   }
 }

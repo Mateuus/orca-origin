@@ -1,4 +1,5 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import { ORIGIN_DEFAULT_WS_PORT } from '../../../../shared/origin/origin-product-identity'
 import type { RpcAnyMethodDeclaration } from '../core'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
@@ -21,7 +22,8 @@ import type {
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
 
-export const DEFAULT_WS_PORT = 6768
+// ORCA-ORIGIN: 6868 em vez de 6768 para o fork e o oficial abrirem juntos sem disputar a porta.
+export const DEFAULT_WS_PORT = ORIGIN_DEFAULT_WS_PORT
 
 // Unpaired desktop starts on loopback; explicit network pairing or serve may expose interfaces (STA-2370).
 export const WS_BIND_HOST_LOOPBACK = '127.0.0.1'

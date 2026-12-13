@@ -246,6 +246,8 @@ export function configureOrcaUserDataPathEnv(): void {
   if (serveProfileRefusal) {
     throw new Error(serveProfileRefusal)
   }
+  // ORCA-ORIGIN: pina o userData antes do ready; senão o setName("Orca Origin") do ready o mudaria.
+  app.setPath('userData', userDataPath)
   // Canonicalize stale inherited profile overrides before CLI modules derive runtime-home paths.
   process.env.ORCA_USER_DATA_PATH = userDataPath
   // An Orca launched from another Orca terminal must own its CLI children.
