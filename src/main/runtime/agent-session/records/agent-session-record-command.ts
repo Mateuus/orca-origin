@@ -124,6 +124,7 @@ export type AgentSessionRecordCommand =
   | { kind: 'exit-observed'; fence: number; observedAt: number }
   | { kind: 'pooled-run-part-ended'; workload: string }
   | AgentSessionProviderSwitchCommand
+  | { kind: 'repin-account'; accountId: string; now: number }
 
 export type AgentSessionRecordCommandResult<C extends AgentSessionRecordCommand> = C extends {
   kind: 'user-name'
@@ -262,6 +263,9 @@ export function applyAgentSessionRecordCommand(
     case 'clear-provider-handoff':
     case 'staged-target-selection':
       next = applyAgentSessionProviderSwitchCommand(record, command)
+      break
+    case 'repin-account':
+      next = { ...record, pinnedAccountId: command.accountId, updatedAt: command.now }
       break
     case 'exit-observed':
       next =

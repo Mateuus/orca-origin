@@ -119,7 +119,12 @@ export class UsageLimitAccountHolds {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
         // Off WSL a launch home follows only the provider's selection, never the chat.
-        const target = JSON.stringify([binding.witness, record.provider])
+        // ORCA-ORIGIN: um chat fixado lança na sua conta, que o fallback de bot pode trocar.
+        const target = JSON.stringify([
+          binding.witness,
+          record.provider,
+          record.pinnedAccountId ?? null
+        ])
         const launch =
           this.launchHomes.get(target) ??
           Promise.resolve(host.launchAccountHome?.(record)).then((h) => h ?? null)
