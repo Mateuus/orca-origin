@@ -167,8 +167,8 @@ export function codexStructuredLaunchPart(
     if (
       resumeThreadId &&
       selectedHome &&
-      // ORCA-ORIGIN: thread de sessão fixada nunca muda de home de conta.
-      !record.pinnedAccountId &&
+      // ORCA-ORIGIN: uma sessão fixada só muda de home quando o fallback de bot troca o pin
+      // explicitamente; aí a thread vai junto, como numa troca de seleção.
       !agentSessionAccountHomesEqual(selectedHome, record.accountHome)
     ) {
       await moveCodexThreadIntoAccountHome({

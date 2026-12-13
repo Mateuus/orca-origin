@@ -123,6 +123,8 @@ export type AgentSessionRecordCommand =
   | { kind: 'pooled-run-part-ended'; workload: string }
   | { kind: 'commit-provider-switch'; commit: AgentSessionProviderSwitchCommit }
   | { kind: 'clear-provider-handoff'; now: number; expectedSwitchFence?: number | null }
+  // ORCA-ORIGIN: troca explícita da conta fixada (fallback de bot no limite de uso).
+  | { kind: 'repin-account'; accountId: string; now: number }
 
 export type AgentSessionRecordCommandResult<C extends AgentSessionRecordCommand> = C extends {
   kind: 'user-name'
@@ -274,6 +276,9 @@ export function applyAgentSessionRecordCommand(
         command.expectedSwitchFence === (record.providerSwitchedAtFence ?? null)
           ? clearAgentSessionProviderHandoff(record, command.now)
           : record
+      break
+    case 'repin-account':
+      next = { ...record, pinnedAccountId: command.accountId, updatedAt: command.now }
       break
     case 'exit-observed':
       next =

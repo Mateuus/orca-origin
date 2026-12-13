@@ -65,10 +65,8 @@ function childAccountReads(deps: AccountReadsDeps, sessionId: string) {
   return {
     launchAccountHome: async () => {
       const record = deps.store.getRecord(sessionId)
-      // ORCA-ORIGIN: um chat fixado nunca é substituído por troca de conta (motivo 'account').
-      if (record?.pinnedAccountId) {
-        return null
-      }
+      // ORCA-ORIGIN: um chat fixado lança sempre na home da sua conta: a seleção nunca o substitui, e
+      // só a troca explícita do pin (fallback de bot) muda essa home e relança o agente nela.
       return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
     },
     launchAccountKey: () =>
