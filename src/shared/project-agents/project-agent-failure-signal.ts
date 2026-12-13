@@ -25,7 +25,8 @@ export type ProjectAgentFailureSignal = {
 }
 
 const LEGACY_LIMIT = /^Claude AI usage limit reached\|(\d{9,11})\s*$/i
-const HIT_LIMIT = /^You(?:'|’)ve hit your ((?:[\w-]+ )*)limit\b/i
+// \u2019 escapado: o bundle do orcad exige fonte ASCII (orcad-entry-build.mjs).
+const HIT_LIMIT = /^You(?:'|\u2019)ve hit your ((?:[\w-]+ )*)limit\b/i
 const POOLED_LIMIT = /all available accounts have exhausted a shared session or weekly usage limit/i
 const POOLED_RESET = /earliest reset at (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z)/i
 const MODEL_WORDS = /\b(opus|sonnet|haiku|fable|model)\b/i
