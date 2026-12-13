@@ -12,6 +12,7 @@ import {
 } from '../host-env/codex-home'
 import { closeStartupQueryAuthorityForPty } from '../provider/registry'
 import { recordTerminalMcpPaneForSpawn } from '../../../mcp-servers/terminal/terminal-mcp-panes'
+import { recordPtyPinnedAccount } from '../../../origin/account-pin/terminal-account-pin'
 import { commitAttachedPtySize } from '../delivery/attached-pty-size'
 import { ptySizes } from '../delivery/visibility-state'
 import { startGridToRecord } from '../../../runtime/terminal/layout/pane-grid-recording'
@@ -56,6 +57,8 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
     target: state.codexSelectionTarget,
     settings: deps.getSettings?.()
   })
+  // ORCA-ORIGIN: lembra o pin do PTY para a troca automática e as movimentações o respeitarem.
+  recordPtyPinnedAccount(result.id, input.codexLaunchEnv)
   recordTerminalMcpPaneForSpawn({
     ptyId: result.id,
     isReattach: result.isReattach === true,

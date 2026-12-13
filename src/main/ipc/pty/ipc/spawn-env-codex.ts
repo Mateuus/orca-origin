@@ -29,6 +29,8 @@ export async function assemblePtyIpcSpawnCodexEnv(ctx: PtyIpcSpawnState): Promis
     emptySessionIdSkipsHostEnv: false,
     wslPassiveRestore: args.wslPassiveRestore === true,
     requestedAgentTeamsPath: ctx.requestedAgentTeamsPath,
+    // ORCA-ORIGIN: CODEX_HOME da conta fixada.
+    ...(ctx.pinnedCodexAccountId ? { pinnedCodexAccountId: ctx.pinnedCodexAccountId } : {}),
     provider: ctx.provider,
     deps: ctx.deps,
     mark: (phase) => ctx.spawnTiming.mark(phase)

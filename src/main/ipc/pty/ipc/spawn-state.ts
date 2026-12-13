@@ -89,6 +89,8 @@ export type PtyIpcSpawnState = {
   effectiveShellOverride: string | undefined
   nativeWindowsConptySpawn: boolean
   codexSelectionTarget: CodexAccountSelectionTarget
+  /** ORCA-ORIGIN: conta Codex fixada deste spawn (ver origin/account-pin). */
+  pinnedCodexAccountId?: string
   codexResumeLaunch: CodexResumeLaunch
   antigravityAccountNotice: AntigravityTerminalAccountNotice | undefined
   antigravityLaunchAccountId?: string

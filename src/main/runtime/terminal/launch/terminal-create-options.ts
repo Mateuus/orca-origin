@@ -61,6 +61,9 @@ export type TerminalCreateOptions = {
   /** Account routing env merged over `startupAgent`'s plan env; an input to that plan, like
    *  `agentArgs`, so not part of `callerSuppliedLaunch`. */
   accountEnv?: Record<string, string>
+  /** ORCA-ORIGIN: conta gerenciada em que o agente deste terminal fica fixado; viaja como
+   *  `ORCA_PINNED_ACCOUNT_ID` no env do spawn e no `launchConfig.agentEnv` salvo. */
+  pinnedAccountId?: string
   sessionOptions?: Readonly<Record<string, SessionOptionValue>>
   launchPreferences?: AgentLaunchPreferences
   terminalKittyKeyboardProtocol?: boolean
