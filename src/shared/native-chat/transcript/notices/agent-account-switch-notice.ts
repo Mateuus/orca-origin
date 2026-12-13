@@ -21,8 +21,9 @@ export const AGENT_ACCOUNT_UNKNOWN_COPY = {
 }
 export type AgentAccountUnknownCopy = keyof typeof AGENT_ACCOUNT_UNKNOWN_COPY
 // ORCA-ORIGIN: fallback de conta de um bot: a conversa fixada foi movida de conta pelo limite de uso.
+// `from`/`to` são os apelidos das contas, os mesmos da tela "Conta" do bot.
 export const AGENT_ACCOUNT_LIMIT_MOVE_COPY =
-  '{{from}} reached its usage limit. This chat continues on {{to}}.'
+  'The {{from}} account reached its usage limit. This chat continues on {{to}}.'
 const MAX_ACCOUNT_LABEL_CHARS = 320
 const MAX_REASON_CHARS = 1_000
 // i18next leaves placeholders past this many raw.

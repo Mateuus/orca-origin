@@ -1,6 +1,7 @@
 // ORCA-ORIGIN: o que o fallback de conta faz dentro da conversa do bot: o aviso no histórico do chat
-// ("X atingiu o limite de uso. Este chat continua em Y.") e a continuação, que é a mesma mensagem do
-// botão "Continuar" do limite, na cadeia de continuações do corte.
+// ("A conta trabalho atingiu o limite de uso. Este chat continua em pessoal.", pelos apelidos, como a
+// tela "Conta" e o histórico de trocas) e a continuação, que é a mesma mensagem do botão "Continuar"
+// do limite, na cadeia de continuações do corte.
 
 import { randomUUID } from 'node:crypto'
 import type { BotAccountSwitch } from '../../../shared/origin/bot-accounts/bot-account-switch'
@@ -17,8 +18,9 @@ import { writeStructuredAgentSessionOrcaNote } from '../../native-chat/agent-ses
 
 const CALLER = { callerKey: 'trusted-local:bot-account-fallback' }
 
+/** O apelido da conta; sem apelido (conta fixada por fora da cadeia), o rótulo dela. */
 const accountName = (side: { alias: string | null; label: string | null }): string =>
-  side.label ?? side.alias ?? 'the previous account'
+  side.alias ?? side.label ?? 'the previous account'
 
 /** O aviso da troca no histórico do chat; uma falha só é registrada. */
 export async function noteSwitchInChat(

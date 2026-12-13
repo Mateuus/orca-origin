@@ -23447,7 +23447,7 @@
         "compactionTokens": "{{before}} → {{after}} tokens",
         "compactionTokensBefore": "from {{before}} tokens",
         "compactionTokensAfter": "now {{after}} tokens",
-        "accountLimitMove": "{{from}} reached its usage limit. This chat continues on {{to}}."
+        "accountLimitMove": "The {{from}} account reached its usage limit. This chat continues on {{to}}."
       },
       "composer": {
         "send": "Send",

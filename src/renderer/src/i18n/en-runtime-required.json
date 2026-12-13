@@ -2835,7 +2835,7 @@
         "showNotes_other": "Show notes ({{count}})"
       },
       "notices": {
-        "accountLimitMove": "{{from}} reached its usage limit. This chat continues on {{to}}.",
+        "accountLimitMove": "The {{from}} account reached its usage limit. This chat continues on {{to}}.",
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
         "accountNotMovedToUnknown": "Couldn't move this chat to the selected account: {{reason}}",
         "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",

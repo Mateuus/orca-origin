@@ -616,7 +616,7 @@
       "verifyGoogleAccount": "Verificar conta do Google",
       "googleVerificationHelp": "Ajuda com a verificação do Google",
       "harnessSwitched": "Mudou de {{from}} para {{to}}",
-      "accountLimitMove": "{{from}} atingiu o limite de uso. Este chat continua em {{to}}."
+      "accountLimitMove": "A conta {{from}} atingiu o limite de uso. Este chat continua em {{to}}."
     },
     "ciResultLine": {
       "failingLead": "CI falhando em",
