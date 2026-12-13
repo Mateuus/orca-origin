@@ -36,6 +36,11 @@
   Push $R6
   Push $R7
   StrCpy ${OUT} "none"
+  ; ORCA-ORIGIN: o Orca oficial usa outro GUID e não aparece aqui; supõe que ele existe para
+  ; preservar ~/.orca/agent-hooks e %LOCALAPPDATA%\Orca, que são compartilhados.
+  !ifdef ORCA_ORIGIN_BUILD
+  StrCpy ${OUT} "other"
+  !endif
   !insertmacro ORCA_CHECK_ONE_REGISTRATION ${ORCA_OTHER_INSTALL_HKCU} HKCU ${OUT}
   !insertmacro ORCA_CHECK_ONE_REGISTRATION ${ORCA_OTHER_INSTALL_HKLM} HKLM ${OUT}
   Pop $R7

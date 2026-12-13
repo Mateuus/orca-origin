@@ -7,8 +7,14 @@
 ; #10138/#23225: electron-builder’s APP_ASSOCIATE overwrites the extension’s default without backup,
 ; and APP_UNASSOCIATE never restores it. Register only additive ProgID/OpenWithProgids/SupportedTypes
 ; entries; never write the extension’s default handler. Sync extensions with isOsOpenedDocumentName().
+; ORCA-ORIGIN: ProgIDs próprios no fork, para desinstalar um não apagar os do outro.
+!ifdef ORCA_ORIGIN_BUILD
+!define MARKDOWN_PROGID "OrcaOrigin.Markdown"
+!define TABULAR_PROGID "OrcaOrigin.Tabular"
+!else
 !define MARKDOWN_PROGID "Orca.Markdown"
 !define TABULAR_PROGID "Orca.Tabular"
+!endif
 
 !macro ORCA_REGISTER_DOCUMENT_OPEN_WITH EXT PROGID
   WriteRegNone SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
@@ -125,10 +131,14 @@
     ${else}
       StrCpy $2 '/FI "USERNAME eq $1"'
     ${endIf}
+    ; ORCA-ORIGIN: por nome mataria o Orca.exe e o daemon do Orca oficial; o fork confia só no
+    ; sweep de $INSTDIR do orca-process-check.nsh.
+    !ifndef ORCA_ORIGIN_BUILD
     nsExec::Exec 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" $2'
     Pop $0
     nsExec::Exec 'taskkill /F /IM "orca-terminal-daemon.exe" $2'
     Pop $0
+    !endif
     ; WSL hosts: the detached wsl.exe holders and each host's server keep their distros running. Orca
     ; ends only the holders its profile recorded, each checked by pid, start time and command line.
     ; The last install for this user also stops each recorded host's server in a running distro: the

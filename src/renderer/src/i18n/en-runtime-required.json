@@ -3718,6 +3718,11 @@
     "unhide": "Show All",
     "zoom": "Zoom"
   },
+  "origin": {
+    "cli": {
+      "registrationDisabled": "Orca Origin doesn't register the global orca command, so the official Orca keeps it. Terminals opened in Orca Origin already use its own CLI."
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",

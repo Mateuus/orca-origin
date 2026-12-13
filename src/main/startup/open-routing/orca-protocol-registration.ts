@@ -6,13 +6,20 @@ import type { App } from 'electron'
  * so dev, test and serve runs never take over the machine's handler.
  */
 export function registerOrcaProtocolClient(
-  app: Pick<App, 'isPackaged' | 'isDefaultProtocolClient' | 'setAsDefaultProtocolClient'>,
+  app: Pick<
+    App,
+    | 'isPackaged'
+    | 'isDefaultProtocolClient'
+    | 'setAsDefaultProtocolClient'
+    | 'getApplicationNameForProtocol'
+  >,
   options: { platform: NodeJS.Platform; desktopLaunch: boolean }
 ): boolean {
   if (options.platform !== 'win32' || !app.isPackaged || !options.desktopLaunch) {
     return false
   }
-  if (app.isDefaultProtocolClient('orca')) {
+  // ORCA-ORIGIN: orca:// é do Orca oficial; o fork só assume quando nenhum app registrou o esquema.
+  if (app.isDefaultProtocolClient('orca') || app.getApplicationNameForProtocol('orca://')) {
     return false
   }
   try {

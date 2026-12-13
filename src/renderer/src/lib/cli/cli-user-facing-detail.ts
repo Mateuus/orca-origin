@@ -129,6 +129,13 @@ const KNOWN_CLI_DETAILS: {
     key: 'auto.lib.cli.detail.unreadableSymlink',
     fallback: '{{path}} cannot be read. Register again to repair it.',
     vars: (match) => ({ path: match?.[1] ?? 'orca' })
+  },
+  // ORCA-ORIGIN: texto de ORIGIN_CLI_REGISTRATION_DETAIL (registro global desligado no fork).
+  {
+    test: /^Orca Origin doesn't register the global orca command/,
+    key: 'origin.cli.registrationDisabled',
+    fallback:
+      "Orca Origin doesn't register the global orca command, so the official Orca keeps it. Terminals opened in Orca Origin already use its own CLI."
   }
 ]
 

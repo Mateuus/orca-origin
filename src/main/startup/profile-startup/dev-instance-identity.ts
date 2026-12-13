@@ -1,9 +1,14 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import type { AppIdentity } from '../../../shared/app-lifecycle/identity/app-identity'
+import {
+  ORIGIN_APP_USER_MODEL_ID,
+  ORIGIN_PRODUCT_NAME
+} from '../../../shared/origin/origin-product-identity'
 
-const BASE_APP_NAME = 'Orca'
-const BASE_APP_USER_MODEL_ID = 'com.stablyai.orca'
+// ORCA-ORIGIN: nome e AUMID próprios para não agrupar a barra de tarefas nem o Keychain com o oficial.
+const BASE_APP_NAME = ORIGIN_PRODUCT_NAME
+const BASE_APP_USER_MODEL_ID = ORIGIN_APP_USER_MODEL_ID
 const MAX_LABEL_LENGTH = 80
 
 export type DevInstanceIdentity = AppIdentity & {

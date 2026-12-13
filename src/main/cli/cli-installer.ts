@@ -15,6 +15,10 @@ import {
 import { isAppImageStableLauncherReady } from './appimage/appimage-stable-launcher'
 import { CliPathRegistration } from './command-paths/cli-path-registration'
 import { removeLinuxBareOrcaDispatcher } from './launchers/linux-bare-orca-dispatcher'
+import {
+  isOriginGlobalCliRegistrationBlocked,
+  originCliRegistrationDisabledStatus
+} from '../origin/origin-cli-registration'
 
 export class CliInstaller extends CliPathRegistration {
   isAppImageRegistrationOwnedBySibling(status: CliInstallStatus): boolean {
@@ -31,6 +35,10 @@ export class CliInstaller extends CliPathRegistration {
   }
 
   async getStatus(): Promise<CliInstallStatus> {
+    // ORCA-ORIGIN: `orca`/`orca-ide` global pertence ao Orca oficial; o fork não registra no PATH.
+    if (isOriginGlobalCliRegistrationBlocked(this.commandPathOverride)) {
+      return originCliRegistrationDisabledStatus(this.platform, this.commandName)
+    }
     const defaultSpec = this.resolveInstallSpec()
     if (!defaultSpec) {
       return {
