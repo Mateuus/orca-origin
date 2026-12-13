@@ -188,7 +188,9 @@ function structuredAgentLaunchState(
     options.resumeFrom,
     options.hostSeedOptions,
     options.activate,
-    options.forkFrom
+    options.forkFrom,
+    // ORCA-ORIGIN: conta fixada pedida pelo lançamento.
+    options.accountId
   )
   // A fork inherits its source's options.
   intent.explicitLaunchOptions =
