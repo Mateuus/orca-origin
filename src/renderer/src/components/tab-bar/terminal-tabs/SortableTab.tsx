@@ -77,7 +77,8 @@ export default function SortableTab({
   identityIcon,
   identityDetail,
   unread = false,
-  fork
+  fork,
+  accessory
 }: SortableTabProps): React.JSX.Element {
   const t = useTranslate()
   // Middle-click never closes a pinned tab; its × and menu Close ask first.
@@ -271,6 +272,8 @@ export default function SortableTab({
           {titleNode}
         </span>
       )}
+      {/* ORCA-ORIGIN: selo da conta fixada (ou outra marca) logo depois do título. */}
+      {isEditing ? null : accessory}
       {tab.color && !isEditing && (
         <span
           data-tab-color-dot=""

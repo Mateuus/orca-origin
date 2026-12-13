@@ -28900,7 +28900,8 @@
         "heldFreshOther": "{{count}} sessões não têm chat salvo para retomar e continuaram em execução.",
         "restartNowOne": "Reiniciar agora",
         "restartNowOther": "Reiniciar {{count}}",
-        "reasonHooksOff": "Os hooks de status do Claude estão desativados"
+        "reasonHooksOff": "Os hooks de status do Claude estão desativados",
+        "reasonPinnedAccount": "Fixada na sua conta"
       },
       "oauthUsage": {
         "title": "Verificar uso do Claude",
@@ -36553,11 +36554,15 @@
       "conflict": "O projeto mudou nesse meio-tempo. Mostrando a versão atual.",
       "noWorktree": "Abra antes um workspace deste projeto.",
       "orchestratorFailed": "Não foi possível trocar o orquestrador padrão",
-      "projectStateFailed": "Não foi possível salvar as configurações do projeto"
+      "projectStateFailed": "Não foi possível salvar as configurações do projeto",
+      "noAccountPerLaunchWsl": "No {{environment}}, o Orca não fixa uma conta por sessão. Agentes com apelido só iniciam quando a conta selecionada no {{environment}} é a do apelido.",
+      "noAccountPerLaunchHost": "Este host não fixa uma conta por sessão. Agentes com apelido só iniciam quando a conta selecionada é a do apelido."
     },
     "pinned": {
       "tooltipProvider": "Conta {{provider}} fixada nesta sessão: {{label}}",
-      "tooltip": "Conta fixada nesta sessão: {{label}}"
+      "tooltip": "Conta fixada nesta sessão: {{label}}",
+      "unavailable": "Conta indisponível",
+      "unavailableTooltip": "A conta fixada desta sessão não é mais gerenciada. A sessão não passa para a conta selecionada."
     },
     "delete": {
       "title": "Excluir {{name}}?",
@@ -36629,7 +36634,7 @@
     },
     "accountMode": {
       "globalSelection": "Conta selecionada no Orca",
-      "perLaunch": "Fixada nesta sessão",
+      "perLaunch": "Conta fixada nesta sessão",
       "providerDefault": "Login do provedor"
     },
     "model": {

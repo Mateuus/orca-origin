@@ -65,6 +65,9 @@ export function claudeAccountSwitchCopy(t: Translate = translate): AccountSwitch
             'accounts.claude.switchSessions.reasonSharedSession',
             'Also open in another pane'
           )
+        // ORCA-ORIGIN: terminal lançado com conta fixada; nenhuma troca o move.
+        case 'pinned-account':
+          return t('accounts.claude.switchSessions.reasonPinnedAccount', 'Pinned to its account')
         default:
           return undefined
       }

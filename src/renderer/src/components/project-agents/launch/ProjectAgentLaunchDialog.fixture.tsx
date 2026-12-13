@@ -29,12 +29,15 @@ function api(preview: ProjectAgentLaunchPreview): ProjectAgentLaunchApi {
 function Stage({
   agentIndex,
   preview,
-  alias
+  alias,
+  wsl = false
 }: {
   agentIndex: number
   preview: ProjectAgentLaunchPreview
   /** Troca o apelido do agente do seed, para o caso recusado. */
   alias?: string
+  /** Projeto no WSL (Ubuntu), onde o host não fixa conta por sessão. */
+  wsl?: boolean
 }): React.JSX.Element {
   const base = FIXTURE_AGENTS[agentIndex]
   const agent = alias
@@ -47,9 +50,9 @@ function Stage({
     <ProjectAgentsFixtureStage height={820}>
       <ProjectAgentLaunchDialog
         agent={agent}
-        accounts={FIXTURE_ACCOUNTS}
-        aliases={FIXTURE_ALIASES}
-        environment="windows"
+        accounts={wsl ? WSL_ACCOUNTS : FIXTURE_ACCOUNTS}
+        aliases={wsl ? WSL_ALIASES : FIXTURE_ALIASES}
+        environment={wsl ? 'wsl:Ubuntu' : 'windows'}
         worktrees={WORKTREES}
         defaultWorktreeId="wt-pagamentos"
         api={api(preview)}
@@ -59,6 +62,25 @@ function Stage({
     </ProjectAgentsFixtureStage>
   )
 }
+
+// No WSL, "pessoal" aponta para uma conta que não é a selecionada lá.
+const WSL_ACCOUNTS = [
+  ...FIXTURE_ACCOUNTS,
+  {
+    id: 'acc-claude-wsl-home',
+    provider: 'claude' as const,
+    email: 'ana.pessoal@exemplo.dev',
+    displayName: null,
+    environment: 'wsl:Ubuntu' as const,
+    selected: false,
+    signedOut: false
+  }
+]
+const WSL_ALIASES = FIXTURE_ALIASES.map((entry) =>
+  entry.name === 'pessoal'
+    ? { ...entry, bindings: { claude: { 'wsl:Ubuntu': 'acc-claude-wsl-home' } } }
+    : entry
+)
 
 const ready = async (frame: HTMLElement): Promise<void> => {
   await waitForFixtureLanguage(frame, 'pt')
@@ -92,7 +114,7 @@ export const orchestrator = defineFixture({
   interact: ready
 })
 
-/** Conta do apelido diferente da selecionada, sem conta por sessão: o host recusa na prévia. */
+/** Projeto no WSL, apelido numa conta que não é a selecionada lá: o host recusa na prévia. */
 export const blocked = defineFixture({
   width: 900,
   setup: () => pinFixtureLanguage('pt'),
@@ -100,19 +122,40 @@ export const blocked = defineFixture({
     <Stage
       agentIndex={1}
       alias="pessoal"
+      wsl
       preview={{
         ...FIXTURE_PREVIEW,
         ok: false,
-        summary: 'pessoal · Claude · sonnet · Windows',
+        summary: null,
         accountMode: null,
+        fallbackOrder: [],
         issues: [
           {
             code: 'account-per-launch-unavailable',
             message:
-              'O apelido "pessoal" aponta para ana.pessoal@exemplo.dev, mas a conta selecionada é outra. Este Orca ainda não fixa conta por sessão.',
+              'No WSL (Ubuntu) o Orca não fixa conta por sessão: vale a conta selecionada lá. "pessoal" aponta para ana.pessoal@exemplo.dev, que não é a conta selecionada em WSL (Ubuntu).',
             target: 'primary'
           }
         ]
+      }}
+    />
+  ),
+  interact: ready
+})
+
+/** Projeto no WSL com o apelido na conta selecionada lá: lança pela seleção, sem pin. */
+export const wslSelected = defineFixture({
+  width: 900,
+  setup: () => pinFixtureLanguage('pt'),
+  render: () => (
+    <Stage
+      agentIndex={1}
+      wsl
+      preview={{
+        ...FIXTURE_PREVIEW,
+        summary: 'Trabalho (WSL) · Claude · sonnet · WSL (Ubuntu)',
+        accountMode: 'global-selection',
+        fallbackOrder: []
       }}
     />
   ),

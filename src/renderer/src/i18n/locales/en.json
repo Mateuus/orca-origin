@@ -28471,7 +28471,8 @@
         "heldFreshOne": "1 session has no saved chat to resume and stayed running.",
         "heldFreshOther": "{{count}} sessions have no saved chat to resume and stayed running.",
         "restartNowOne": "Restart now",
-        "restartNowOther": "Restart {{count}}"
+        "restartNowOther": "Restart {{count}}",
+        "reasonPinnedAccount": "Pinned to its account"
       },
       "oauthUsage": {
         "title": "Check Claude usage",
@@ -35988,11 +35989,15 @@
       "conflict": "The project changed meanwhile. Showing the current version.",
       "noWorktree": "Open a workspace of this project first.",
       "orchestratorFailed": "Could not change the default orchestrator",
-      "projectStateFailed": "Could not save the project settings"
+      "projectStateFailed": "Could not save the project settings",
+      "noAccountPerLaunchWsl": "In {{environment}}, Orca can’t pin an account per session. Agents with an alias start only when the account selected in {{environment}} is the alias’s account.",
+      "noAccountPerLaunchHost": "This host can’t pin an account per session. Agents with an alias start only when the selected account is the alias’s account."
     },
     "pinned": {
       "tooltipProvider": "{{provider}} account pinned to this session: {{label}}",
-      "tooltip": "Account pinned to this session: {{label}}"
+      "tooltip": "Account pinned to this session: {{label}}",
+      "unavailable": "Account unavailable",
+      "unavailableTooltip": "This session’s pinned account is no longer managed. It never switches to the selected account."
     },
     "delete": {
       "title": "Delete {{name}}?",
@@ -36064,7 +36069,7 @@
     },
     "accountMode": {
       "globalSelection": "Account selected in Orca",
-      "perLaunch": "Pinned to this session",
+      "perLaunch": "Account pinned to this session",
       "providerDefault": "Provider sign-in"
     },
     "model": {

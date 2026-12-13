@@ -1,4 +1,8 @@
-import type { ProjectAgentSessionStatus } from '../../../../../shared/project-agents/project-agent-api-types'
+import type {
+  ProjectAgentSessionStatus,
+  ProjectAgentsSnapshot
+} from '../../../../../shared/project-agents/project-agent-api-types'
+import { projectAgentEnvironmentLabel } from '../../../../../shared/project-agents/project-agent-environment'
 import type { ProjectAgentAccountMode } from '../../../../../shared/project-agents/project-agent-resolver'
 import type {
   ProjectAgentAccount,
@@ -43,11 +47,39 @@ export function projectAgentAccountName(account: ProjectAgentAccount): string {
 export function projectAgentAccountModeLabel(t: Translate, mode: ProjectAgentAccountMode): string {
   switch (mode) {
     case 'per-launch':
-      return t('projectAgents.accountMode.perLaunch', 'Pinned to this session')
+      return t('projectAgents.accountMode.perLaunch', 'Account pinned to this session')
     case 'global-selection':
       return t('projectAgents.accountMode.globalSelection', 'Account selected in Orca')
     case 'provider-default':
       return t('projectAgents.accountMode.providerDefault', 'Provider sign-in')
+  }
+}
+
+/** Por que o host não fixa a conta no ambiente do projeto, dito para a faixa da página. */
+export function projectAgentAccountPinNotice(
+  t: Translate,
+  snapshot: Pick<ProjectAgentsSnapshot, 'accountPinRefusal' | 'projectEnvironment'>
+): string {
+  switch (snapshot.accountPinRefusal) {
+    case 'wsl': {
+      const environment = projectAgentEnvironmentLabel(snapshot.projectEnvironment)
+      return t(
+        'projectAgents.page.noAccountPerLaunchWsl',
+        'In {{environment}}, Orca can’t pin an account per session. Agents with an alias start only when the account selected in {{environment}} is the alias’s account.',
+        { environment }
+      )
+    }
+    case 'unsupported-host':
+      return t(
+        'projectAgents.page.noAccountPerLaunchHost',
+        'This host can’t pin an account per session. Agents with an alias start only when the selected account is the alias’s account.'
+      )
+    case 'not-wired':
+    case null:
+      return t(
+        'projectAgents.page.noAccountPerLaunch',
+        'This Orca can’t pin an account per session yet. Agents with an alias start only when the selected account is the alias’s account.'
+      )
   }
 }
 

@@ -139,7 +139,7 @@ function agent(
     resolved: {
       summary: 'trabalho · Claude · Windows',
       accountId: 'acc-claude-work',
-      accountMode: 'global-selection',
+      accountMode: 'per-launch',
       environment: 'windows'
     },
     surfaces: { chat: { ok: true }, terminal: { ok: true } },
@@ -188,7 +188,7 @@ export const FIXTURE_AGENTS: ProjectAgentView[] = [
       resolved: {
         summary: 'trabalho · Claude · sonnet · Windows',
         accountId: 'acc-claude-work',
-        accountMode: 'global-selection',
+        accountMode: 'per-launch',
         environment: 'windows'
       },
       fallbackOrder: [
@@ -239,7 +239,9 @@ export function fixtureSnapshot(patch: Partial<ProjectAgentsSnapshot> = {}): Pro
     projectEnvironment: 'windows',
     detectedEnvironment: 'windows',
     projectState: { defaultEnvironment: null, autoFallback: true },
-    accountPerLaunch: false,
+    // Windows local: o host fixa a conta do apelido nesta sessão.
+    accountPerLaunch: true,
+    accountPinRefusal: null,
     hasAgentsDir: true,
     routingExists: true,
     routingHash: 'routing-hash',
