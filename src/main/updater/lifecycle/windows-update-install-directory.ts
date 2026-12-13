@@ -1,8 +1,10 @@
 import { readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { win32 } from 'node:path'
+import { ORIGIN_PRODUCT_NAME } from '../../../shared/origin/origin-product-identity'
 
-const UNINSTALLER_NAME = 'Uninstall Orca.exe'
+// ORCA-ORIGIN: o NSIS nomeia o desinstalador pelo productName ("Orca Origin").
+const UNINSTALLER_NAME = `Uninstall ${ORIGIN_PRODUCT_NAME}.exe`
 const INSTALL_DIRECTORIES = new Set(['locales', 'resources'])
 // Exact names for Electron's non-binary top-level files: a broad .txt/.json/.html/.log match would
 // let user documents pass, and the next RMDir /r of InstallLocation would delete them.

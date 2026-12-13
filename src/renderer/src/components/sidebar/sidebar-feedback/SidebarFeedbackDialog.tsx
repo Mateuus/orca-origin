@@ -36,7 +36,8 @@ import { openHelpLink } from '../chrome/help-link-open'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { appStoreActions } from '@/store/actions'
 
-const GITHUB_ISSUES_URL = 'https://github.com/stablyai/orca/issues/'
+// ORCA-ORIGIN: problemas do fork vão para as issues do fork, não para as do Orca oficial.
+const GITHUB_ISSUES_URL = 'https://github.com/Mateuus/orca-origin/issues/'
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
 const X_URL = 'https://x.com/orca_build'
 
@@ -280,9 +281,10 @@ export function SidebarFeedbackDialog({
             {t('auto.components.sidebar.SidebarFeedbackDialog.0eb643f07f', 'Send Feedback')}
           </DialogTitle>
           <DialogDescription className="text-xs">
+            {/* ORCA-ORIGIN: o envio é bloqueado no main; explica para onde relatar. */}
             {t(
-              'auto.components.sidebar.SidebarFeedbackDialog.a828fa4aee',
-              "Share what's working, what's broken, or what Orca should do next."
+              'origin.feedback.description',
+              "Orca Origin doesn't send feedback to the official Orca team. Report problems in the fork's GitHub issues below."
             )}
           </DialogDescription>
         </DialogHeader>

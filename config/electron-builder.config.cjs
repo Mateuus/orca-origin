@@ -590,7 +590,8 @@ module.exports = {
   },
   afterPack: async (context) => {
     if (context.electronPlatformName === 'win32') {
-      packageWindowsWerHelper(context.appOutDir, context.packager.appInfo.productFilename)
+      // ORCA-ORIGIN: o helper segue o nome do .exe ("Orca"), que no fork difere do productName.
+      packageWindowsWerHelper(context.appOutDir, context.packager.executableName)
     }
     const resourcesDir =
       context.electronPlatformName === 'darwin'
