@@ -49,6 +49,7 @@ import { botGroupRenameErrorMessage } from '../../bots/bot-presentation'
 import { toast } from 'sonner'
 import { terminalTabHasUnreadActivity } from '../terminal-tabs/terminal-tab-activity-status'
 import { useTranslate } from '@/i18n/use-translate'
+import { TerminalTabPinnedAccountBadge } from '../../project-agents/badge/SessionPinnedAccountBadges'
 
 // Why only values and `actions`: anything a tab draws must be a compared prop, or a skipped render shows it stale.
 type TabBarItemRowProps = {
@@ -233,6 +234,8 @@ function TabBarItemRow({
         isExpanded={isExpanded}
         onActivate={actions.activateTerminal}
         onToggleExpand={actions.togglePaneExpand}
+        // ORCA-ORIGIN: selo da conta em que o agente deste terminal foi fixado.
+        accessory={<TerminalTabPinnedAccountBadge tabId={effectiveItem.data.id} />}
       />
     )
   }

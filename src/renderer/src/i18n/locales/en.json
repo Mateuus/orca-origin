@@ -27904,6 +27904,7 @@
         "reasonNoSession": "Can't resume",
         "reasonHooksOff": "Claude status hooks are off",
         "reasonSharedSession": "Also open in another pane",
+        "reasonPinnedAccount": "Pinned to its account",
         "sharedOne": "1 Claude session stays on {{previous}} because another pane has the same conversation open. Restarting could reopen the other pane's conversation.",
         "sharedOther": "{{count}} Claude sessions stay on {{previous}} because another pane has the same conversation open. Restarting could reopen the other pane's conversation.",
         "strandedOne": "1 Claude session may still be on {{previous}}. Restart it manually to switch.",
@@ -34782,6 +34783,8 @@
       "sessions": "Sessions",
       "setup": "Setup",
       "noAccountPerLaunch": "This Orca can’t pin an account per session yet. Agents with an alias start only when the selected account is the alias’s account.",
+      "noAccountPerLaunchWsl": "In {{environment}}, Orca can’t pin an account per session. Agents with an alias start only when the account selected in {{environment}} is the alias’s account.",
+      "noAccountPerLaunchHost": "This host can’t pin an account per session. Agents with an alias start only when the selected account is the alias’s account.",
       "loading": "Reading project agents",
       "conflict": "The project changed meanwhile. Showing the current version.",
       "noWorktree": "Open a workspace of this project first.",
@@ -34790,7 +34793,9 @@
     },
     "pinned": {
       "tooltipProvider": "{{provider}} account pinned to this session: {{label}}",
-      "tooltip": "Account pinned to this session: {{label}}"
+      "tooltip": "Account pinned to this session: {{label}}",
+      "unavailable": "Account unavailable",
+      "unavailableTooltip": "This session’s pinned account is no longer managed. It never switches to the selected account."
     },
     "delete": {
       "title": "Delete {{name}}?",
@@ -34862,7 +34867,7 @@
     },
     "accountMode": {
       "globalSelection": "Account selected in Orca",
-      "perLaunch": "Pinned to this session",
+      "perLaunch": "Account pinned to this session",
       "providerDefault": "Provider sign-in"
     },
     "model": {

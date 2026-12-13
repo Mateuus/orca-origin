@@ -6,6 +6,7 @@ import type { NativeChatComposerHandle } from '../../composer/native-chat-compos
 import { NativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import { NativeChatDockStandaloneJoinedCardSlot } from './native-chat-dock-joined-card'
+import { StructuredSessionPinnedAccountProvider } from '@/origin/account-pin/session-pinned-account'
 
 type ComposerProps = Parameters<typeof NativeChatComposer>[0]
 
@@ -58,20 +59,23 @@ export function NativeChatStructuredDockFooter({
         />
       )}
       {composerShown ? (
-        <NativeChatComposer
-          ref={composerRef}
-          terminalTabId={pane.tabId}
-          paneKey={paneKey}
-          draftScopeKey={structuredAgentSessionDraftScopeKey(pane.sessionId)}
-          targetPtyId={null}
-          agent={pane.agent}
-          {...composerStopControls}
-          unavailableHint={install.unavailableHint}
-          steerHead={steerHead}
-          structuredTransport={transport}
-          notices={notices}
-          recallSource={{ messages, withoutImageMarkers: true }}
-        />
+        // ORCA-ORIGIN: o composer conhece a conta fixada da sessão (selo antes do seletor de modelo).
+        <StructuredSessionPinnedAccountProvider sessionId={pane.sessionId} target={pane.target}>
+          <NativeChatComposer
+            ref={composerRef}
+            terminalTabId={pane.tabId}
+            paneKey={paneKey}
+            draftScopeKey={structuredAgentSessionDraftScopeKey(pane.sessionId)}
+            targetPtyId={null}
+            agent={pane.agent}
+            {...composerStopControls}
+            unavailableHint={install.unavailableHint}
+            steerHead={steerHead}
+            structuredTransport={transport}
+            notices={notices}
+            recallSource={{ messages, withoutImageMarkers: true }}
+          />
+        </StructuredSessionPinnedAccountProvider>
       ) : null}
     </>
   )

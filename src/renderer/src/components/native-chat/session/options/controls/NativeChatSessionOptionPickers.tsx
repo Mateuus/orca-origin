@@ -37,6 +37,7 @@ import {
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
+import { ChatPinnedAccountBadge } from '../../../../project-agents/badge/SessionPinnedAccountBadges'
 
 export type NativeChatSessionOptionPickersProps = {
   surface: SessionOptionsSurface | null
@@ -383,7 +384,9 @@ function NativeChatSessionOptionPickersInner({
     })
 
   return (
-    <div className="flex min-w-0 items-center text-chat-foreground-faint">
+    // ORCA-ORIGIN: o selo da conta fixada da sessão vem antes do seletor de modelo (gap só com ele).
+    <div className="flex min-w-0 items-center gap-1.5 text-chat-foreground-faint">
+      <ChatPinnedAccountBadge />
       <SessionOptionPopover
         demandModelCatalog={surface.demandModelCatalog}
         cliUpdate={surface.cliUpdate}

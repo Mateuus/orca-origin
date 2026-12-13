@@ -27987,6 +27987,7 @@
         "body_other": "{{count}} sessões do Claude ainda estão em execução em {{previous}}. Ao reiniciar, cada conversa continua em {{next}}. As sessões ocupadas interrompem o que estão fazendo e reiniciam agora.",
         "body_many": "{{count}} sessões do Claude ainda estão em execução em {{previous}}. Ao reiniciar, cada conversa continua em {{next}}. As sessões ocupadas interrompem o que estão fazendo e reiniciam agora.",
         "reasonSharedSession": "Também aberta em outro painel",
+        "reasonPinnedAccount": "Fixada na sua conta",
         "sharedOne": "1 sessão do Claude permanece em {{previous}} porque outro painel tem a mesma conversa aberta. Reiniciar pode reabrir a conversa do outro painel.",
         "sharedOther": "{{count}} sessões do Claude permanecem em {{previous}} porque outro painel tem a mesma conversa aberta. Reiniciar pode reabrir a conversa do outro painel.",
         "strandedOne": "1 sessão do Claude pode ainda estar em {{previous}}. Reinicie-a manualmente para trocar.",
@@ -34808,6 +34809,8 @@
       "sessions": "Sessões",
       "setup": "Configuração",
       "noAccountPerLaunch": "Este Orca ainda não fixa uma conta por sessão. Agentes com apelido só iniciam quando a conta selecionada é a do apelido.",
+      "noAccountPerLaunchWsl": "No {{environment}}, o Orca não fixa uma conta por sessão. Agentes com apelido só iniciam quando a conta selecionada no {{environment}} é a do apelido.",
+      "noAccountPerLaunchHost": "Este host não fixa uma conta por sessão. Agentes com apelido só iniciam quando a conta selecionada é a do apelido.",
       "loading": "Lendo os agentes de projeto",
       "conflict": "O projeto mudou nesse meio-tempo. Mostrando a versão atual.",
       "noWorktree": "Abra antes um workspace deste projeto.",
@@ -34816,7 +34819,9 @@
     },
     "pinned": {
       "tooltipProvider": "Conta {{provider}} fixada nesta sessão: {{label}}",
-      "tooltip": "Conta fixada nesta sessão: {{label}}"
+      "tooltip": "Conta fixada nesta sessão: {{label}}",
+      "unavailable": "Conta indisponível",
+      "unavailableTooltip": "A conta fixada desta sessão não é mais gerenciada. A sessão não passa para a conta selecionada."
     },
     "delete": {
       "title": "Excluir {{name}}?",
@@ -34888,7 +34893,7 @@
     },
     "accountMode": {
       "globalSelection": "Conta selecionada no Orca",
-      "perLaunch": "Fixada nesta sessão",
+      "perLaunch": "Conta fixada nesta sessão",
       "providerDefault": "Login do provedor"
     },
     "model": {
