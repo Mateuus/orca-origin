@@ -34,6 +34,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { withCliAgentLaunchRecovery } from './agent-launch-recovery'
+import { AGENT_LAUNCH_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '../../shared/origin/account-pin/agent-account-pin'
 
 type Flags = Map<string, string | boolean>
 
@@ -48,6 +49,8 @@ export type CliAgentLaunch = {
   sessionOptions?: Record<string, string>
   operationId?: string
   surface?: AgentLaunchSurface
+  /** ORCA-ORIGIN: conta gerenciada fixada (`--account`, já resolvida para id). */
+  accountId?: string
 }
 
 function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
@@ -137,6 +140,13 @@ export async function callAgentLaunch(
     throw new RuntimeClientError(
       'incompatible_runtime',
       'This Orca host cannot safely carry launch prompts. Update Orca on the execution host.'
+    )
+  }
+  // ORCA-ORIGIN: host sem a capability descartaria o `accountId` e usaria a conta selecionada.
+  if (launch.accountId && !capabilities.includes(AGENT_LAUNCH_ACCOUNT_PIN_RUNTIME_CAPABILITY)) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      'Este host do Orca não fixa conta por lançamento. Atualize o Orca no host de execução ou omita --account.'
     )
   }
   if (launch.surface && !capabilities.includes(AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY)) {

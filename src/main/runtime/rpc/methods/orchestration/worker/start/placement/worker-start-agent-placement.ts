@@ -159,6 +159,8 @@ async function launchWorkerAgent(
           ? { kind: 'existing', worktree: existing.id }
           : { kind: 'create-worktree', create: {} },
         ...(args.launch.preferences ? { sessionOptions: args.launch.preferences } : {}),
+        // ORCA-ORIGIN: conta fixada do worker (já validada em local-worker-start).
+        ...(args.params.accountId ? { accountId: args.params.accountId } : {}),
         launchSource: 'orchestration'
       },
       decidedMode: args.mode,
@@ -178,7 +180,12 @@ async function launchWorkerAgent(
             tabId: shell.tabId
           })
         },
-        createWorktree: async ({ startupAgent, promisedAgentChat, onWorkspaceCreated }) => {
+        createWorktree: async ({
+          startupAgent,
+          promisedAgentChat,
+          onWorkspaceCreated,
+          pinnedAccountId
+        }) => {
           created = await createWorkerWorktree({
             runtime: args.runtime,
             db: args.db,
@@ -198,6 +205,7 @@ async function launchWorkerAgent(
             ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
             ...(startupPrompt ? { startupPrompt } : {}),
             ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
+            ...(pinnedAccountId ? { pinnedAccountId } : {}),
             effects: args.effects
           })
           return {

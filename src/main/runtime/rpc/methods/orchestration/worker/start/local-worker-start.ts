@@ -18,6 +18,7 @@ import {
 import { preflightWorkerLaunchMode } from './launch/worker-agent-host-preflight'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { EXISTING_WORKTREE_SETUP, placeWorkerAgent } from './placement/worker-start-agent-placement'
+import { assertWorkerStartAccountAdmissible } from '../../../../../../origin/account-pin/worker-start-account-pin'
 import { resolveExistingWorkerWorkspace } from './placement/folder-worktree-placement'
 import { resolveWorkerWorktreeCreationTarget } from './placement/worker-worktree-creation'
 import type { WorkerStartInput } from './worker-start-input'
@@ -131,6 +132,8 @@ export async function startLocalWorker(args: {
     reopensTerminal: followUp?.reopensTerminal,
     resolvedLaunch
   })
+  // ORCA-ORIGIN: conta fixada validada com agente e lugar resolvidos, antes do Dispatch e da criação.
+  await assertWorkerStartAccountAdmissible(args, { agent, resolvedWorktree, creationTarget })
   let { mode } = preflight
   const { launch, warning: retryLaunchWarning } = preflight
   if (followUp?.retainedChat) {

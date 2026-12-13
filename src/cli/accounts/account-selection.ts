@@ -20,14 +20,14 @@ const AGENT_FLAG_HINT = 'Use --agent claude|codex|opencode|devin|antigravity.'
 const ACCOUNT_FLAG_HINT = 'Use --account <id|email|label|system> from `orca account list`.'
 
 /** One saved account and the names `--account` may call it by (email, label, subject). */
-type AccountChoice = { id: string; names: readonly (string | null | undefined)[] }
+export type AccountChoice = { id: string; names: readonly (string | null | undefined)[] }
 
 /**
  * Every provider with saved accounts, behind one shape so select and rm resolve
  * `--account` the same way. Each operation prints its own result, which keeps the
  * per-provider state types out of the shared code.
  */
-type ProviderAccounts = {
+export type ProviderAccounts = {
   label: string
   /** Whether `system` (the provider's own sign-in, outside Orca's vault) can be selected. */
   hasSystemDefault: boolean
@@ -181,7 +181,7 @@ function readAccountFlag(ctx: HandlerContext): string {
  * (null). A name shared by several accounts — one email in two organizations — is
  * refused with their ids rather than guessing which subscription to bill.
  */
-function resolveAccountId(
+export function resolveAccountId(
   label: string,
   accounts: readonly AccountChoice[],
   query: string,
@@ -265,4 +265,32 @@ export async function listAgentAccounts(ctx: HandlerContext, agentFlag: unknown)
     throw new RuntimeClientError('invalid_argument', AGENT_FLAG_HINT)
   }
   await providerAccounts(ctx, agentFlag).list()
+}
+
+// ORCA-ORIGIN: `--account` de `orca agent launch` / `orca orchestration worker-start`. Resolve id,
+// e-mail ou nome para o id de uma conta gerenciada, como `orca account select`; `system` não fixa
+// nada, então é recusado em vez de cair na conta global.
+export async function resolveLaunchAccountId(
+  ctx: HandlerContext,
+  agent: unknown,
+  query: string
+): Promise<string> {
+  if (agent !== 'claude' && agent !== 'codex') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--account só vale com --agent claude ou --agent codex.'
+    )
+  }
+  const trimmed = query.trim()
+  if (!trimmed) {
+    throw new RuntimeClientError('invalid_argument', ACCOUNT_FLAG_HINT)
+  }
+  const provider = providerAccounts(ctx, agent)
+  const accountId = resolveAccountId(provider.label, await provider.choices(), trimmed, {
+    allowSystem: false
+  })
+  if (accountId === null) {
+    throw new RuntimeClientError('invalid_argument', ACCOUNT_FLAG_HINT)
+  }
+  return accountId
 }
