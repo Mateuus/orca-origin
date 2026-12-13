@@ -66,6 +66,8 @@ export function savedStructuredAgentSessionStatus(
     ...structuredSummaryHostProgram(record),
     ...structuredSummaryConversationNaming(record, undefined),
     ...(typeof record.sleptAt === 'number' ? { sleptAt: record.sleptAt } : {}),
+    // ORCA-ORIGIN: conta fixada da sessão, para o renderer exibir/respeitar.
+    ...(record.pinnedAccountId ? { pinnedAccountId: record.pinnedAccountId } : {}),
     updatedAt: at ?? record.createdAt
   }
 }

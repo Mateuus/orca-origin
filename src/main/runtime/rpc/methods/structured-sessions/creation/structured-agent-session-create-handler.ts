@@ -36,6 +36,8 @@ import {
 } from './structured-agent-session-create'
 import { resolveUncommittedStructuredCreate } from './structured-agent-session-precommit-refusal'
 import { expectingCreatorToReadPromptSuggestions } from './structured-agent-session-creator-reads'
+import { assertClientAttachPinMatchesHome } from '../../../../../origin/account-pin/structured-session-account-pin'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { projectReceiptDeviceAttach } from '../subscriptions/structured-agent-session-receipt-devices'
 import {
   structuredAgentSessionClosedBeforeCreate,
@@ -55,8 +57,14 @@ async function resolveClientSuppliedAttach(params: z.infer<typeof AttachParams>,
   const permissionMode = ctx.runtime.structuredAgentSessionLaunchSeedOptions(params.agent)?.[
     AGENT_CHAT_PERMISSION_MODE_OPTION_ID
   ]
+  // ORCA-ORIGIN: o pin do wire vira `pinnedAccountId`, validado contra o `accountHome` enviado.
+  const { accountId, ...attach } = params
+  if (accountId) {
+    assertClientAttachPinMatchesHome(ctx, params.agent, accountId, params.accountHome.path)
+  }
   const attachParams: AgentSessionAttachParams = {
-    ...params,
+    ...attach,
+    ...(accountId ? { pinnedAccountId: accountId } : {}),
     ...(permissionMode
       ? { options: { [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permissionMode } }
       : {})
@@ -138,6 +146,8 @@ async function resolveAndCommitStructuredAgentSessionCreate(
         ...(params.optionsMode ? { optionsMode: params.optionsMode } : {}),
         ...(params.options ? { options: params.options } : {}),
         ...(params.firstMessage ? { firstMessage: params.firstMessage } : {}),
+        // ORCA-ORIGIN: conta fixada pedida pelo cliente.
+        ...(params.accountId ? { accountId: params.accountId } : {}),
         atRest: Boolean(
           params.forkFrom ||
           params.firstMessage ||

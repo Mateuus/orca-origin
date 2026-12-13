@@ -6,6 +6,7 @@ import { resolveStructuredClaudeAccountHomePath } from '../../../runtime/agent-s
 import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { AgentLaunchAccountInvalidError } from '../../../origin/account-pin/agent-account-pin-validation'
 
 /** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
 export async function followsDesktopClaudeSelection(
@@ -22,11 +23,21 @@ export async function followsDesktopClaudeSelection(
 
 /** The account a launch runs under is the current selection; the receipt records what it used. */
 export async function prepareClaudeLaunchAccount(
-  router: Pick<ClaudeProfileRouter, 'prepareLaunch' | 'systemDefaultHome'> | undefined,
+  router: Pick<ClaudeProfileRouter, 'prepareLaunch' | 'prepareAccountLaunch' | 'systemDefaultHome'> | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection = false
+  followDesktopSelection = false,
+  // ORCA-ORIGIN: uma sessão fixada roda na sua conta, nunca na seleção global.
+  pinnedAccountId?: string
 ): Promise<ClaudeAccountRecipe> {
+  if (pinnedAccountId) {
+    if (!router) {
+      throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
+    }
+    const pinned = await router.prepareAccountLaunch(pinnedAccountId)
+    applyClaudeEnvPatch(env, pinned.envPatch)
+    return { route: 'managed', accountId: pinnedAccountId, home: pinned.configDir }
+  }
   if (!router) {
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
     return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
@@ -52,8 +63,17 @@ export async function withClaudeLaunchAccountPin(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection = false
+  followDesktopSelection = false,
+  // ORCA-ORIGIN: as checagens de flag perguntam como a conta fixada.
+  pinnedAccountId?: string
 ): Promise<Record<string, string>> {
+  if (pinnedAccountId) {
+    if (!router) {
+      throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
+    }
+    const pinnedHome = router.accountHome(pinnedAccountId)
+    return { ...env, ...claudeConfigDirEnvPatch(pinnedHome, { env }) }
+  }
   const home = await claudeLaunchAccountHome(router, env, recordHome, followDesktopSelection)
   return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
 }

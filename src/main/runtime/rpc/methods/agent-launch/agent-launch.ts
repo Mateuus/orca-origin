@@ -54,6 +54,7 @@ import {
 } from './agent-launch-tab-publication'
 import { legacyAgentLaunchCreateDedupeOptions } from '../../../workspaces/creation/worktree-create-idempotency'
 import { activeAgentLaunchesFor } from './agent-launch-active'
+import { assertAgentLaunchAccountAdmissible } from '../../../../origin/account-pin/agent-account-pin-validation'
 
 async function runAgentLaunch(
   { intent, decidedMode }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
@@ -253,6 +254,8 @@ export const AGENT_LAUNCH_METHODS = [
         throw new Error('agent_launch_replay_unsupported')
       }
       assertAgentLaunchTargetAuthorized(params.target, context)
+      // ORCA-ORIGIN: conta fixada inválida recusa antes de qualquer efeito (nem a aba é publicada).
+      await assertAgentLaunchAccountAdmissible(params, context.runtime)
       try {
         return await runReplaySafeAgentLaunch(params, context)
       } catch (error) {
@@ -282,6 +285,8 @@ export async function launchAgentOnHost(
     throw new Error('agent_launch_unsupported')
   }
   assertAgentLaunchTargetAuthorized(params.target, host)
+  // ORCA-ORIGIN: conta fixada inválida recusa antes de qualquer efeito (nem a aba é publicada).
+  await assertAgentLaunchAccountAdmissible(params, host.runtime)
   if (!operationId) {
     return runLegacyAgentLaunch(params, host)
   }

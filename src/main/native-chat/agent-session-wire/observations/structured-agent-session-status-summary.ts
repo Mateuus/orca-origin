@@ -124,6 +124,8 @@ export function structuredAgentSessionStatusSummary({
     ...structuredSummaryHostProgram(record),
     ...structuredSummaryConversationNaming(record, namingFailure),
     ...(typeof record?.sleptAt === 'number' ? { sleptAt: record.sleptAt } : {}),
+    // ORCA-ORIGIN: conta fixada da sessão (imutável; não entra na igualdade).
+    ...(record?.pinnedAccountId ? { pinnedAccountId: record.pinnedAccountId } : {}),
     updatedAt: lastActivityAt || now()
   }
 }

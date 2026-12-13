@@ -56,6 +56,8 @@ export type StructuredAgentAccountHomeRequest = {
   workspacePath: (() => Promise<string>) | null
   /** The permission mode a new chat starts in, when it names one. */
   permissionMode?: string
+  /** ORCA-ORIGIN: conta gerenciada fixada; a home é a dela, nunca a da seleção. */
+  pinnedAccountId?: string
 }
 
 /** What resolving an account may ask of the runtime around it. */

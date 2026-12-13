@@ -38,6 +38,8 @@ export type AgentLaunchSurfaceFactory = {
     withoutPrompt?: true
     firstMessage?: StructuredAgentSessionFirstMessage
     signal?: AbortSignal
+    /** ORCA-ORIGIN: conta gerenciada fixada para a vida do chat. */
+    accountId?: string
   }): Promise<AgentLaunchStructuredSurface>
   createTerminalAgent(args: {
     worktreeId: string
@@ -56,6 +58,8 @@ export type AgentLaunchSurfaceFactory = {
     viewMode?: 'terminal' | 'chat'
     /** Account routing overrides merged over the agent environment. */
     accountEnv?: Readonly<Record<string, string>>
+    /** ORCA-ORIGIN: conta gerenciada fixada para a vida do terminal. */
+    pinnedAccountId?: string
     /** The launch's caller gave up: the terminal does not spawn. */
     signal?: AbortSignal
   }): Promise<{
@@ -121,6 +125,8 @@ export type AgentLaunchWorkspaceFactory = {
     options?: Readonly<Record<string, unknown>>
     /** Account routing overrides merged over the startup agent environment. */
     accountEnv?: Readonly<Record<string, string>>
+    /** ORCA-ORIGIN: conta gerenciada fixada do terminal de startup. */
+    pinnedAccountId?: string
   }): Promise<{
     worktreeId: string
     /** Host-resolved root, available only after creation. */
@@ -187,6 +193,8 @@ export function terminalLaunchInputs(intent: AgentLaunchIntent) {
     ...(intent.cwd ? { cwd: intent.cwd } : {}),
     ...(intent.launchSource ? { launchSource: intent.launchSource } : {}),
     ...(intent.paneKey ? { paneKey: intent.paneKey } : {}),
-    ...(intent.accountEnv ? { accountEnv: intent.accountEnv } : {})
+    ...(intent.accountEnv ? { accountEnv: intent.accountEnv } : {}),
+    // ORCA-ORIGIN: o terminal (e o de startup de um worktree novo) nasce fixado na conta.
+    ...(intent.accountId ? { pinnedAccountId: intent.accountId } : {})
   }
 }

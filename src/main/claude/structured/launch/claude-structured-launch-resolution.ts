@@ -11,6 +11,7 @@ import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routin
 import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { keptClaudeAgentAccountHome } from '../../relay/claude-kept-agent-account'
 import { claudeStructuredPermissionOptions } from './claude-structured-permission-options'
+import { AgentLaunchAccountInvalidError } from '../../../origin/account-pin/agent-account-pin-validation'
 import {
   agentSessionProviderHandleKey,
   agentSessionProviderHandleRoot,
@@ -153,8 +154,10 @@ export function claudeStructuredLaunchPart(
       resolveAuthPolicy: deps.resolveAuthPolicy
     }
     const sources = await resolveClaudeChildEnvSources(envDeps)
+    // ORCA-ORIGIN: um chat fixado roda sempre na sua conta e nunca segue a seleção do desktop.
+    const pinnedAccountId = record.pinnedAccountId
     const followDesktopSelection =
-      !keptAccountHome && (await followsDesktopClaudeSelection(sources.overlay))
+      !keptAccountHome && !pinnedAccountId && (await followsDesktopClaudeSelection(sources.overlay))
     // Overlap the version probe with remaining launch preparation.
     const probeEnv = await claudeProbeEnvAsync(sources)
     const probeLaunch = {
@@ -165,7 +168,8 @@ export function claudeStructuredLaunchPart(
         router,
         probeEnv,
         accountHome.path,
-        followDesktopSelection
+        followDesktopSelection,
+        pinnedAccountId
       )
     }
     const launchFlags = resolveClaudeLaunchFlags(
@@ -241,8 +245,16 @@ export function claudeStructuredLaunchPart(
       router,
       baseEnv,
       accountHome.path,
-      followDesktopSelection
+      followDesktopSelection,
+      pinnedAccountId
     )
+    // ORCA-ORIGIN: se o preparo não devolveu a conta fixada, aborta antes do spawn.
+    if (
+      pinnedAccountId &&
+      (accountRecipe.route !== 'managed' || accountRecipe.accountId !== pinnedAccountId)
+    ) {
+      throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
+    }
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }

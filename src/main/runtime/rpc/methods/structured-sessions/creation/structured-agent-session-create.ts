@@ -10,7 +10,6 @@ import { assertAgentPromptRequestActive } from '../../../../terminal/input/agent
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import {
   refuse,
-  agentSessionRefusalError,
   AgentSessionRefusalError
 } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type {
@@ -52,6 +51,7 @@ export type PreparedStructuredAgentSessionCreate = {
 
 export { structuredAgentSessionCreateIntentFingerprint } from './structured-agent-session-create-intent'
 import { structuredAgentSessionCreateIntentFingerprint } from './structured-agent-session-create-intent'
+import { assertStructuredCreateShape } from '../../../../../origin/account-pin/chat-pin'
 
 /** Run throwing pre-commit work inside resolveUncommittedStructuredCreate so clients receive a no-effects refusal. */
 export async function prepareStructuredAgentSessionCreateForWorktree(args: {
@@ -76,13 +76,12 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
   userConversationName?: string
   beforeFirstMessage?: () => void | Promise<void>
   beforeDelivery?: () => boolean
+  /** ORCA-ORIGIN: conta gerenciada em que a sessão nasce fixada. */
+  accountId?: string
 }): Promise<PreparedStructuredAgentSessionCreate> {
-  const fork = args.forkFrom
-  if (fork && (args.resumeFrom || args.options || args.optionsMode || args.atRest !== true)) {
-    throw agentSessionRefusalError('agent_session_operation_invalid', {
-      reason: 'requestMalformed'
-    })
-  }
+  // ORCA-ORIGIN: a checagem de forma (fork) foi para assertStructuredCreateShape, que recusa também
+  // pin com fork/adoção.
+  assertStructuredCreateShape(args)
   const structuredAgentCliSourceEvidence =
     args.structuredAgentCliSourceEvidence ??
     (args.resumeFrom?.cliSource
@@ -102,7 +101,8 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
     callerKey: args.caller.callerKey,
     structuredAgentCliSourceEvidence,
     ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
-    ...(args.forkFrom ? { forkFrom: args.forkFrom } : {})
+    ...(args.forkFrom ? { forkFrom: args.forkFrom } : {}),
+    ...(args.accountId ? { pinnedAccountId: args.accountId } : {})
   })
   const attachFingerprint = computeAgentSessionPayloadFingerprint({
     method: 'agentSession.attach',
@@ -298,6 +298,8 @@ export async function createStructuredAgentSessionForWorktree(args: {
   userConversationName?: string
   beforeFirstMessage?: () => void | Promise<void>
   beforeDelivery?: () => boolean
+  /** ORCA-ORIGIN: conta gerenciada fixada (agent.launch, worker-start). */
+  accountId?: string
 }): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
   // An at-rest create's ledger row is keyed by its intent, as a client's create is.
   const envelope = args.atRest

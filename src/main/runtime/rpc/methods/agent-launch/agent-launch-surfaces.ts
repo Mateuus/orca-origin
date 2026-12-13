@@ -69,7 +69,8 @@ export function agentLaunchSurfaceFactory(
       tabId,
       withoutPrompt,
       firstMessage,
-      signal
+      signal,
+      accountId
     }) => {
       const sessionId = requested ?? createOrcaSessionId(randomUUID)
       const supported = supportedStructuredSeedOptions(
@@ -135,6 +136,8 @@ export function agentLaunchSurfaceFactory(
             }
           : {}),
         ...(signal ? { signal } : {}),
+        // ORCA-ORIGIN: conta fixada do chat.
+        ...(accountId ? { accountId } : {}),
         activate:
           !callerPresentsSurface &&
           (presentation === undefined || (presentation === 'focused' && movesHostWindow))
@@ -169,6 +172,7 @@ export function agentLaunchSurfaceFactory(
       options,
       viewMode,
       accountEnv,
+      pinnedAccountId,
       signal
     }) => {
       assertActive?.()
@@ -213,6 +217,8 @@ export function agentLaunchSurfaceFactory(
         ...(attributedLaunchSource ? { launchSource: attributedLaunchSource } : {}),
         ...(viewMode ? { viewMode } : {}),
         ...(accountEnv ? { accountEnv: { ...accountEnv } } : {}),
+        // ORCA-ORIGIN: terminal fixado na conta pedida.
+        ...(pinnedAccountId ? { pinnedAccountId } : {}),
         ...(presentation && (!movesHostWindow || !hasEarlyTab || presentation === 'background')
           ? { presentation: movesHostWindow ? presentation : ('background' as const) }
           : {}),

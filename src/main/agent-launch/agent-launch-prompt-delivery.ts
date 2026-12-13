@@ -47,6 +47,17 @@ export function launchPromptCreateInputs(
     : { withoutPrompt: true as const }
 }
 
+// ORCA-ORIGIN: o create do chat leva também a conta fixada do lançamento.
+export function structuredLaunchCreateInputs(
+  intent: Pick<AgentLaunchIntent, 'prompt' | 'accountId'>,
+  signal?: AbortSignal
+): ReturnType<typeof launchPromptCreateInputs> & { accountId?: string } {
+  return {
+    ...launchPromptCreateInputs(intent, signal),
+    ...(intent.accountId ? { accountId: intent.accountId } : {})
+  }
+}
+
 export const HANDED_TO_TERMINAL: AgentLaunchPromptDisposal = { outcome: 'handed-to-terminal' }
 const NOT_DELIVERED: AgentLaunchPromptDisposal = { outcome: 'not-delivered' }
 const UNCONFIRMED: AgentLaunchPromptDisposal = { outcome: 'unconfirmed' }

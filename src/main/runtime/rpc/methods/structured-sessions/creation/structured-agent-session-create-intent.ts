@@ -17,6 +17,8 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>
   userConversationName?: string
+  /** ORCA-ORIGIN: conta fixada, como no fingerprint do cliente. */
+  accountId?: string
 }): string {
   return computeAgentSessionPayloadFingerprint({
     method: 'agentSession.create',
@@ -30,7 +32,8 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
       firstMessage: params.firstMessage,
       optionsMode: params.optionsMode,
       options: params.options,
-      userConversationName: params.userConversationName
+      userConversationName: params.userConversationName,
+      accountId: params.accountId
     }
   })
 }

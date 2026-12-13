@@ -5,6 +5,7 @@ import type { AgentLaunchWorkspaceFactory } from '../../../../agent-launch/agent
 import type { RpcContext } from '../../core'
 import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-creator-context'
 import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
+import { withPinnedAccountEnv } from '../../../../../shared/origin/account-pin/agent-account-pin'
 import {
   toAgentLaunchPreferences,
   toTerminalSessionOptionValues
@@ -30,8 +31,11 @@ export function agentLaunchFolderWorkspaceCreator(
     launchSource,
     paneKey,
     options,
-    accountEnv
+    accountEnv: requestedAccountEnv,
+    pinnedAccountId
   }) => {
+    // ORCA-ORIGIN: o pin do terminal de startup viaja no env de conta, como no terminal comum.
+    const accountEnv = withPinnedAccountEnv(requestedAccountEnv, pinnedAccountId)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: AgentLaunch validated this payload before selecting its create factory.
     const params = create as FolderWorkspaceCreateParams
     let startupTerminalCreation: RuntimeTerminalCreate | undefined

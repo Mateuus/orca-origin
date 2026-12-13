@@ -15,7 +15,7 @@ import {
   ignoredStructuredLaunchInputsWarning
 } from './agent-launch-warnings'
 import {
-  launchPromptCreateInputs,
+  structuredLaunchCreateInputs,
   deliverTerminalLaunchPrompt,
   HANDED_TO_TERMINAL,
   promptReceipt,
@@ -282,7 +282,8 @@ async function createSurface(
       ...(intent.chatOptions ? { chatOptions: intent.chatOptions } : {}),
       ...(intent.sessionId ? { sessionId: intent.sessionId } : {}),
       ...(reservedTabId ? { tabId: reservedTabId } : {}),
-      ...launchPromptCreateInputs(intent, execution.signal)
+      // ORCA-ORIGIN: inclui a conta fixada do lançamento (structuredLaunchCreateInputs).
+      ...structuredLaunchCreateInputs(intent, execution.signal)
     })
     return {
       outcome: {
