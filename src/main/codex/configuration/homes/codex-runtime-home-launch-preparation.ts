@@ -10,12 +10,11 @@ import { grantCodexSandboxReadOnManagedHome } from './codex-windows-sandbox-read
 import type { CodexLaunchConfigPreparation } from '../../hooks/installation/codex-hook-launch-preparation'
 import type { CodexSettingsPromotionHomes } from '../settings/config-settings-promotion'
 import { syncSystemConfigIntoManagedCodexHome } from '../settings/codex-config-mirror'
-import { AgentLaunchAccountInvalidError } from '../../../origin/account-pin/agent-account-pin-validation'
 
 export function createCodexRuntimeHomeLaunchPreparation(deps: {
   getRuntimeHome: () => Pick<
     CodexRuntimeHomeService,
-    'prepareForCodexLaunchAsync' | 'prepareAccountHomeForLaunch'
+    'prepareForCodexLaunchAsync' | 'prepareAccountHomeForLaunch' | 'prepareWslAccountHomeForLaunch'
   > | null
   getSettings: () => GlobalSettings | undefined
 }) {
@@ -62,17 +61,17 @@ export function createCodexRuntimeHomeLaunchPreparation(deps: {
       const deferConfigSync = (homes: CodexSettingsPromotionHomes): void => {
         mirrorHomes = homes
       }
-      // ORCA-ORIGIN: uma sessão fixada prepara a home da sua conta; nunca a da seleção global.
+      // ORCA-ORIGIN: uma sessão fixada prepara a home da sua conta (no host ou na distro WSL);
+      // nunca a da seleção global.
       const pinnedAccountId = launchContext?.pinnedAccountId
-      if (pinnedAccountId && target?.runtime === 'wsl') {
-        throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'codex')
-      }
-      const runtimeHomePath = pinnedAccountId
-        ? await runtimeHome.prepareAccountHomeForLaunch(pinnedAccountId, { deferConfigSync })
-        : await runtimeHome.prepareForCodexLaunchAsync(target, launchEnv, {
+      const runtimeHomePath = !pinnedAccountId
+        ? await runtimeHome.prepareForCodexLaunchAsync(target, launchEnv, {
             unavailableManagedHomePath: launchContext?.unavailableManagedHomePath,
             deferConfigSync
           })
+        : target?.runtime === 'wsl'
+          ? await runtimeHome.prepareWslAccountHomeForLaunch(pinnedAccountId, target.wslDistro)
+          : await runtimeHome.prepareAccountHomeForLaunch(pinnedAccountId, { deferConfigSync })
       const launchesCodex = launchContext?.launchesCodex === true
       if (runtimeHomePath === null && target?.runtime !== 'wsl') {
         // Only terminal Codex launches wait for the scheduled hook reconciliation.
