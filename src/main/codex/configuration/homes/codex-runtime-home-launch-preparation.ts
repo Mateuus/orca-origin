@@ -10,9 +10,13 @@ import { grantCodexSandboxReadOnManagedHome } from './codex-windows-sandbox-read
 import type { CodexLaunchConfigPreparation } from '../../hooks/installation/codex-hook-launch-preparation'
 import type { CodexSettingsPromotionHomes } from '../settings/config-settings-promotion'
 import { syncSystemConfigIntoManagedCodexHome } from '../settings/codex-config-mirror'
+import { AgentLaunchAccountInvalidError } from '../../../origin/account-pin/agent-account-pin-validation'
 
 export function createCodexRuntimeHomeLaunchPreparation(deps: {
-  getRuntimeHome: () => Pick<CodexRuntimeHomeService, 'prepareForCodexLaunchAsync'> | null
+  getRuntimeHome: () => Pick<
+    CodexRuntimeHomeService,
+    'prepareForCodexLaunchAsync' | 'prepareAccountHomeForLaunch'
+  > | null
   getSettings: () => GlobalSettings | undefined
 }) {
   return async (
@@ -55,12 +59,20 @@ export function createCodexRuntimeHomeLaunchPreparation(deps: {
     }
     try {
       // Propagate home failures: null selects the system account, which could launch the wrong identity (STA-4422).
-      const runtimeHomePath = await runtimeHome.prepareForCodexLaunchAsync(target, launchEnv, {
-        unavailableManagedHomePath: launchContext?.unavailableManagedHomePath,
-        deferConfigSync: (homes) => {
-          mirrorHomes = homes
-        }
-      })
+      const deferConfigSync = (homes: CodexSettingsPromotionHomes): void => {
+        mirrorHomes = homes
+      }
+      // ORCA-ORIGIN: uma sessão fixada prepara a home da sua conta; nunca a da seleção global.
+      const pinnedAccountId = launchContext?.pinnedAccountId
+      if (pinnedAccountId && target?.runtime === 'wsl') {
+        throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'codex')
+      }
+      const runtimeHomePath = pinnedAccountId
+        ? await runtimeHome.prepareAccountHomeForLaunch(pinnedAccountId, { deferConfigSync })
+        : await runtimeHome.prepareForCodexLaunchAsync(target, launchEnv, {
+            unavailableManagedHomePath: launchContext?.unavailableManagedHomePath,
+            deferConfigSync
+          })
       const launchesCodex = launchContext?.launchesCodex === true
       if (runtimeHomePath === null && target?.runtime !== 'wsl') {
         // Only terminal Codex launches wait for the scheduled hook reconciliation.

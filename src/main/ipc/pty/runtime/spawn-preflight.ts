@@ -25,6 +25,7 @@ import {
 } from '../host-env/codex-restart-runtime'
 import { ptySpawnPaneFromIds, stampPtySpawnPaneEnv } from '../host-env/spawn-pane-env'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { pinnedSpawnAccount } from '../../../origin/account-pin/terminal-account-pin'
 import {
   ensureJcodeRuntimeDir,
   JCODE_RUNTIME_DIR_ENV_KEY
@@ -107,10 +108,21 @@ export async function prepareRuntimePtySpawn(
   ctx.gitBashAvailable = target.gitBashAvailable
   ctx.wslHoldReadAnchor = target.wslHoldReadAnchor
   ctx.codexSelectionTarget = target.codexSelectionTarget
-  args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
+  // ORCA-ORIGIN: um terminal fixado usa o roteamento da sua conta, nunca o da seleção global.
+  const pinned = await pinnedSpawnAccount({
+    env: args.env,
+    agent: args.launchAgent,
+    settings: ctx.deps.getSettings?.(),
+    connectionId: args.connectionId,
+    target: ctx.codexSelectionTarget,
+    preAdopted: Boolean(ctx.preAdoptedStablePane)
+  })
+  args.env = pinned.claude
+    ? { ...args.env, ...pinned.claude.envPatch }
+    : withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
   ctx.claudeAuth =
     ctx.isClaudeLaunch && ctx.deps.prepareClaudeAuth
-      ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
+      ? (pinned.claude ?? (await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)))
       : null
 
   ctx.shouldPersistHostSessionBinding = args.persistHostSessionBinding === true
@@ -174,6 +186,7 @@ export async function prepareRuntimePtySpawn(
     // The distro may stop after the hold read: a background start's prep must not wake it (E9).
     wslPassiveRestore: args.wslUserAct !== true,
     requestedAgentTeamsPath: ctx.requestedAgentTeamsPath,
+    ...(pinned.codexAccountId ? { pinnedCodexAccountId: pinned.codexAccountId } : {}),
     provider: ctx.provider,
     deps:
       codexAccountRestart && 'prepared' in codexAccountRestart
