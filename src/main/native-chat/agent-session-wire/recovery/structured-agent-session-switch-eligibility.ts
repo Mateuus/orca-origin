@@ -36,6 +36,8 @@ export function eligibleAccountSwitchCut(
     cut.fence === undefined ||
     !record ||
     (record.provider === 'antigravity' && cut.chain !== 0) ||
+    // ORCA-ORIGIN: chat fixado nunca dispara troca global; ao bater limite, espera e continua.
+    record.pinnedAccountId !== undefined ||
     record.location.executionHostId !== store.hostId ||
     record.location.wslDistro !== null
   ) {

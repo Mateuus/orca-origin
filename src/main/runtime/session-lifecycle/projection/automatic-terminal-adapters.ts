@@ -28,6 +28,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { RuntimePtyController } from '../../terminal/lifecycle/runtime-pty-controller-contract'
 import { readAgentPaneForeground } from './agent-pane-foreground-read'
 import type { ClaudeRateLimitAccountsState } from '../../../../shared/agent-accounts/managed-account-types'
+import { ptyPinnedAccountId } from '../../../origin/account-pin/terminal-account-pin'
 
 type PaneRecord = { pty: RuntimePtyWorktreeRecord; session: AgentProviderSessionMetadata | null }
 type RestartedClaudeEntry = {
@@ -122,7 +123,7 @@ export function createClaudeAutomaticTerminalAdapter(
     pty: pane.pty,
     paneKey,
     session: pane.session,
-    ...(!pane.session || isTeam(pane.pty.ptyId) ? { cannotFollow: true } : {})
+    ...(!pane.session || isTeam(pane.pty.ptyId) || ptyPinnedAccountId(pane.pty) !== undefined ? { cannotFollow: true } : {})
   })
   return {
     agents: ['claude'],

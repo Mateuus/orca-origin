@@ -26,6 +26,7 @@ import {
   type InFlightTerminalSwitch
 } from './terminal-usage-limit-join'
 import * as outcomes from './terminal-outcome-tracking'
+import { ptyPinnedAccountId } from '../../../origin/account-pin/terminal-account-pin'
 
 export type { TerminalLimitSwitchOutcome, TerminalUsageLimitDeps }
 
@@ -191,7 +192,7 @@ export class TerminalUsageLimit {
     )
     const pane = resolved.timedOut ? null : resolved.pane
     const account = pane ? terminal.paneAccount(pane) : undefined
-    if (!pane || account === undefined) {
+    if (!pane || account === undefined || ptyPinnedAccountId(pane.pty)) {
       entry.unhydrated = isRestored || resolved.timedOut || !resolved.warmReady ? true : undefined
       entry.onward = entry.unhydrated ? pending : undefined
       if (resolved.timedOut && retryWarm) {

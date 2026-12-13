@@ -24,6 +24,7 @@ import type {
   ClaudeHostRunningSessionsMove
 } from '../../../../shared/agent-accounts/managed-account-types'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import { ptyPinnedAccountId } from '../../../origin/account-pin/terminal-account-pin'
 
 type ClaudePane = {
   pty: RuntimePtyWorktreeRecord
@@ -132,7 +133,8 @@ export abstract class OrcaRuntimeWithClaudeRunningPaneAccountMove extends OrcaRu
     let notMoved = 0
     let canRestart = 0
     for (const pane of panes) {
-      if (onlyPtyIds && !onlyPtyIds.has(pane.pty.ptyId)) {
+      // ORCA-ORIGIN: um terminal fixado fica na sua conta quando a seleção muda.
+      if ((onlyPtyIds && !onlyPtyIds.has(pane.pty.ptyId)) || ptyPinnedAccountId(pane.pty)) {
         continue
       }
       const folder = resolveHostClaudePaneFolder(

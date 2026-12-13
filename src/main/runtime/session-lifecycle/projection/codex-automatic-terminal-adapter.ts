@@ -23,6 +23,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import { isLocalLivePty } from '../../terminal/identity/terminal-pane-account-match'
 import { liveSnapshotGuards, type AutomaticTerminalRuntime } from './automatic-terminal-adapters'
 import { readAgentPaneForeground } from './agent-pane-foreground-read'
+import { ptyPinnedAccountId } from '../../../origin/account-pin/terminal-account-pin'
 
 type CodexSettings = Parameters<typeof isCodexHistorySharedAcrossAccounts>[0] &
   Parameters<typeof hostSelectionId>[1]
@@ -67,7 +68,9 @@ export function createCodexAutomaticTerminalAdapter(
     if (!row && !session && pty.launchAgent !== 'codex' && pty.foregroundAgent !== 'codex') {
       return null
     }
-    return { agent: 'codex', pty, paneKey, session, ...(!session && { cannotFollow: true }) }
+    // ORCA-ORIGIN: um terminal fixado não segue troca de conta.
+    const cannotFollow = !session || ptyPinnedAccountId(pty) !== undefined
+    return { agent: 'codex', pty, paneKey, session, ...(cannotFollow && { cannotFollow: true }) }
   }
   const settings = () => rt.store()?.getSettings() ?? {}
   return {
