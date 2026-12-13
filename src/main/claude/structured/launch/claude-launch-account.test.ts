@@ -1,5 +1,7 @@
-import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
@@ -9,6 +11,8 @@ import {
   withClaudeLaunchAccountPin
 } from './claude-launch-account'
 import { claudeLaunchResumesTranscript } from './claude-structured-launch-home'
+import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 
 describe('Claude chat resume on a desktop-managed WSL host', () => {
   const savedHome = '/home/wsl/.local/share/orca/claude-profiles/previous/home'
@@ -70,4 +74,55 @@ describe('Claude chat resume on a desktop-managed WSL host', () => {
       ).rejects.toThrow('claude transcript is not in the selected account')
     }
   )
+})
+
+// ORCA-ORIGIN: invariante da conta fixada por lançamento.
+describe('Claude com conta fixada', () => {
+  it('sessão fixada nunca resolve para a conta selecionada', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'orca-pinned-claude-'))
+    try {
+      const settings = getDefaultSettings(root)
+      settings.agentStatusHooksEnabled = false
+      settings.claudeManagedAccounts = ['acct-a', 'acct-b'].map((id) => ({
+        id,
+        email: `${id}@example.test`,
+        authMethod: 'subscription-oauth' as const,
+        managedAuthPath: '',
+        createdAt: 1,
+        lastAuthenticatedAt: 1,
+        updatedAt: 1
+      }))
+      // A seleção global aponta para A; a sessão pede B.
+      settings.activeClaudeManagedAccountId = 'acct-a'
+      const router = new ClaudeProfileRouter({
+        getSettings: () => settings,
+        dataRoot: root,
+        userHome: root,
+        env: {},
+        runSetup: async () => ({ outcome: 'refused', surfaces: {}, warnings: [] })
+      })
+      for (const id of ['acct-a', 'acct-b']) {
+        const home = router.accountHome(id)
+        await mkdir(home, { recursive: true })
+        await writeFile(join(dirname(home), 'profile.json'), '{}')
+      }
+      const homeA = router.accountHome('acct-a')
+      const homeB = router.accountHome('acct-b')
+
+      const env: Record<string, string> = {}
+      const recipe = await prepareClaudeLaunchAccount(router, env, homeA, true, 'acct-b')
+      expect(recipe).toEqual({ route: 'managed', accountId: 'acct-b', home: homeB })
+      expect(env.CLAUDE_CONFIG_DIR).toBe(homeB)
+      // O ponteiro do terminal é o fixo da conta, não o global que segue a seleção.
+      const pointer = env[CLAUDE_PROFILE_POINTER_ENV]
+      expect(pointer).not.toBe(router.pointerPath)
+      expect(readFileSync(pointer, 'utf8')).toBe(homeB)
+
+      const probe = await withClaudeLaunchAccountPin(router, {}, homeA, true, 'acct-b')
+      expect(probe.CLAUDE_CONFIG_DIR).toBe(homeB)
+      expect(Object.values(probe)).not.toContain(homeA)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
 })

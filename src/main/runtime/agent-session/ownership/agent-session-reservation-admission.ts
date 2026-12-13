@@ -57,6 +57,8 @@ export type AgentSessionReserveRequest = {
   location: AgentSessionExecutionLocation
   provider: StructuredAgentId
   accountHome: AgentSessionAccountHome
+  /** ORCA-ORIGIN: conta gerenciada fixada; gravada no registro fundado. */
+  pinnedAccountId?: string
   /** Arguments pinned on first reservation so owner replacement repeats the same launch. */
   launchArgs?: AgentSessionLaunchArgs
   /** Current launch input validated here but never written to the durable record. */

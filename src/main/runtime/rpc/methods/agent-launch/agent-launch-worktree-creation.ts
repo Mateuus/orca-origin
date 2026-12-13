@@ -20,6 +20,7 @@ import {
   buildManagedWorktreeCreateArgs,
   worktreeCreateRepoSelector
 } from '../workspaces/worktree-create-args'
+import { withPinnedAccountEnv } from '../../../../../shared/origin/account-pin/agent-account-pin'
 import { toAgentLaunchPreferences } from '../../../../../shared/agent-launch/choices/agent-launch-preferences'
 import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
 import { agentLaunchFolderWorkspaceCreator } from './agent-launch-folder-workspace-creation'
@@ -53,8 +54,11 @@ export function agentLaunchWorkspaceFactory(
       launchSource,
       paneKey,
       options,
-      accountEnv
+      accountEnv: requestedAccountEnv,
+      pinnedAccountId
     }) => {
+      // ORCA-ORIGIN: o pin do terminal de startup viaja no env de conta, como no terminal comum.
+      const accountEnv = withPinnedAccountEnv(requestedAccountEnv, pinnedAccountId)
       const startupLaunchPreferences =
         startupAgent && toAgentLaunchPreferences(options, startupAgent)
       let promptRodeLaunchCommand = false

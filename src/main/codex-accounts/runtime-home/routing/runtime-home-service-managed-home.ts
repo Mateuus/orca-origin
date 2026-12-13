@@ -133,17 +133,18 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     this.lastHostAccountUsedSelfContainedHome = true
     this.sharedAuthRefreshBlockedByManagedTransition = true
     this.markSharedRuntimeAuthManaged(account.id)
-    syncSystemCodexResourcesIntoManagedHome(perAccountHome)
-    const mirrorHomes = {
-      runtimeHomePath: perAccountHome,
-      systemHomePath: getSystemCodexHomePath()
-    }
-    if (deferConfigSync) {
-      deferConfigSync(mirrorHomes)
-    } else {
-      syncSystemConfigIntoManagedCodexHome(mirrorHomes)
-    }
-    return perAccountHome
+    return this.materializeManagedHomeForLaunch(perAccountHome, deferConfigSync)
+  }
+
+  // ORCA-ORIGIN: extraído para a conta fixada reutilizar sem marcar a conta como a sincronizada do host.
+  protected materializeManagedHomeForLaunch(
+    home: string,
+    deferConfigSync?: CodexHomeLaunchOptions['deferConfigSync']
+  ): string {
+    syncSystemCodexResourcesIntoManagedHome(home)
+    const mirrorHomes = { runtimeHomePath: home, systemHomePath: getSystemCodexHomePath() }
+    ;(deferConfigSync ?? syncSystemConfigIntoManagedCodexHome)(mirrorHomes)
+    return home
   }
 
   /** Links this home's history into ~/.codex (fresh private folders when sharing is off). */

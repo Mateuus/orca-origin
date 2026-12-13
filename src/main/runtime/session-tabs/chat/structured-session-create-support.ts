@@ -134,12 +134,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
         })
       : await this.resolveStructuredAgentSessionIntent(
           { ...input, structuredAgentCliSourceEvidence },
-          this.structuredAgentAccountHomeResolver(
-            input.agent,
-            input.worktree,
-            'launch',
-            hostLaunchDirectory
-          )
+          // ORCA-ORIGIN: resolver que leva o pin do chat novo (validado e com a home da conta).
+          this.structuredAgentCreateHomeResolver(input, hostLaunchDirectory)
         )
     return !resolved.hostLaunchDirectory && hostLaunchDirectory
       ? { ...resolved, hostLaunchDirectory }
@@ -239,6 +235,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       provider: input.agent,
       agent: input.agent,
       accountHome: adoption ? adoption.accountHome : selectedAccountHome,
+      // ORCA-ORIGIN: o registro guarda a conta fixada pela vida da sessão.
+      ...(input.pinnedAccountId ? { pinnedAccountId: input.pinnedAccountId } : {}),
       ...(options ? { options } : {}),
       ...(input.resumeFrom && adoption
         ? {

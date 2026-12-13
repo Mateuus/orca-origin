@@ -38,6 +38,8 @@ export type StructuredAgentSessionCreateIntentInput = {
   forkFrom?: { sessionId: string; throughItemId: string }
   resumeFrom?: StructuredAgentSessionResumeSource
   structuredAgentCliSourceEvidence?: StructuredAgentCliSourceEvidence
+  /** ORCA-ORIGIN: conta gerenciada em que o chat nasce fixado. */
+  pinnedAccountId?: string
 }
 
 export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {

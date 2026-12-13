@@ -33,6 +33,7 @@ import {
   isManagedAgentCli,
   managedAgentCli
 } from '../../../managed-agent-cli/managed-agent-cli-registry'
+import { pinnedStructuredAccountHomePath } from '../../../origin/account-pin/structured-session-account-pin'
 import type {
   StructuredAgentAccountHomeRequest,
   StructuredAgentChatProgram,
@@ -154,14 +155,17 @@ function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
 
 async function resolveCodexAccountHomePath(
   request: StructuredAgentAccountHomeRequest,
-  services: StructuredAgentAccountHomeServices
+  services: StructuredAgentAccountHomeServices,
+  pinnedHome?: string
 ): Promise<string> {
   const { launchEnv, purpose, workspacePath, location } = request
-  const codexHome = await resolveStructuredCodexAccountHomePath({
-    launchEnv,
-    resolveLaunchHome:
-      purpose === 'launch' ? services.prepareCodexLaunchHome : services.readCodexLaunchHome
-  })
+  const codexHome =
+    pinnedHome ??
+    (await resolveStructuredCodexAccountHomePath({
+      launchEnv,
+      resolveLaunchHome:
+        purpose === 'launch' ? services.prepareCodexLaunchHome : services.readCodexLaunchHome
+    }))
   if (purpose === 'launch' && workspacePath) {
     await applyStructuredChatWorkspaceTrust('codex', {
       workspacePath: await workspacePath(),
@@ -173,6 +177,20 @@ async function resolveCodexAccountHomePath(
     })
   }
   return codexHome
+}
+
+/** ORCA-ORIGIN: a home da conta Codex fixada, com a mesma confiança de workspace de um launch. */
+async function pinnedCodexAccountHomePath(
+  request: StructuredAgentAccountHomeRequest & { pinnedAccountId?: string },
+  services: StructuredAgentAccountHomeServices
+): Promise<string> {
+  const home = await pinnedStructuredAccountHomePath(
+    'codex',
+    request.pinnedAccountId ?? '',
+    request.purpose,
+    request.launchEnv
+  )
+  return resolveCodexAccountHomePath(request, services, home)
 }
 
 // One roster supplies both metadata readers and the host's synchronous adapter factories.
@@ -190,7 +208,10 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
       resolveAccountHome: async (request, services) =>
         agentSessionAccountHome(
           CODEX_STRUCTURED_AGENT,
-          await resolveCodexAccountHomePath(request, services)
+          // ORCA-ORIGIN: chat fixado usa a home da sua conta.
+          request.pinnedAccountId
+            ? await pinnedCodexAccountHomePath(request, services)
+            : await resolveCodexAccountHomePath(request, services)
         )
     }
   },
@@ -204,15 +225,18 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
       supportsLocation: supportsClaudeStructuredLocation,
       // Without a router a launch keeps the record's home (resolveClaudeStructuredLaunchHome).
       launchFollowsSelection: () => getClaudeProfileRouter() !== undefined,
-      resolveAccountHome: async ({ launchEnv, location, purpose }, services) =>
+      resolveAccountHome: async ({ launchEnv, location, purpose, pinnedAccountId }, services) =>
         agentSessionAccountHome(
           CLAUDE_STRUCTURED_AGENT,
-          await resolveStructuredClaudeAccountHomePath({
-            launchEnv,
-            wslDistro: location?.wslDistro ?? null,
-            ...(purpose === 'launch' || purpose === 'identity' ? { purpose: 'identity' } : {}),
-            getClaudeConfigDirectory: services.getClaudeConfigDirectory
-          })
+          // ORCA-ORIGIN: chat fixado usa a pasta da sua conta.
+          pinnedAccountId
+            ? await pinnedStructuredAccountHomePath('claude', pinnedAccountId, purpose, launchEnv)
+            : await resolveStructuredClaudeAccountHomePath({
+                launchEnv,
+                wslDistro: location?.wslDistro ?? null,
+                ...(purpose === 'launch' || purpose === 'identity' ? { purpose: 'identity' } : {}),
+                getClaudeConfigDirectory: services.getClaudeConfigDirectory
+              })
         )
     }
   },

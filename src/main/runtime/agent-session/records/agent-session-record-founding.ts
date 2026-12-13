@@ -12,6 +12,7 @@ export type AgentSessionRecordIdentity = Pick<
   | 'location'
   | 'provider'
   | 'accountHome'
+  | 'pinnedAccountId'
   | 'options'
   | 'launchArgs'
   | 'launchDirectory'
@@ -34,6 +35,8 @@ export function agentSessionRecordIdentityFields(
     location: identity.location,
     provider: identity.provider,
     accountHome: identity.accountHome,
+    // ORCA-ORIGIN: a conta fixada nasce com o registro e nunca muda.
+    ...(identity.pinnedAccountId ? { pinnedAccountId: identity.pinnedAccountId } : {}),
     ...(identity.forkedFrom ? { forkedFrom: identity.forkedFrom } : {}),
     ...(Object.keys(options).length > 0 ? { options } : {}),
     ...(permissionMode ? { permissionMode } : {}),

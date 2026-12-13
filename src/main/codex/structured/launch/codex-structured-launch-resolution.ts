@@ -167,6 +167,8 @@ export function codexStructuredLaunchPart(
     if (
       resumeThreadId &&
       selectedHome &&
+      // ORCA-ORIGIN: thread de sessão fixada nunca muda de home de conta.
+      !record.pinnedAccountId &&
       !agentSessionAccountHomesEqual(selectedHome, record.accountHome)
     ) {
       await moveCodexThreadIntoAccountHome({

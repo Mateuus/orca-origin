@@ -60,7 +60,9 @@ async function agentLaunchIntent(
     ...(params.nativeChatDefault !== undefined
       ? { nativeChatDefault: params.nativeChatDefault }
       : {}),
-    ...(params.surface ? { surface: params.surface } : {})
+    ...(params.surface ? { surface: params.surface } : {}),
+    // ORCA-ORIGIN: conta fixada segue até a superfície criada.
+    ...(params.accountId ? { accountId: params.accountId } : {})
   }
 }
 

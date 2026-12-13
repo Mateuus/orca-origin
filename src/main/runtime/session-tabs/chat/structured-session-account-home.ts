@@ -11,6 +11,7 @@ import { normalizeRuntimePathForComparison } from '../../../../shared/file-acces
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import { getCompatibleSelectedCodexHomePath } from '../../../ipc/pty/host-env/codex-home'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { checkedPinnedHomeRequest } from '../../../origin/account-pin/structured-session-account-pin'
 
 export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
   // Single-flight and memoized per host Codex selection so concurrent/repeated non-Codex spawns prepare once.
@@ -33,7 +34,9 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     agent: StructuredAgentId,
     worktree: string,
     purpose: 'launch' | 'read' | 'identity' | 'catalog',
-    hostLaunchDirectory?: string
+    hostLaunchDirectory?: string,
+    // ORCA-ORIGIN: conta gerenciada fixada da sessão.
+    pinnedAccountId?: string
   ) {
     const registration = structuredAgentRuntimeMetadata(agent)
     if (!registration) {
@@ -46,6 +49,10 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
           location: location ?? null,
           purpose,
           ...(permissionMode ? { permissionMode } : {}),
+          // Recusa um launch fixado fora do local nativo antes de preparar qualquer home.
+          ...checkedPinnedHomeRequest(agent, pinnedAccountId, purpose, location ?? null, () =>
+            this.requireStore().getSettings()
+          ),
           workspacePath:
             purpose === 'launch'
               ? async () =>
@@ -71,6 +78,15 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
       )
   }
 
+  /** ORCA-ORIGIN: o resolver de um chat novo, com o pin dele (`structuredAgentAccountHomeResolver`). */
+  protected structuredAgentCreateHomeResolver(
+    input: { agent: StructuredAgentId; worktree: string; pinnedAccountId?: string },
+    dir: string | undefined
+  ) {
+    const { agent, worktree, pinnedAccountId: pin } = input
+    return this.structuredAgentAccountHomeResolver(agent, worktree, 'launch', dir, pin)
+  }
+
   /** The account home a start of this chat would launch under now, read without side effects; null
    *  for an agent whose chats keep the account they were created on. `identity` names it before its
    *  folder exists; the default read checks availability. */
@@ -80,6 +96,13 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
   ): Promise<AgentSessionAccountHome | null> {
     const { provider, location } = record
     const metadata = structuredAgentRuntimeMetadata(provider)
+    // ORCA-ORIGIN: um chat fixado lança sempre na sua conta, tenha ou não conversa ainda.
+    const pin = record.pinnedAccountId
+    if (pin) {
+      const read = this.structuredAgentAccountHomeResolver(provider, '', purpose, undefined, pin)
+      const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
+      return (await read?.({ launchEnv, location })) ?? null
+    }
     // A chat with no conversation yet starts wherever the selection now points (its catalog read).
     const beforeFirstTurn =
       metadata?.followsSelectionBeforeFirstTurn === true && record.providerHandleChain.length === 0
@@ -125,10 +148,18 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     launchDirectory: string
   ): Promise<AgentSessionAccountHome | null> {
     const { provider, location } = record
-    if (!structuredAgentRuntimeMetadata(provider)?.launchFollowsSelection?.()) {
+    // ORCA-ORIGIN: um chat fixado prepara a home da sua conta, mesmo que o agente não siga a seleção.
+    const pinnedAccountId = record.pinnedAccountId
+    if (!pinnedAccountId && !structuredAgentRuntimeMetadata(provider)?.launchFollowsSelection?.()) {
       return null
     }
-    const prepare = this.structuredAgentAccountHomeResolver(provider, '', 'launch', launchDirectory)
+    const prepare = this.structuredAgentAccountHomeResolver(
+      provider,
+      '',
+      'launch',
+      launchDirectory,
+      pinnedAccountId
+    )
     await this.accounts.prepareHostAgentLaunch(provider)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
     return (await prepare?.({ launchEnv, location })) ?? null
