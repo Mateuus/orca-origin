@@ -21,6 +21,7 @@ import {
 } from './ProjectAgentAliasDialog'
 import { ProjectAgentAliasesView } from './ProjectAgentAliasesView'
 import { useProjectAgentAliases } from './use-project-agent-aliases'
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 /** Apelidos de conta dos agentes de projeto, no host cujas contas o painel está mostrando. */
 export function ProjectAgentAliasesGroup({
@@ -41,15 +42,20 @@ export function ProjectAgentAliasesGroup({
     failedLabel: string
   ): Promise<boolean> => {
     setBusyAlias(name)
-    try {
-      await aliases.run(operation)
-      return true
-    } catch (error) {
-      toast.error(failedLabel, { description: errorMessage(error) })
-      return false
-    } finally {
-      setBusyAlias(null)
-    }
+    return runThenSettle(
+      async () => {
+        try {
+          await aliases.run(operation)
+          return true
+        } catch (error) {
+          toast.error(failedLabel, { description: errorMessage(error) })
+          return false
+        }
+      },
+      () => {
+        setBusyAlias(null)
+      }
+    )
   }
 
   return (

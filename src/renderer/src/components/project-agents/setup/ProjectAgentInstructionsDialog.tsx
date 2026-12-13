@@ -19,6 +19,7 @@ import {
   projectAgentWriteFailure,
   type ProjectAgentWriteFailure
 } from '../model/project-agent-errors'
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 export type ProjectAgentInstructionsApi = {
   plan: (createMissingFiles: boolean) => Promise<ProjectAgentInstructionChange[]>
@@ -88,17 +89,22 @@ export function ProjectAgentInstructionsDialog({
   const apply = async (): Promise<void> => {
     setApplying(true)
     setFailure(null)
-    try {
-      const written = await api.apply(
-        createMissing,
-        changes.map((change) => ({ path: change.path, hash: change.currentHash }))
-      )
-      onApplied(written)
-    } catch (error) {
-      setFailure(projectAgentWriteFailure(error))
-    } finally {
-      setApplying(false)
-    }
+    await runThenSettle(
+      async () => {
+        try {
+          const written = await api.apply(
+            createMissing,
+            changes.map((change) => ({ path: change.path, hash: change.currentHash }))
+          )
+          onApplied(written)
+        } catch (error) {
+          setFailure(projectAgentWriteFailure(error))
+        }
+      },
+      () => {
+        setApplying(false)
+      }
+    )
   }
 
   return (
