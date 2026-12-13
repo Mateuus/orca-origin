@@ -125,8 +125,8 @@ describe('conta fixada no WSL: só na distro da conta, nunca por SSH ou servidor
   })
 
   it('chat estruturado: nunca numa distro WSL local nem num servidor (o pin no WSL é de terminal)', () => {
-    const local = { executionHostId: 'local', wslDistro: 'Ubuntu' }
-    const wslHost = { executionHostId: 'runtime:wsl-ubuntu', wslDistro: null }
+    const local = { executionHostId: 'local' as const, wslDistro: 'Ubuntu' }
+    const wslHost = { executionHostId: 'runtime:wsl-ubuntu' as const, wslDistro: null }
     expect(structuredSessionPinRefusal('claude', 'claude-ubuntu', local, settings)).toBe(
       'unsupported_host'
     )
