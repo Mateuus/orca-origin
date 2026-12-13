@@ -6,10 +6,15 @@ import {
   agentLaunchAccountInvalidMessage,
   isPinnableAccountAgent,
   isPinnedAccountId,
-  type AgentLaunchAccountInvalidReason
+  type AgentLaunchAccountInvalidReason,
+  type PinnableAccountAgent
 } from '../../../shared/origin/account-pin/agent-account-pin'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../shared/execution-host/execution-host'
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { OrchestrationError } from '../../runtime/orchestration/orchestration-error'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
@@ -100,6 +105,21 @@ function pinnedAccountRefusal(
   return null
 }
 
+/** O processo deste host sabe fixar uma conta deste agente, olhando só o host (sem conta nem lugar):
+ *  as mesmas condições de `pinnedAccountRefusal` que não dependem do lançamento. Os agentes de
+ *  projeto leem isto para não prometer na UI um pin que o `agent.launch` recusaria. */
+export function pinnedAccountRuntimeReady(
+  agent: PinnableAccountAgent,
+  env: NodeJS.ProcessEnv = process.env
+): boolean {
+  if (env[ORCAD_WSL_HOST_ENV] === '1') {
+    return false
+  }
+  return agent === 'claude'
+    ? getClaudeProfileRouter() !== undefined
+    : codexPinnedAccountHomesInstalled()
+}
+
 type PinnedLaunchPlacement = { connectionId: string | null; paths: (string | null | undefined)[] }
 
 export type PinnedLaunchRuntime = {
@@ -133,9 +153,9 @@ export async function pinnedLaunchPlacement(
   }
   if (target.kind === 'create-worktree') {
     const repo = await runtime.showRepo(worktreeCreateRepoSelector(target.create))
-    const remoteHost =
-      repo.executionHostId && repo.executionHostId !== 'local' ? repo.executionHostId : null
-    return { connectionId: repo.connectionId ?? remoteHost, paths: [repo.path] }
+    // O host do repo (SSH, servidor) vem resolvido pelo helper do Orca; fora do local, recusa o pin.
+    const host = getRepoExecutionHostId(repo)
+    return { connectionId: host === LOCAL_EXECUTION_HOST_ID ? null : host, paths: [repo.path] }
   }
   return { connectionId: target.create.connectionId ?? null, paths: [target.create.folderPath] }
 }

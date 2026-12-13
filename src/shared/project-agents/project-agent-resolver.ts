@@ -1,5 +1,9 @@
 // Resolve um alvo (provedor, modelo, apelido, ambiente, superfície) num plano de lançamento.
 // Nunca troca silenciosamente de conta ou provedor: qualquer incompatibilidade vira problema.
+import {
+  projectAgentAccountPinRefusalMessage,
+  type ProjectAgentAccountPinCheck
+} from './project-agent-account-pin'
 import { environmentRunsOnHost, projectAgentEnvironmentLabel } from './project-agent-environment'
 import type {
   ProjectAgentAccount,
@@ -40,8 +44,8 @@ export type ProjectAgentResolveContext = {
   projectEnvironment: ProjectAgentEnvironment
   accounts: readonly ProjectAgentAccount[]
   aliases: Readonly<Record<string, ProjectAgentAlias>>
-  /** O host aplica `accountId` por lançamento? (depende de feat/account). */
-  accountPerLaunch: boolean
+  /** Onde o host fixa a conta por lançamento (`accountId`), por provedor e ambiente. */
+  accountPin: ProjectAgentAccountPinCheck
 }
 
 const PROVIDER_LABELS = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' } as const
@@ -168,16 +172,19 @@ export function resolveProjectAgentTarget(
         code: 'account-not-found',
         message: `A conta vinculada a "${target.accountAlias}" não está mais cadastrada para ${label} em ${envLabel}.`
       })
-    } else if (ctx.accountPerLaunch) {
-      accountMode = 'per-launch'
-    } else if (account.selected) {
-      accountMode = 'global-selection'
     } else {
-      // Nunca cai na conta global quando uma conta específica foi pedida.
-      issues.push({
-        code: 'account-per-launch-unavailable',
-        message: `Este Orca ainda não aplica conta por sessão, e "${target.accountAlias}" (${projectAgentAccountLabel(account)}) não é a conta selecionada em ${envLabel}.`
-      })
+      const pinRefusal = ctx.accountPin(target.provider, target.environment)
+      if (pinRefusal === null) {
+        accountMode = 'per-launch'
+      } else if (account.selected) {
+        accountMode = 'global-selection'
+      } else {
+        // Nunca cai na conta global quando uma conta específica foi pedida.
+        issues.push({
+          code: 'account-per-launch-unavailable',
+          message: `${projectAgentAccountPinRefusalMessage(pinRefusal, target.environment)} "${target.accountAlias}" aponta para ${projectAgentAccountLabel(account)}, que não é a conta selecionada em ${envLabel}.`
+        })
+      }
     }
   }
   if (issues.length > 0) {

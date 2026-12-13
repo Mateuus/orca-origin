@@ -1,6 +1,10 @@
 // Contexto de um projeto no host: raiz, ambiente, estado local e a leitura combinada que vira o
 // snapshot da UI. Projetos SSH não são servidos (como o issue-command do Orca); WSL parado não é
 // acordado por leitura de fundo.
+import {
+  projectAgentAccountPinRefusalIn,
+  type ProjectAgentAccountPinCheck
+} from '../../shared/project-agents/project-agent-account-pin'
 import type { ProjectAgentsSnapshot } from '../../shared/project-agents/project-agent-api-types'
 import {
   detectProjectAgentEnvironment,
@@ -36,8 +40,8 @@ export type ProjectAgentDeps = {
   resolveRepo: (repoId: string) => ProjectAgentRepoRef
   /** Lê arquivos do projeto respeitando o WSL parado (`wake` só em ação do usuário). */
   access: <T>(path: string, wake: boolean, run: () => Promise<T>) => Promise<T>
-  /** O host aplica `accountId` por lançamento? Ver launch/agent-launch-request.ts. */
-  accountPerLaunch: boolean
+  /** Onde o host fixa a conta por lançamento. Ver launch/project-agent-account-pin.ts. */
+  accountPin: ProjectAgentAccountPinCheck
 }
 
 export class ProjectAgentUnavailableError extends Error {
@@ -101,9 +105,18 @@ export async function loadProjectAgents(
       projectEnvironment,
       accounts: listProjectAgentAccounts(deps.settings(), hostEnvironment),
       aliases: hostState.aliases,
-      accountPerLaunch: deps.accountPerLaunch
+      accountPin: deps.accountPin
     }
   }
+}
+
+/** O que o snapshot diz da conta por sessão no ambiente em que os agentes do projeto rodam. */
+export function projectAgentAccountPinState(
+  check: ProjectAgentAccountPinCheck,
+  environment: ProjectAgentEnvironment
+): Pick<ProjectAgentsSnapshot, 'accountPerLaunch' | 'accountPinRefusal'> {
+  const refusal = projectAgentAccountPinRefusalIn(check, environment)
+  return { accountPerLaunch: refusal === null, accountPinRefusal: refusal }
 }
 
 /** Agentes = perfis descobertos ∪ entradas do roteamento. */
@@ -155,7 +168,7 @@ export async function buildProjectAgentsSnapshot(
     projectEnvironment: loaded.projectEnvironment,
     detectedEnvironment: loaded.detectedEnvironment,
     projectState: loaded.projectState,
-    accountPerLaunch: deps.accountPerLaunch,
+    ...projectAgentAccountPinState(deps.accountPin, loaded.projectEnvironment),
     hasAgentsDir: loaded.scan.hasAgentsDir,
     routingExists: loaded.scan.routing.raw !== null,
     routingHash: loaded.scan.routing.hash,

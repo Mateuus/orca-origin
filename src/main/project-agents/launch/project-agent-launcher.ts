@@ -1,6 +1,7 @@
 // Lançamento de um agente de projeto: resolve apelido -> conta no ambiente do projeto, compõe o
 // brief, monta o `agent.launch` pelo adaptador único e registra a sessão para a fila de fallback.
 import { randomUUID } from 'node:crypto'
+import { AGENT_LAUNCH_ACCOUNT_INVALID_CODE } from '../../../shared/origin/account-pin/agent-account-pin'
 import type {
   ProjectAgentFallbackEvent,
   ProjectAgentLaunchPreview,
@@ -153,7 +154,18 @@ export async function launchProjectAgent(
   if (!request.ok) {
     return { ok: false, issues: [request.issue] }
   }
-  const answer = readLaunchAnswer(await deps.callRuntime('agent.launch', request.params))
+  let launched: unknown
+  try {
+    launched = await deps.callRuntime('agent.launch', request.params)
+  } catch (error) {
+    // O host recusou o pin antes de qualquer efeito: vira problema do lançamento, sem plano B.
+    if (isRecord(error) && error.code === AGENT_LAUNCH_ACCOUNT_INVALID_CODE) {
+      const message = error instanceof Error ? error.message : 'A conta fixada foi recusada.'
+      return { ok: false, issues: [{ code: 'account-per-launch-unavailable', message }] }
+    }
+    throw error
+  }
+  const answer = readLaunchAnswer(launched)
   const recordId = randomUUID()
   const { plan } = resolution
   await deps.state.update((data) => ({
