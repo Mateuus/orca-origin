@@ -94,7 +94,9 @@ export function createStructuredAgentSessionLaunchIntent(
   resumeFrom?: StructuredAgentSessionResumeSource,
   hostSeedOptions?: LaunchSeed,
   activate = true,
-  forkFrom?: StructuredAgentSessionForkSource
+  forkFrom?: StructuredAgentSessionForkSource,
+  // ORCA-ORIGIN: conta gerenciada em que o chat nasce fixado.
+  accountId?: string
 ): StructuredAgentSessionLaunchIntent {
   const owner = structuredAgentSessionOwnerTarget(
     worktreeId,
@@ -119,7 +121,8 @@ export function createStructuredAgentSessionLaunchIntent(
     hostSeedOptions,
     forkFrom,
     // New chats keep the legacy id until pane keys address the tab by its own id.
-    undefined
+    undefined,
+    accountId
   )
 }
 
@@ -131,7 +134,8 @@ function buildStructuredAgentSessionLaunchIntent(
   resumeFrom: StructuredAgentSessionResumeSource | undefined,
   hostSeedOptions: LaunchSeed,
   forkFrom: StructuredAgentSessionForkSource | undefined,
-  tabId: string | undefined
+  tabId: string | undefined,
+  accountId?: string
 ): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   return {
@@ -147,6 +151,8 @@ function buildStructuredAgentSessionLaunchIntent(
       ...(resumeFrom ? { resumeFrom } : {}),
       ...(forkFrom ? { forkFrom } : {}),
       ...(tabId ? { tabId } : {}),
+      // ORCA-ORIGIN: o pin entra nos params e no fingerprint do create.
+      ...(accountId ? { accountId } : {}),
       randomUuid: createNonSecureContextUuid
     }),
     ...(forkFrom ? {} : launchSeedOptions(state, owner, agent, hostSeedOptions, resumeFrom))
@@ -182,7 +188,8 @@ export function retryStructuredAgentSessionLaunchIntent(
       fresh ? undefined : intent.params.resumeFrom,
       intent.seedOptions,
       intent.params.forkFrom,
-      intent.params.tabId
+      intent.params.tabId,
+      intent.params.accountId
     ),
     forkRequiresInheritedOriginal: intent.forkRequiresInheritedOriginal,
     explicitLaunchOptions: intent.explicitLaunchOptions
@@ -209,6 +216,8 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
   options?: Readonly<Record<string, string>>
   sendSelectionSupport?: boolean
   createMessageSupport?: boolean
+  /** ORCA-ORIGIN: conta fixada que o create gravado carrega. */
+  accountId?: string
 }): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   const { target } = structuredAgentSessionOwnerTarget(args.worktreeId, args.executionHostId)
@@ -232,7 +241,8 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
       ...(args.tabId ? { tabId: args.tabId } : {}),
       ...(args.firstMessage ? { firstMessage: args.firstMessage } : {}),
       ...(args.optionsMode ? { optionsMode: args.optionsMode } : {}),
-      ...(args.options ? { options: args.options } : {})
+      ...(args.options ? { options: args.options } : {}),
+      ...(args.accountId ? { accountId: args.accountId } : {})
     },
     ...(args.createMessageSupport === undefined
       ? {}

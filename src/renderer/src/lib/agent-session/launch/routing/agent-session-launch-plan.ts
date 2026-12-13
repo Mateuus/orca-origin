@@ -53,6 +53,8 @@ export type AgentSessionLaunchRequest = AgentLaunchRouteArgs & {
   /** Options this launch asks for over the saved chat defaults, e.g. an action's model. */
   launchOptions?: Readonly<Record<string, string>>
   chatLaunchOptions?: Readonly<Record<string, string>>
+  /** ORCA-ORIGIN: conta gerenciada fixada do chat; o terminal a recebe por outro caminho. */
+  accountId?: string
 }
 
 /** Carry the decided route and delivery fields in memory so post-create launches and same-session retries reuse them without re-resolving. */
@@ -75,6 +77,8 @@ export type AgentSessionLaunchVerdict = Pick<
   draftFromScope?: string
   launchOptions?: Readonly<Record<string, string>>
   chatLaunchOptions?: Readonly<Record<string, string>>
+  /** ORCA-ORIGIN: conta gerenciada fixada do chat. */
+  accountId?: string
 }
 
 export type AgentSessionStructuredFeasibilityRequest = AgentLaunchRouteArgs & {
@@ -117,6 +121,7 @@ function structuredLaunchOptions(verdict: AgentSessionLaunchVerdict): Structured
     ...(verdict.promptKeptByCaller ? { promptKeptByCaller: true as const } : {}),
     ...(verdict.draftFromScope ? { draftFromScope: verdict.draftFromScope } : {}),
     ...(verdict.executionHostId ? { executionHostId: verdict.executionHostId } : {}),
+    ...(verdict.accountId ? { accountId: verdict.accountId } : {}),
     ...(verdict.chatLaunchOptions !== undefined || verdict.launchOptions !== undefined
       ? { launchOptions: verdict.chatLaunchOptions ?? verdict.launchOptions }
       : {})
@@ -311,6 +316,7 @@ export function planAgentSessionLaunch(
     ...(request.onPromptDelivered ? { onPromptDelivered: request.onPromptDelivered } : {}),
     ...(request.promptKeptByCaller ? { promptKeptByCaller: true as const } : {}),
     ...(request.launchOptions ? { launchOptions: request.launchOptions } : {}),
+    ...(request.accountId ? { accountId: request.accountId } : {}),
     ...(request.chatLaunchOptions !== undefined
       ? { chatLaunchOptions: request.chatLaunchOptions }
       : {})

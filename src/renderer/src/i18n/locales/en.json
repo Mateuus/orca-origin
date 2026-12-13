@@ -29,7 +29,8 @@
       "invalidConfig": "OpenCode could not apply this model choice to the launch configuration. Check the OpenCode launch configuration and try again, or omit the model choice.",
       "unsupportedLaunch": "OpenCode cannot apply this model choice to this launch. Start a fresh local terminal with supported launch arguments, or omit the model choice.",
       "notFound": "OpenCode could not be found. Install OpenCode or set the OpenCode command in Settings to its full path, or omit the model choice."
-    }
+    },
+    "pinnedAccountUnsupported": "This terminal can’t be pinned to an account here: only native local terminals support it."
   },
   "csv": {
     "detectingDelimiter": "Detecting delimiter…",

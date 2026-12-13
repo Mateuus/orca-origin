@@ -15,7 +15,8 @@
     },
     "terminalPreparationFailed": "Não foi possível abrir um terminal para {{value0}}. Verifique a conexão do espaço de trabalho e as configurações do agente e tente novamente.",
     "terminalPromptFailed": "O Orca abriu um terminal para {{value0}}, mas não conseguiu passar seu prompt. Envie o prompt nesse terminal.",
-    "wakeHost": "Desperte este host WSL e tente novamente."
+    "wakeHost": "Desperte este host WSL e tente novamente.",
+    "pinnedAccountUnsupported": "Este terminal não pode ser fixado numa conta aqui: só terminais locais nativos suportam isso."
   },
   "common": {
     "new": "Criar",

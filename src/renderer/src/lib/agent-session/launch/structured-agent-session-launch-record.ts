@@ -11,6 +11,7 @@ import type {
   StructuredAgentSessionResumeSource
 } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
+import { isPinnedAccountId } from '../../../../../shared/origin/account-pin/agent-account-pin'
 
 export type StructuredAgentLaunchPersistedLifecycle = 'pending' | 'visibility-unknown' | 'failed'
 
@@ -68,13 +69,15 @@ export type StructuredAgentLaunchPersistedRecord = {
   seedOptions?: Readonly<Record<string, string>>
   /** When a failed launch failed; records written by older builds lack it. */
   failedAt?: number
+  /** ORCA-ORIGIN: conta fixada do create, para o reenvio após reload ser o mesmo pedido. */
+  accountId?: string
 }
 
 export function structuredAgentLaunchRecordFor(
   intent: StructuredAgentSessionLaunchIntent,
   lifecycle: StructuredAgentLaunchPersistedLifecycle
 ): StructuredAgentLaunchPersistedRecord {
-  const { envelope, resumeFrom, forkFrom, tabId, firstMessage, optionsMode, options } =
+  const { envelope, resumeFrom, forkFrom, tabId, firstMessage, optionsMode, options, accountId } =
     intent.params
   // A local launch re-reads this machine's settings on reload; only a paired server's seed is kept.
   const pairedSeed = intent.target.kind === 'local' ? undefined : intent.seedOptions
@@ -99,7 +102,8 @@ export function structuredAgentLaunchRecordFor(
     ...(intent.createMessageSupport === undefined
       ? {}
       : { createMessageSupport: intent.createMessageSupport }),
-    ...(pairedSeed ? { seedOptions: pairedSeed } : {})
+    ...(pairedSeed ? { seedOptions: pairedSeed } : {}),
+    ...(accountId ? { accountId } : {})
   }
 }
 
@@ -159,6 +163,10 @@ export function validRecord(value: unknown): value is Omit<
       value.explicitLaunchOptions === undefined ||
       isAgentSessionOptions(value.explicitLaunchOptions)) &&
     (createMessageSupport === undefined || typeof createMessageSupport === 'boolean') &&
+    // ORCA-ORIGIN: pin malformado descarta o registro em vez de reenviar sem ele.
+    (!('accountId' in value) ||
+      value.accountId === undefined ||
+      isPinnedAccountId(value.accountId)) &&
     (forkFrom === undefined ||
       (validForkSource(forkFrom) &&
         resumeFrom === undefined &&
