@@ -33,6 +33,8 @@ export type StructuredAgentSessionCreateParams = {
   options?: Readonly<Record<string, string>>
   /** Sent only to a host advertising `AGENT_SESSION_CREATE_TAB_PLACEMENT_RUNTIME_CAPABILITY`. */
   tabPlacement?: { groupId?: string; afterTabId?: string }
+  /** ORCA-ORIGIN: conta gerenciada fixada para a vida da sessão. */
+  accountId?: string
 }
 
 export type StructuredAgentSessionFirstMessage = {
@@ -54,6 +56,8 @@ export function structuredAgentSessionCreateParams(args: {
   firstMessage?: StructuredAgentSessionFirstMessage
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>
+  /** ORCA-ORIGIN: conta gerenciada fixada; entra no fingerprint. */
+  accountId?: string
   /** A display hint, outside the fingerprint: a retry may name a place that moved. */
   tabPlacement?: StructuredAgentSessionCreateParams['tabPlacement']
   randomUuid: () => string
@@ -70,7 +74,8 @@ export function structuredAgentSessionCreateParams(args: {
     ...(args.tabId ? { tabId: args.tabId } : {}),
     ...(args.firstMessage ? { firstMessage: args.firstMessage } : {}),
     ...(args.optionsMode ? { optionsMode: args.optionsMode } : {}),
-    ...(args.options ? { options: args.options } : {})
+    ...(args.options ? { options: args.options } : {}),
+    ...(args.accountId ? { accountId: args.accountId } : {})
   }
   return {
     envelope: {
