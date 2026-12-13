@@ -16,6 +16,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
+import { formatOriginVersionLabel } from '../../../../shared/origin/origin-version-label'
 
 const MACOS_UPDATE_GUIDE_URL = 'https://support.apple.com/en-us/108382'
 const VENTURA_COMPATIBILITY_URL = 'https://support.apple.com/en-us/102861'
@@ -70,7 +71,8 @@ export function MacosUpdateRequirementDialog({
             {t(
               'macosUpdateRequirement.description',
               'Orca {{version}} requires macOS {{macos}} or later. This version keeps working, but it won’t get new updates on this Mac.',
-              { version: requirement.version, macos }
+              // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+              { version: formatOriginVersionLabel(requirement.version), macos }
             )}
           </DialogDescription>
         </DialogHeader>

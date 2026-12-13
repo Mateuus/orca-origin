@@ -12,6 +12,7 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useNow } from '@/lib/window-activity/use-now'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
 import type { TeamUpdateRestart } from '../../../../../shared/updater/update-status-types'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 function RestartCountdown({ until }: { until: number }): React.JSX.Element {
   const now = useNow(1000)
@@ -36,9 +37,15 @@ export function RequiredUpdateRestartContent({
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
+  // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+  const versionLabel = formatOriginVersionLabel(version)
   const title = requiredByOrca
-    ? t('updates.emergencyRequired.title', 'Orca {{version}} is required', { version })
-    : t('updates.teamRequired.title', 'Your team requires Orca {{version}}', { version })
+    ? t('updates.emergencyRequired.title', 'Orca {{version}} is required', {
+        version: versionLabel
+      })
+    : t('updates.teamRequired.title', 'Your team requires Orca {{version}}', {
+        version: versionLabel
+      })
   const restartNow = t('updates.teamRequired.restartNow', 'Restart now')
   if (restart.phase === 'countdown') {
     return (

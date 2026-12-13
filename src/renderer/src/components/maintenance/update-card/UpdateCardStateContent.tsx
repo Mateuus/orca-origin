@@ -15,6 +15,7 @@ import {
 } from './UpdateAvailableCardContent'
 import { UpdateDownloadingContent, UpdateReadyToInstallContent } from './UpdateDownloadCardContent'
 import { RequiredUpdateRestartContent } from './RequiredUpdateRestartContent'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 export function UpdateCardStateContent({
   status,
@@ -71,7 +72,11 @@ export function UpdateCardStateContent({
             ? t(
                 'macosUpdateRequirement.settingsStatus',
                 'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
-                { version: unsupported.version, macos: unsupported.minimumMacosVersion }
+                {
+                  // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+                  version: formatOriginVersionLabel(unsupported.version),
+                  macos: unsupported.minimumMacosVersion
+                }
               )
             : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
         }

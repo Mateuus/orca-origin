@@ -90,9 +90,12 @@ if (-not (Get-GitOutput rev-parse --verify --quiet "refs/tags/$Target^{commit}")
 if ($Target -notmatch $StableTag) {
   Write-Host "Aviso: '$Target' nao e uma tag estavel; o updater trata qualquer '-' como RC." -ForegroundColor Yellow
 }
-$current = Get-GitOutput describe --tags --match 'v[0-9]*' --abbrev=0 $PatchBranch
+# As tags de release do fork (v<versao>-origin) apontam para commits da propria origin-patches;
+# a base do rebase e sempre a tag do upstream, entao elas ficam fora do describe.
+$current = Get-GitOutput describe --tags --match 'v[0-9]*' --exclude '*-origin' --abbrev=0 $PatchBranch
 if (-not $current) { Write-Fail "Nao achei a tag base de '$PatchBranch' (git describe)."; exit 1 }
-$releaseBranch = "release/$Target"
+# Nome da versao do fork = <versao oficial>-origin (ORIGIN_VERSION_LABEL_SUFFIX); a versao tecnica nao muda.
+$releaseBranch = "release/$Target-origin"
 $alreadyRebased = $current -eq $Target
 if ($alreadyRebased) {
   if (Get-GitOutput rev-parse --verify --quiet "refs/heads/$releaseBranch") {
@@ -193,6 +196,6 @@ Write-Host "Sync concluido: $PatchBranch agora esta sobre $Target (backup em $ba
 Write-Host 'Revise e publique voce mesmo (este script nunca faz push):'
 Write-Host "  git push --force-with-lease origin $PatchBranch"
 Write-Host "  git push origin $releaseBranch"
-Write-Host 'Depois, para gerar o release (confirme antes):'
+Write-Host "Depois, para gerar o release $Target-origin (confirme antes):"
 Write-Host "  gh workflow run origin-release.yml --ref $releaseBranch -R Mateuus/orca-origin"
 exit 0

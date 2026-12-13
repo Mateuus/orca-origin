@@ -19,6 +19,7 @@ import { UpdateStatusDetails } from './UpdateStatusDetails'
 import { detailsText } from './update-status-details-text'
 import { runUpdateCheck } from './run-update-check'
 import { hasTranslatedUpdaterMessage } from '@/app-shell/updates/updater-message-copy'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 // Intl formatter caches key on option identity, so this must be a module constant.
 const PERCENT_FORMAT: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 0 }
@@ -133,10 +134,16 @@ export function UpdateStatusRow({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const copy = lineCopy(model.line, t, intlLocale)
+  // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+  const shownLine =
+    'version' in model.line
+      ? { ...model.line, version: formatOriginVersionLabel(model.line.version) }
+      : model.line
+  const copy = lineCopy(shownLine, t, intlLocale)
   const details = detailsText(model, status, t)
   const showDetails = detailsOpen && details !== null
-  const version = splitVersion(appVersion)
+  // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+  const version = splitVersion(appVersion && formatOriginVersionLabel(appVersion))
   const hasAction =
     model.secondaryCheck || (model.action.kind !== 'none' && model.action.kind !== 'progress')
   // A Notes or Details link makes the status line too long beside the action on the 256px card,
@@ -336,7 +343,8 @@ function UpdateStatusAction({
           ? t(
               'settings.about.action.checkHeldNow',
               'Check for {{version}} now. Your delay setting stays the same.',
-              { version: model.line.version }
+              // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+              { version: formatOriginVersionLabel(model.line.version) }
             )
           : t(
               'settings.updateDelay.skipDelayOnceHint',
