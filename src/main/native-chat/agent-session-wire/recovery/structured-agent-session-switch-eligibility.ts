@@ -32,6 +32,8 @@ export function eligibleAccountSwitchCut(
     turnEndedAt === undefined ||
     cut.fence === undefined ||
     !record ||
+    // ORCA-ORIGIN: chat fixado nunca dispara troca global; ao bater limite, espera e continua.
+    record.pinnedAccountId !== undefined ||
     record.location.executionHostId !== store.hostId ||
     record.location.wslDistro !== null
   ) {

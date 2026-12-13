@@ -29,6 +29,7 @@ import {
   TERMINAL_LIMIT_FOLLOWUP_TIMEOUT_MS,
   type AutomaticPaneMover
 } from '../../session-lifecycle/projection/automatic-pane-move'
+import { ptyPinnedAccountId } from '../../../origin/account-pin/terminal-account-pin'
 
 export type { TerminalLimitSwitchOutcome, TerminalUsageLimitDeps }
 
@@ -179,7 +180,8 @@ export class TerminalUsageLimit {
       ? terminal.paneForKey(paneKey)
       : ((await terminal.panes()).find((candidate) => candidate.paneKey === paneKey) ?? null)
     const account = pane ? terminal.paneAccount(pane) : undefined
-    if (!pane || account === undefined) {
+    // ORCA-ORIGIN: terminal fixado nunca dispara troca global nem é movido; segue esperar/continuar.
+    if (!pane || account === undefined || ptyPinnedAccountId(pane.pty)) {
       return UNMOVED
     }
     const mover = this.deps.paneMover()

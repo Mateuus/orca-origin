@@ -65,9 +65,16 @@ function childAccountReads(deps: AccountReadsDeps, sessionId: string) {
   return {
     launchAccountHome: async () => {
       const record = deps.store.getRecord(sessionId)
+      // ORCA-ORIGIN: um chat fixado nunca é substituído por troca de conta (motivo 'account').
+      if (record?.pinnedAccountId) {
+        return null
+      }
       return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
     },
-    launchAccountKey: () => deps.adapter.launchAccountKey?.(sessionId) ?? null
+    launchAccountKey: () =>
+      deps.store.getRecord(sessionId)?.pinnedAccountId
+        ? null
+        : (deps.adapter.launchAccountKey?.(sessionId) ?? null)
   }
 }
 
