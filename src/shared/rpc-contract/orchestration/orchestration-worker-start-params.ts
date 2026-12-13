@@ -5,6 +5,7 @@ import {
   CrossStoreParentRefSchema,
   WorkspaceBotOwnerSchema
 } from '../workspaces/cross-store-parent-params'
+import { PinnedAccountIdParam } from '../../origin/account-pin/agent-account-pin'
 
 export const OptionalWorkerLaunchPreference = lazyZodSchema(() =>
   z
@@ -37,6 +38,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       agent: OptionalString,
       model: OptionalWorkerLaunchPreference,
       effort: OptionalWorkerLaunchPreference,
+      // ORCA-ORIGIN: conta gerenciada fixada no worker (Claude/Codex); ausente = conta selecionada.
+      accountId: PinnedAccountIdParam.optional(),
       retryOf: OptionalString,
       timeoutMs: OptionalFiniteNumber,
       devMode: z.boolean().optional(),
@@ -78,6 +81,15 @@ export const WorkerStartParams = lazyZodSchema(() =>
           path: ['retryOf'],
           message:
             '--retry-of needs --task <task_id> naming the failed Task; --spec creates a new one'
+        })
+      }
+      // ORCA-ORIGIN: conta fixada só num worker local novo; um terminal reaproveitado ou um servidor
+      // remoto (--on) não teriam como honrá-la, e cair na conta selecionada é proibido.
+      if (params.accountId && (params.on || params.terminal)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['accountId'],
+          message: '--account vale só para um worker local novo (sem --on e sem --terminal)'
         })
       }
     })

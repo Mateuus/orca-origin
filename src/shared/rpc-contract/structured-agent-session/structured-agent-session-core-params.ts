@@ -15,6 +15,7 @@ import { APPROVAL_DECLINE_WORDS_MAX_LENGTH } from '../../agent-session/requests/
 import { MutationEnvelope } from './structured-agent-session-mutation-envelope'
 import { SOURCE_FIELDS, ResumeWriterAdmission } from './structured-agent-session-resume-params'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { PinnedAccountIdParam } from '../../origin/account-pin/agent-account-pin'
 
 export const ProviderHandle = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
@@ -74,7 +75,9 @@ export const AttachParams = lazyZodSchema(() =>
       agent: Identifier('Invalid agent'),
       accountHome: AccountHome,
       runtimeKind: z.literal('native'),
-      providerHandle: ProviderHandle
+      providerHandle: ProviderHandle,
+      /** ORCA-ORIGIN: conta gerenciada fixada; o host confere que `accountHome` é dela. */
+      accountId: PinnedAccountIdParam.optional()
     })
     .strict()
 )
@@ -149,7 +152,9 @@ export const CreateIntentParams = lazyZodSchema(() =>
         .strict()
         .optional(),
       options: AgentSessionOptions.optional(),
-      optionsMode: z.literal('replace-model-selection').optional()
+      optionsMode: z.literal('replace-model-selection').optional(),
+      /** ORCA-ORIGIN: conta gerenciada fixada para a vida da sessão; dentro do fingerprint. */
+      accountId: PinnedAccountIdParam.optional()
     })
     .strict()
 )

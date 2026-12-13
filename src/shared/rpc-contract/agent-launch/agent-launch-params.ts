@@ -16,6 +16,7 @@ import { LaunchSourceParam } from './launch-source-param'
 import { TerminalTabIdParam } from '../terminal/agent-session-params'
 import { SessionId } from '../structured-agent-session/structured-agent-session-identifiers'
 import { AgentLaunchAccountEnv } from '../../agent-launch/startup/agent-launch-account-env'
+import { PinnedAccountIdParam } from '../../origin/account-pin/agent-account-pin'
 
 const LaunchAgent = lazyZodSchema(() =>
   z.custom<TuiAgent>(isTuiAgent, { message: 'Unknown TUI agent' })
@@ -113,7 +114,10 @@ export const AgentLaunch = lazyZodSchema(() =>
     nativeChatDefault: z.boolean().optional(),
     /** Explicit terminal runs CLI; proven-unsupported chat refuses before creation. Inside replay identity; unknown
      * values refuse. Clients must gate on agent.launch.surface.v1 because older hosts strip this field. */
-    surface: z.enum(AGENT_LAUNCH_SURFACES).optional()
+    surface: z.enum(AGENT_LAUNCH_SURFACES).optional(),
+    /** ORCA-ORIGIN: conta gerenciada (Claude/Codex) em que a sessão fica fixada pela vida toda, sem
+     * tocar na seleção global. Dentro da identidade de replay; refusa com agent_launch_account_invalid. */
+    accountId: PinnedAccountIdParam.optional()
   })
 )
 

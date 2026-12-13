@@ -92,6 +92,8 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   WORKTREE_CREATE_COLLISION_CODE,
   WORKTREE_CREATE_EXACT_NAME_TAKEN_CODE,
   AGENT_LAUNCH_SURFACE_UNAVAILABLE_CODE,
+  // ORCA-ORIGIN: conta fixada recusada (AGENT_LAUNCH_ACCOUNT_INVALID_CODE); o motivo vai em data.reason.
+  'agent_launch_account_invalid',
   ACCOUNTS_MANAGED_BY_DESKTOP_ERROR_CODE,
   'worktree_id_requires_full_path',
   // A workspace selector's choices ride in data; a plain Error('selector_ambiguous') keeps the bare code.
