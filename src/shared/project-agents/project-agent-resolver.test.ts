@@ -27,7 +27,7 @@ const account = (
 const ctx: ProjectAgentResolveContext = {
   hostEnvironment: 'windows',
   projectEnvironment: 'windows',
-  accountPerLaunch: false,
+  accountPin: () => 'not-wired',
   accounts: [
     account('a', 'windows', { selected: true }),
     account('b', 'windows'),
@@ -60,8 +60,34 @@ const codes = (result: ReturnType<typeof resolveProjectAgentTarget>) =>
 
 describe('resolveProjectAgentTarget', () => {
   it('com conta por lançamento, o apelido vira o accountId da sessão', () => {
-    const result = resolveProjectAgentTarget(target(), { ...ctx, accountPerLaunch: true })
+    const result = resolveProjectAgentTarget(target(), { ...ctx, accountPin: () => null })
     expect(result.ok && result.plan).toMatchObject({ accountId: 'b', accountMode: 'per-launch' })
+  })
+
+  it('o pin vale por ambiente: no WSL, conta diferente da selecionada continua recusada', () => {
+    // Pin só no Windows, como no host real (WSL recusa com unsupported_host).
+    const pinWindowsOnly = {
+      ...ctx,
+      accountPin: (_provider: string, environment: string) =>
+        environment.startsWith('wsl:') ? ('wsl' as const) : null
+    }
+    const windows = resolveProjectAgentTarget(target(), pinWindowsOnly)
+    expect(windows.ok && windows.plan.accountMode).toBe('per-launch')
+    const wsl = { ...pinWindowsOnly, projectEnvironment: 'wsl:Ubuntu' as const }
+    // `dev` aponta para `c`, a selecionada no WSL: lança pela seleção, sem accountId de pin.
+    const selected = resolveProjectAgentTarget(target(), wsl)
+    expect(selected.ok && selected.plan.accountMode).toBe('global-selection')
+    const other = {
+      ...wsl,
+      accounts: [...ctx.accounts, account('d', 'wsl:Ubuntu')],
+      aliases: {
+        ...ctx.aliases,
+        dev: { name: 'dev', createdAt: 0, bindings: { claude: { 'wsl:Ubuntu': 'd' } } }
+      }
+    }
+    const refused = resolveProjectAgentTarget(target(), other)
+    expect(codes(refused)).toEqual(['account-per-launch-unavailable'])
+    expect(refused.ok ? '' : refused.issues[0]?.message).toContain('No WSL (Ubuntu)')
   })
 
   it('sem conta por lançamento, conta não selecionada é recusada (nunca cai na global)', () => {

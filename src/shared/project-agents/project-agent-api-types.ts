@@ -1,5 +1,6 @@
 // Contrato entre o runtime (host do projeto) e o renderer. Documentado método a método em
 // ./README.md; a UI trabalha só com estes tipos e com o cliente do renderer.
+import type { ProjectAgentAccountPinRefusal } from './project-agent-account-pin'
 import type { ProjectAgentAccountMode } from './project-agent-resolver'
 import type { ProjectAgentFailureKind } from './project-agent-failure-signal'
 import type {
@@ -86,8 +87,10 @@ export type ProjectAgentsSnapshot = {
   projectEnvironment: ProjectAgentEnvironment
   detectedEnvironment: ProjectAgentEnvironment
   projectState: ProjectAgentProjectState
-  /** O host aplica `accountId` por lançamento (feat/account)? */
+  /** O host fixa a conta por lançamento (`accountId`) no ambiente do projeto? */
   accountPerLaunch: boolean
+  /** Por que não fixa (null quando `accountPerLaunch`). */
+  accountPinRefusal: ProjectAgentAccountPinRefusal | null
   hasAgentsDir: boolean
   routingExists: boolean
   routingHash: string | null

@@ -5,6 +5,7 @@ import {
   buildProjectAgentLaunchRequest,
   projectAgentWorktreeSelector
 } from './agent-launch-request'
+import { hostProjectAgentAccountPin } from './project-agent-account-pin'
 
 const plan = (extra: Partial<ProjectAgentLaunchPlan> = {}): ProjectAgentLaunchPlan => ({
   target: {
@@ -43,10 +44,30 @@ describe('buildProjectAgentLaunchRequest', () => {
     })
   })
 
-  it('conta por lançamento é recusada enquanto o host não aceita accountId', () => {
-    expect(AGENT_LAUNCH_ACCOUNT_ID_SUPPORTED).toBe(false)
+  it('conta por lançamento viaja como accountId no agent.launch', () => {
+    expect(AGENT_LAUNCH_ACCOUNT_ID_SUPPORTED).toBe(true)
     const request = buildProjectAgentLaunchRequest({
       plan: plan({ accountId: 'acc-b', accountMode: 'per-launch' }),
+      worktreeSelector: 'id:wt-1',
+      brief: 'brief',
+      promptDelivery: 'submit'
+    })
+    expect(request.ok && request.params.accountId).toBe('acc-b')
+  })
+
+  it('na seleção global nenhum accountId é enviado (nunca troca a seleção)', () => {
+    const request = buildProjectAgentLaunchRequest({
+      plan: plan({ accountId: 'acc-a', accountMode: 'global-selection' }),
+      worktreeSelector: 'id:wt-1',
+      brief: 'brief',
+      promptDelivery: 'submit'
+    })
+    expect(request.ok && 'accountId' in request.params).toBe(false)
+  })
+
+  it('pin sem conta resolvida é recusado em vez de cair na seleção global', () => {
+    const request = buildProjectAgentLaunchRequest({
+      plan: plan({ accountId: null, accountMode: 'per-launch' }),
       worktreeSelector: 'id:wt-1',
       brief: 'brief',
       promptDelivery: 'submit'
@@ -57,5 +78,32 @@ describe('buildProjectAgentLaunchRequest', () => {
   it('seletor de worktree mantém identity: e prefixa id:', () => {
     expect(projectAgentWorktreeSelector('identity:abc')).toBe('identity:abc')
     expect(projectAgentWorktreeSelector('wt-1')).toBe('id:wt-1')
+  })
+})
+
+describe('hostProjectAgentAccountPin', () => {
+  const ready = () => true
+
+  it('fixa no Windows local; WSL e ambiente de outro host recusam', () => {
+    const pin = hostProjectAgentAccountPin({ platform: 'win32', runtimeReady: ready })
+    expect(pin('claude', 'windows')).toBeNull()
+    expect(pin('codex', 'windows')).toBeNull()
+    expect(pin('claude', 'wsl:Ubuntu')).toBe('wsl')
+    expect(pin('claude', 'linux')).toBe('unsupported-host')
+  })
+
+  it('host sem o serviço de contas (orcad, WSL host) ou build sem pin recusam', () => {
+    const noCodex = hostProjectAgentAccountPin({
+      platform: 'linux',
+      runtimeReady: (provider) => provider === 'claude'
+    })
+    expect(noCodex('claude', 'linux')).toBeNull()
+    expect(noCodex('codex', 'linux')).toBe('unsupported-host')
+    const unwired = hostProjectAgentAccountPin({
+      platform: 'win32',
+      runtimeReady: ready,
+      wired: false
+    })
+    expect(unwired('claude', 'windows')).toBe('not-wired')
   })
 })
