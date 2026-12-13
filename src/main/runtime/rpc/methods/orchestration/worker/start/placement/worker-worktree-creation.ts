@@ -23,6 +23,7 @@ import type { CrossStoreParentRef } from '../../../../../../../../shared/worktre
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { repoWorktreeHostScope } from '../../../../../../orchestration/terminal-authority/release/terminal-less-worker-release'
+import { withPinnedAccountEnv } from '../../../../../../../../shared/origin/account-pin/agent-account-pin'
 
 /** The repo a new worker worktree is created in, and its parent for `new-child`. */
 export type WorkerWorktreeCreationTarget = {
@@ -156,6 +157,8 @@ export async function createWorkerWorktree(args: {
   launchPreferences?: AgentLaunchPreferences
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
+  /** ORCA-ORIGIN: conta gerenciada fixada do terminal de startup do worker. */
+  pinnedAccountId?: string
   effects: WorkerEffect[]
 }): Promise<{
   worktree: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
@@ -208,7 +211,10 @@ export async function createWorkerWorktree(args: {
           startupSuppressUpdatePrompt: true,
           ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
           ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
-          ...(args.launchPreferences ? { startupLaunchPreferences: args.launchPreferences } : {})
+          ...(args.launchPreferences ? { startupLaunchPreferences: args.launchPreferences } : {}),
+          ...(args.pinnedAccountId
+            ? { startupAccountEnv: withPinnedAccountEnv(undefined, args.pinnedAccountId) ?? {} }
+            : {})
         }
       : {}),
     activate: false,

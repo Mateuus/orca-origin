@@ -91,6 +91,8 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   effects: WorkerEffect[]
   /** Whom the worker's tab is for (`workerTabPerson`): a teammate's joins their own workspace. */
   person: NewChatTabPerson
+  /** ORCA-ORIGIN: conta gerenciada fixada do terminal do worker. */
+  pinnedAccountId?: string
 }): Promise<RuntimeTerminalCreate> {
   // A terminal is its tab. The owner's work always names him, so no one here is a starter who is no
   // teammate of this agent (or a worker chat with no Run): their terminal has nowhere to open.
@@ -111,6 +113,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
     title: `worker-${args.taskId}`,
+    ...(args.pinnedAccountId ? { pinnedAccountId: args.pinnedAccountId } : {}),
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false
   })
@@ -136,6 +139,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
   launchPreferences?: AgentLaunchPreferences
   effects: WorkerEffect[]
   person: NewChatTabPerson
+  /** ORCA-ORIGIN: conta gerenciada fixada do chat do worker. */
+  accountId?: string
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
   const settings = args.runtime.requireStore().getSettings()
   const requested = narrowStructuredLaunchSeedOptions(args.launchPreferences)
@@ -164,7 +169,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     agent: args.agent,
     dispatchId: args.dispatchId,
     person: args.person,
-    ...(options ? { options } : {})
+    ...(options ? { options } : {}),
+    ...(args.accountId ? { accountId: args.accountId } : {})
   })
   args.effects.push({
     kind: 'terminal',

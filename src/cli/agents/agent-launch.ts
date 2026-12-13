@@ -9,16 +9,31 @@ import {
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
+import { resolveLaunchAccountId } from '../accounts/account-selection'
 import {
   getRequiredWorktreeSelector,
   resolveCurrentWorktreeSelector
 } from '../workspace-selection/workspace-selector'
 
 export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
-  'agent launch': async ({ flags, client, cwd, json, rawArgs }) => {
-    const launch = readCliAgentLaunch(flags, parseCliAgent(getRequiredStringFlag(flags, 'agent')), {
-      createsWorktree: false
-    })
+  'agent launch': async (ctx) => {
+    const { flags, client, cwd, json, rawArgs } = ctx
+    const requested = readCliAgentLaunch(
+      flags,
+      parseCliAgent(getRequiredStringFlag(flags, 'agent')),
+      { createsWorktree: false }
+    )
+    // ORCA-ORIGIN: `--account <id|email|nome>` fixa a sessão numa conta gerenciada.
+    const launch = flags.has('account')
+      ? {
+          ...requested,
+          accountId: await resolveLaunchAccountId(
+            ctx,
+            requested.agent,
+            getRequiredStringFlag(flags, 'account')
+          )
+        }
+      : requested
     if (client.isRemote && !flags.has('worktree')) {
       throw new RuntimeClientError(
         'invalid_argument',
