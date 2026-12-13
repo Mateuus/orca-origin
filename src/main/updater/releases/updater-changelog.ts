@@ -1,6 +1,7 @@
 import { net } from 'electron'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
+import { ORIGIN_SHOWS_UPSTREAM_CHANGELOG } from '../../../shared/origin/origin-product-identity'
 
 type ChangelogEntry = {
   version: string
@@ -29,6 +30,10 @@ export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
 ): Promise<ChangelogData | null> {
+  // ORCA-ORIGIN: o "what's new" do orca.dev fala dos releases oficiais, não dos do fork.
+  if (!ORIGIN_SHOWS_UPSTREAM_CHANGELOG) {
+    return null
+  }
   const res = await net.fetch('https://orca.dev/whats-new/changelog.json', {
     signal: AbortSignal.timeout(5000)
   })

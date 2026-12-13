@@ -10,7 +10,8 @@ vi.mock('electron', () => ({ net: { fetch: netFetchMock, request: netRequestMock
 
 const ORIGINAL_PLATFORM = process.platform
 const ORIGINAL_ARCH = process.arch
-const RELEASES = 'https://github.com/stablyai/orca/releases'
+// ORCA-ORIGIN: o updater do desktop lê os releases do fork.
+const RELEASES = 'https://github.com/Mateuus/orca-origin/releases'
 const HOURLY = '1.4.281-hourly.202611281800'
 
 const LEGS = [

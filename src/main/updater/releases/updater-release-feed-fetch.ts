@@ -1,13 +1,21 @@
 import { net } from 'electron'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
+import {
+  DESKTOP_UPDATE_REPO_PATTERN,
+  DESKTOP_UPDATE_REPO_URL
+} from '../../../shared/origin/origin-product-identity'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { raceWithAbort, type DatedReleaseTag } from './updater-release-delay'
 import { FETCH_TIMEOUT_MS } from './updater-release-readiness'
 
-const ATOM_FEED_URL = 'https://github.com/stablyai/orca/releases.atom'
+// ORCA-ORIGIN: o feed Atom de prontidão/atraso é o dos releases do fork.
+const ATOM_FEED_URL = `${DESKTOP_UPDATE_REPO_URL}/releases.atom`
 // Atom includes stable and prerelease tags without channel filtering.
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
-const TAG_HREF_RE = /href="https:\/\/github\.com\/stablyai\/orca\/releases\/tag\/([^"]+)"/
+const TAG_HREF_RE = new RegExp(
+  `href="https://github\\.com/${DESKTOP_UPDATE_REPO_PATTERN}/releases/tag/([^"]+)"`,
+  'i'
+)
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
 // Why: the feed is ~3 MB uncompressed and GitHub can take seconds to render it, so a total 5 s
 // deadline failed slow links mid-body (#55015). Only a body stall fails fast; retries and the
