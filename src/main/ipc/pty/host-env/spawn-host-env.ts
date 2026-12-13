@@ -45,6 +45,7 @@ import { inheritOmpLaunchEnvironment } from './omp-launch-environment'
 import { promoteAgentTeamsShimPath } from './path'
 import type { GetSelectedCodexHomePath } from './types'
 import { clearProviderPtyState } from '../provider/state-cleanup'
+import { assertCodexPinnedHome } from '../../../origin/account-pin/codex-pinned-account-home'
 
 export type PtySpawnCodexResumeDeps = {
   prepareCodexResumeHome: (args: PrepareCodexResumeHomeArgs) => PreparedCodexResumeHome | null
@@ -105,6 +106,8 @@ type PtySpawnHostEnvArgs = {
   /** A restore no user act asked for (#35813): its prep must not start a stopped WSL distro. */
   wslPassiveRestore?: boolean
   requestedAgentTeamsPath: string | undefined
+  /** ORCA-ORIGIN: conta Codex fixada; CODEX_HOME é a home dela, sem resume entre contas. */
+  pinnedCodexAccountId?: string
   provider: IPtyProvider
   deps: PtySpawnCodexResumeDeps & {
     runtime?: OrcaRuntimeService
@@ -132,9 +135,10 @@ export async function resolvePtySpawnHostEnv(args: PtySpawnHostEnvArgs): Promise
 
 async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<PtySpawnHostEnv> {
   const { deps, codexSelectionTarget: target } = args
+  const pinnedCodexAccountId = args.pinnedCodexAccountId
   const skipPrepCheck = shouldSkipCodexResumePrep(args)
   const skipResumePrep = skipPrepCheck instanceof Promise ? await skipPrepCheck : skipPrepCheck
-  const codexResumePreparation = skipResumePrep
+  const codexResumePreparation = (skipResumePrep || pinnedCodexAccountId)
     ? null
     : deps.prepareCodexResumeHome({
         launchAgent: args.launchAgent,
@@ -154,7 +158,10 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
   const baseEnv = deps.stripSequencedStartupResumeArgv(args.env, codexResumeLaunch)
   const launchesCodex = args.launchAgent === 'codex'
   const selectLaunchCodexHome = async (): Promise<string | null> =>
-    (await deps.getSelectedCodexHomePath?.(target, baseEnv, { launchesCodex })) ?? null
+    (await deps.getSelectedCodexHomePath?.(target, baseEnv, {
+      launchesCodex,
+      ...(pinnedCodexAccountId ? { pinnedAccountId: pinnedCodexAccountId } : {})
+    })) ?? null
   let selectedCodexHomePath = !args.preAdopted
     ? getCompatibleSelectedCodexHomePath(
         target,
@@ -165,7 +172,10 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
           : await selectLaunchCodexHome()
       )
     : null
-  if (!args.preAdopted && launchesCodex && !args.callerNamedSession) {
+  if (pinnedCodexAccountId && !args.preAdopted) {
+    assertCodexPinnedHome(pinnedCodexAccountId, selectedCodexHomePath)
+  }
+  if (!args.preAdopted && launchesCodex && !args.callerNamedSession && !pinnedCodexAccountId) {
     const resolution = resolveCodexHomeAfterManagedAuthReadiness({
       selectedCodexHomePath,
       getSettings: () => deps.getSettings?.(),

@@ -1,5 +1,6 @@
 import { createCodexRuntimeHomeLaunchPreparation } from '../../codex/configuration/homes/codex-runtime-home-launch-preparation'
 import { mainProcessState as state } from '../main-process-state'
+import { installCodexPinnedAccountHomes } from '../../origin/account-pin/codex-pinned-account-home'
 
 export const prepareCodexRuntimeHomeForLaunch = createCodexRuntimeHomeLaunchPreparation({
   getRuntimeHome: () => state.core.codexRuntimeHome,
@@ -29,3 +30,23 @@ export const codexStructuredLaunchHomeResolvers = {
     return runtimeHome.resolveHostCodexHomePathForLaunchReadOnly(launchEnv)
   }
 }
+
+// ORCA-ORIGIN: sessões fixadas preparam a home da sua conta pelo mesmo fluxo (hooks, config, sandbox).
+installCodexPinnedAccountHomes({
+  prepare: async (accountId, launchEnv) => {
+    const home = await prepareCodexRuntimeHomeForLaunch(undefined, launchEnv, {
+      pinnedAccountId: accountId
+    })
+    if (!home) {
+      throw new Error('Codex pinned account home was not prepared')
+    }
+    return home
+  },
+  read: (accountId) => {
+    const runtimeHome = state.core.codexRuntimeHome
+    if (!runtimeHome) {
+      throw new Error('Codex runtime home service is not initialized')
+    }
+    return runtimeHome.resolvePinnedAccountHomeReadOnly(accountId)
+  }
+})

@@ -11,6 +11,7 @@ import { resolvePtySpawnStartupTarget } from '../host-env/spawn-startup-target'
 import type { PtyIpcSpawnState } from './spawn-state'
 import { localPtySpawnCwd } from '../host-env/spawn-cwd'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { pinnedSpawnAccount } from '../../../origin/account-pin/terminal-account-pin'
 
 export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promise<void> {
   const args = ctx.args
@@ -118,10 +119,22 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
   ctx.wslHoldReadAnchor = target.wslHoldReadAnchor
   ctx.codexSelectionTarget = target.codexSelectionTarget
   ctx.spawnTiming.mark('preflight')
-  args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
+  // ORCA-ORIGIN: um terminal fixado usa o roteamento da sua conta, nunca o da seleção global.
+  const pinned = await pinnedSpawnAccount({
+    env: args.env,
+    agent: args.launchAgent,
+    settings: ctx.deps.getSettings?.(),
+    connectionId: args.connectionId,
+    target: ctx.codexSelectionTarget,
+    preAdopted: Boolean(ctx.preAdoptedStablePane)
+  })
+  ctx.pinnedCodexAccountId = pinned.codexAccountId
+  args.env = pinned.claude
+    ? { ...args.env, ...pinned.claude.envPatch }
+    : withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
   ctx.claudeAuth =
     ctx.isClaudeLaunch && ctx.deps.prepareClaudeAuth
-      ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
+      ? (pinned.claude ?? (await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)))
       : null
   ctx.spawnTiming.mark('auth')
 }

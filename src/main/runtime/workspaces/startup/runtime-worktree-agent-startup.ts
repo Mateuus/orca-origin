@@ -27,6 +27,7 @@ import {
 } from '../../terminal/launch/agent-launch-typed-line-shell'
 import { agentCommandOverrideDetectionOptions } from '../../../preflight/installed-agent-detection'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import { pinnedStartupLaunch } from '../../../origin/account-pin/terminal-account-pin'
 import type { RuntimeManagedWorktreeCreateArgs } from '../creation/runtime-managed-worktree-create-types'
 
 export type WorktreeStartupDraftPaste = { agent: TuiAgent; content: string }
@@ -313,7 +314,11 @@ export async function resolveWorktreeCreateAgentStartup(
   return args.startupAccountEnv
     ? {
         ...built,
-        startup: { ...built.startup, env: { ...built.startup.env, ...args.startupAccountEnv } }
+        // ORCA-ORIGIN: carimba também o launchConfig, para o pin sobreviver a dormir/acordar.
+        startup: pinnedStartupLaunch(args.startupAccountEnv, {
+          ...built.startup,
+          env: { ...built.startup.env, ...args.startupAccountEnv }
+        })
       }
     : built
 }

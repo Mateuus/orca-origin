@@ -39,6 +39,7 @@ import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui
 import { resolveWslSessionContext } from '../../../daemon/pty-subprocess/wsl-session-context'
 import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import { resolveWslHostAgentLaunchInputs } from './wsl-host-agent-terminal-launch'
+import { pinnedTerminalLaunch } from '../../../origin/account-pin/terminal-account-pin'
 
 /** No launch command could be built for a requested `startupAgent`. */
 export class AgentLaunchUnbuildableError extends Error {}
@@ -242,11 +243,13 @@ async function buildRuntimeAgentTerminalStartupOptions(
 
   // Account routing rides over the plan's own env, as a local launch's auth patch does.
   const env = opts.accountEnv ? { ...startupPlan.env, ...opts.accountEnv } : startupPlan.env
+  // ORCA-ORIGIN: o pin vai no env do spawn e no agentEnv salvo, para reabrir/acordar na mesma conta.
+  const pinned = pinnedTerminalLaunch(opts, env, startupPlan.launchConfig)
   return {
     ...opts,
     command: startupPlan.launchCommand,
-    ...(env ? { env } : {}),
-    launchConfig: startupPlan.launchConfig,
+    ...(pinned.env ? { env: pinned.env } : {}),
+    launchConfig: pinned.launchConfig,
     launchAgent: agent,
     ...(startupPlan.sessionOptions ? { appliedSessionOptions: startupPlan.sessionOptions } : {}),
     ...(fallbackPrompt && !opts.onStartupPromptCarry

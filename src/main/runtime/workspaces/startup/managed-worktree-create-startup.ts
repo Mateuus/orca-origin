@@ -6,6 +6,7 @@ import {
   type buildWorktreeStartupForDraft,
   resolveWorktreeCreateAgentStartup
 } from './runtime-worktree-agent-startup'
+import { pinnedStartupLaunch } from '../../../origin/account-pin/terminal-account-pin'
 
 type StartupBuilders = {
   agent: Parameters<typeof resolveWorktreeCreateAgentStartup>[1]
@@ -54,10 +55,11 @@ export async function resolveManagedWorktreeCreateStartup(
   const resolvedStartupBase = args.startup ?? agentStartup?.startup ?? draftStartup?.startup
   const resolvedStartup =
     !args.startup && draftStartup && args.startupAccountEnv
-      ? {
+      ? // ORCA-ORIGIN: o pin no env de conta também vai para o launchConfig (sobrevive a dormir).
+        pinnedStartupLaunch(args.startupAccountEnv, {
           ...draftStartup.startup,
           env: { ...draftStartup.startup.env, ...args.startupAccountEnv }
-        }
+        })
       : resolvedStartupBase
   const effectiveStartup = resolvedStartup
     ? applyRemoteViewerLaunchEnv(

@@ -47,6 +47,8 @@ export type CodexHomeLaunchContext = {
   launchesCodex?: boolean
   /** False skips the 30-min Windows elevated-sandbox marker poll when launching a non-Codex chat. */
   pollWindowsSandboxMarker?: boolean
+  /** ORCA-ORIGIN: conta fixada do lançamento; prepara a home dela e ignora a seleção global. */
+  pinnedAccountId?: string
 }
 
 // Codex hook-trust preparation may await app-server I/O without blocking main (#16441).
