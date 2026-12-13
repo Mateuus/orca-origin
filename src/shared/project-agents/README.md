@@ -139,15 +139,32 @@ caminho (`\\wsl.localhost\<distro>\...` num host Windows → `wsl:<distro>`) e p
 
 ### Conta por sessão (`accountId`)
 
-O `agent.launch` desta base não aceita `accountId` (depende de `feat/account`). Toda a montagem dos
-parâmetros está num único adaptador, `src/main/project-agents/launch/agent-launch-request.ts`
-(marcador `ORCA-ORIGIN: accountId depende de feat/account`). Até a integração:
+Ligada a `feat/account`. Toda a montagem dos parâmetros está num único adaptador,
+`src/main/project-agents/launch/agent-launch-request.ts`: quando o resolvedor decide
+`accountMode: 'per-launch'`, o `accountId` resolvido pelo apelido vai no próprio `agent.launch` (o
+mesmo caminho da CLI e do renderer), que valida o pin antes de qualquer efeito. A seleção global
+nunca é trocada e nunca serve de plano B.
 
-- `snapshot.accountPerLaunch` é `false`;
-- um agente cujo apelido resolve para a conta **já selecionada** no ambiente lança normalmente
-  (`accountMode: 'global-selection'`);
-- um agente cujo apelido resolve para **outra** conta é recusado com
-  `account-per-launch-unavailable`. Nunca há troca da seleção global nem queda silenciosa para ela.
+O pin vale **por ambiente**, com a mesma regra do `agent.launch`
+(`src/main/project-agents/launch/project-agent-account-pin.ts`):
+
+| Ambiente do projeto                                                           | Pin | `accountPinRefusal` |
+| ----------------------------------------------------------------------------- | --- | ------------------- |
+| Windows/macOS/Linux local (nativo)                                            | sim | `null`              |
+| `wsl:<distro>`                                                                | não | `wsl`               |
+| host remoto (orcad no WSL), ambiente de outro host, serviço de contas ausente | não | `unsupported-host`  |
+
+SSH já não tem agentes de projeto (`availability: 'ssh-unsupported'`); fork e resume não fazem parte
+do lançamento de um agente (só lançamentos novos levam pin).
+
+- `snapshot.accountPerLaunch` diz se o host fixa a conta no ambiente do projeto e
+  `snapshot.accountPinRefusal`, por que não.
+- Com pin, um apelido lança com `accountMode: 'per-launch'` e a prévia mostra a conta fixada.
+- Sem pin, um apelido que resolve para a conta **já selecionada** no ambiente lança pela seleção
+  (`accountMode: 'global-selection'`, sem `accountId`); um apelido que resolve para **outra** conta é
+  recusado com `account-per-launch-unavailable`, e a mensagem diz o motivo do ambiente.
+- Se o host ainda assim recusar o pin (`agent_launch_account_invalid`), `projectAgents.launch`
+  devolve `{ ok: false, issues }` com `account-per-launch-unavailable`, sem lançar nada.
 
 ### Fallback
 

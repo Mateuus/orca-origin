@@ -27,6 +27,7 @@ import {
 import {
   buildProjectAgentsSnapshot,
   loadProjectAgents,
+  projectAgentAccountPinState,
   ProjectAgentUnavailableError,
   projectRepo,
   type ProjectAgentDeps
@@ -48,7 +49,7 @@ function unavailableSnapshot(
     projectEnvironment: detected,
     detectedEnvironment: detected,
     projectState: { defaultEnvironment: null, autoFallback: true },
-    accountPerLaunch: deps.accountPerLaunch,
+    ...projectAgentAccountPinState(deps.accountPin, detected),
     hasAgentsDir: false,
     routingExists: false,
     routingHash: null,

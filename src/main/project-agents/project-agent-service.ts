@@ -12,7 +12,7 @@ import {
   WslDistroUnverifiableError
 } from '../wsl/filesystem/wsl-unc-access-gate'
 import { ProjectAgentFallbackController } from './fallback/project-agent-fallback-controller'
-import { AGENT_LAUNCH_ACCOUNT_ID_SUPPORTED } from './launch/agent-launch-request'
+import { hostProjectAgentAccountPin } from './launch/project-agent-account-pin'
 import type { ProjectAgentLaunchDeps } from './launch/project-agent-launcher'
 import { ProjectAgentHostState } from './project-agent-host-state'
 import { ProjectAgentUnavailableError } from './project-agent-project'
@@ -78,7 +78,7 @@ export function projectAgentsHost(runtime: OrcaRuntimeService): ProjectAgentsHos
       return { id: repo.id, path: repo.path, sshTargetId: getRepoDialableSshTargetId(repo) }
     },
     access: guardedAccess,
-    accountPerLaunch: AGENT_LAUNCH_ACCOUNT_ID_SUPPORTED,
+    accountPin: hostProjectAgentAccountPin({ platform: process.platform }),
     callRuntime: runtimeCaller(runtime)
   }
   const fallback = new ProjectAgentFallbackController({
