@@ -208,8 +208,8 @@ export function BotSidebarOptionsMenu({
           </DropdownMenuItem>
         </>
       ) : null}
-      {/* ORCA-ORIGIN: só aparece com alguma categoria vinculada a projeto (ou ligado). */}
-      <BotProjectScopeToggle />
+      {/* ORCA-ORIGIN: só aparece com algum bot ou categoria vinculados a projeto (ou ligado). */}
+      <BotProjectScopeToggle entries={entries} />
     </SidebarOptionsPopover>
   )
 }

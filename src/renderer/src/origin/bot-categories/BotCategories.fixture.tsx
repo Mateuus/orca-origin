@@ -1,6 +1,7 @@
 // ORCA-ORIGIN: a seção Bots com categorias, para os shots: expandida (uma ligada a projeto), recolhida
 // com bots em execução, sem categorias (igual à de hoje), o menu de uma categoria aberto e o filtro
-// "Mostrar só os bots do projeto aberto" ligado.
+// "Mostrar só os bots do projeto aberto" ligado. O vínculo é com o `Project` (o da seção Projetos);
+// o Notes bot tem "Projeto vinculado" próprio, fora da categoria do projeto.
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { stubBots } from '../../component-fixtures/fixture-bots'
@@ -8,6 +9,7 @@ import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.
 import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { Bot } from '../../../../shared/bot-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Project } from '../../../../shared/project/project-types'
 import { mascotAvatar, type BotMascotId } from '../../../../shared/bot-avatar'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
@@ -15,7 +17,10 @@ import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/co
 import { SidebarBotsSection } from '@/components/bots/SidebarBotsSection'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import type { BotCategoriesState } from '../../../../shared/origin/bot-categories/bot-categories'
-import { openBotCategoryNameDialog } from './bot-category-name-dialog-state'
+import {
+  closeBotCategoryNameDialog,
+  openBotCategoryNameDialog
+} from './bot-category-name-dialog-state'
 
 function bot(id: string, name: string, mascot: BotMascotId, sidebarOrder: number): Bot {
   return {
@@ -45,7 +50,7 @@ const BOTS = [
   bot('docs', 'Docs bot', 'B1', 2),
   bot('support', 'Suporte', 'F1', 3),
   bot('disk', 'Disk Space', 'D1', 4),
-  bot('notes', 'Notes bot', 'J1', 5)
+  { ...bot('notes', 'Notes bot', 'J1', 5), projectId: 'project-orca-origin' }
 ]
 
 const REPO: Repo = {
@@ -57,10 +62,24 @@ const REPO: Repo = {
   executionHostId: 'local'
 }
 
+const PROJECT: Project = {
+  id: 'project-orca-origin',
+  displayName: 'orca-origin',
+  badgeColor: '',
+  sourceRepoIds: [REPO.id],
+  createdAt: 1,
+  updatedAt: 1
+}
+
 function categories(collapsed: boolean): BotCategoriesState {
   return {
     categories: [
-      { id: 'project', name: 'Projeto', repoId: REPO.id, ...(collapsed ? { collapsed } : {}) },
+      {
+        id: 'project',
+        name: 'Projeto',
+        projectId: PROJECT.id,
+        ...(collapsed ? { collapsed } : {})
+      },
       { id: 'support', name: 'Atendimento' }
     ],
     assignments: {
@@ -100,6 +119,7 @@ function section(
     width: 300,
     store: {
       repos: [REPO],
+      projects: [PROJECT],
       ...(botCategories ? { botCategories } : {}),
       ...(scoped ? { botsProjectScoped: true, activeRepoId: REPO.id } : {}),
       folderWorkspaces: BOTS.map((owner) =>
@@ -119,8 +139,11 @@ function section(
     setup: () => stubBots(BOTS),
     interact: async (frame) => {
       await setRendererUiLanguage('pt')
+      // O pedido do diálogo vive fora do store: sem isto, o caso anterior o deixava aberto aqui.
       if (dialog) {
         openBotCategoryNameDialog({ mode: 'rename', categoryId: 'support', name: 'Atendimento' })
+      } else {
+        closeBotCategoryNameDialog()
       }
       if (menu !== undefined) {
         await new Promise((resolve) => setTimeout(resolve, 300))
@@ -151,7 +174,8 @@ export const collapsedRunning = section(categories(true))
 export const noCategories = section(undefined)
 /** O menu de uma categoria: renomear, vincular a projeto, desvincular, excluir. */
 export const categoryMenu = section(categories(false), { menu: 'Ações da categoria' })
-/** Filtro por projeto ligado: só a categoria do projeto aberto e, no fim, quantos ficaram ocultos. */
+/** Filtro por projeto ligado: a categoria do projeto aberto, o bot vinculado a ele por conta própria
+ *  e, no fim, quantos ficaram ocultos. */
 export const projectScoped = section(categories(false), { scoped: true })
 /** O menu de opções com o filtro por projeto ligado. */
 export const projectScopeOption = section(categories(false), {

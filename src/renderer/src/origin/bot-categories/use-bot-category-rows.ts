@@ -1,7 +1,8 @@
 // ORCA-ORIGIN: as linhas da seção Bots com as categorias: cada categoria (cabeçalho + bots) primeiro,
 // depois "Sem categoria". A ordem e os filtros já aplicados valem dentro de cada uma. Sem categorias,
 // as linhas são as entradas de sempre, sem cabeçalho nenhum. Com "Mostrar só os bots do projeto aberto"
-// em efeito, só as categorias desse projeto aparecem, e uma linha no fim diz quantos ficaram ocultos.
+// em efeito, só os bots desse projeto aparecem (pelo vínculo do bot ou da categoria), e uma linha no
+// fim diz quantos ficaram ocultos.
 import { useEffect, useMemo } from 'react'
 import { useAppStore } from '@/store'
 import {
@@ -23,6 +24,7 @@ import {
 import { ROOT_PROJECT_GROUP_HEADER_BUCKET } from '@/components/sidebar/worktree-list/drag/project-group-header-drop'
 import { botSidebarEntryKey } from '@/components/bots/bot-sidebar-entry-keys'
 import type { Bot } from '../../../../shared/bot-types'
+import { useActiveBotScopeProject, useBotCategoryRepoMigration } from './bot-category-projects'
 
 export type BotCategoryHeaderRow = {
   kind: 'category'
@@ -48,13 +50,21 @@ export function isBotCategoryRow<E extends { kind: string }>(
   return row.kind === 'category' || row.kind === 'category-hidden'
 }
 
-type ScopedEntry = { id: string; kind: string; home: { id: string } }
+type ScopedEntry = {
+  id: string
+  kind: string
+  home: { id: string }
+  /** Só nas linhas de bot; grupos não se vinculam a projeto. */
+  bot?: Pick<Bot, 'projectId'>
+}
+
+const entryProjectId = (entry: ScopedEntry): string | null => entry.bot?.projectId ?? null
 
 /** O projeto que filtra a lista, ou null quando a opção está desligada. */
 function useBotScopeProjectId(entries: readonly ScopedEntry[]): string | null {
   const state = useAppStore((s) => s.botCategories)
   const scoped = useAppStore((s) => s.botsProjectScoped)
-  const repoId = useAppStore((s) => s.activeRepoId)
+  const projectId = useActiveBotScopeProject()
   const openKey = useAppStore((s) =>
     getActiveSidebarWorkspaceId(s.activeWorkspaceKey, s.activeWorktreeId)
   )
@@ -69,7 +79,10 @@ function useBotScopeProjectId(entries: readonly ScopedEntry[]): string | null {
           (hostId === null || entry.id.startsWith(`${hostId}/`))
       )
     : undefined
-  return botScopeProjectId({ repoId, botEntryKey: open?.id ?? null }, state)
+  return botScopeProjectId(
+    { projectId, botEntryKey: open?.id ?? null, botProjectId: open ? entryProjectId(open) : null },
+    state
+  )
 }
 
 /** `rows`: o que a lista desenha. `shown`: as entradas visíveis, na ordem da tela (o arrastar mede
@@ -84,15 +97,23 @@ export function useBotCategoryRows<E extends ScopedEntry>(
 } {
   const state = useAppStore((s) => s.botCategories)
   const projectId = useBotScopeProjectId(entries)
+  useBotCategoryRepoMigration()
   return useMemo(() => {
-    if (state.categories.length === 0) {
-      return { rows: [...entries], shown: [...entries], hasCategories: false }
-    }
     const { sections, uncategorized, hiddenCount } = partitionBotEntriesForProject(
       entries,
       state,
-      projectId
+      projectId,
+      entryProjectId
     )
+    const hiddenRow: BotCategoryListRow[] =
+      hiddenCount > 0
+        ? [{ kind: 'category-hidden', id: 'bot-category-hidden', count: hiddenCount }]
+        : []
+    if (state.categories.length === 0) {
+      // Sem categorias, nenhum cabeçalho: a lista de sempre, só com o filtro por projeto se ligado.
+      const shown = uncategorized ?? []
+      return { rows: [...shown, ...hiddenRow], shown: [...shown], hasCategories: false }
+    }
     const rows: (E | BotCategoryListRow)[] = []
     const shown: E[] = []
     const working = (list: readonly E[]): number =>
@@ -121,9 +142,7 @@ export function useBotCategoryRows<E extends ScopedEntry>(
       rows.push(...uncategorized)
       shown.push(...uncategorized)
     }
-    if (hiddenCount > 0) {
-      rows.push({ kind: 'category-hidden', id: 'bot-category-hidden', count: hiddenCount })
-    }
+    rows.push(...hiddenRow)
     return { rows, shown, hasCategories: true }
   }, [entries, state, factsById, projectId])
 }
