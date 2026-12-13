@@ -10,6 +10,7 @@ import {
   type PinnedAccountLaunchCheck
 } from './agent-account-pin-validation'
 import type { AgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentLaunchAccountInvalidReason } from '../../../shared/origin/account-pin/agent-account-pin'
 import {
   prepareCodexPinnedAccountHome,
   readCodexPinnedAccountHome
@@ -35,27 +36,59 @@ export async function pinnedStructuredAccountHomePath(
   return router.accountHome(pinnedAccountId)
 }
 
+type StructuredPinLocation = Pick<AgentSessionExecutionLocation, 'executionHostId' | 'wslDistro'>
+
+/** Um chat estruturado fixado só roda no host nativo deste computador. Numa distro WSL local o Orca
+ *  nem cria o chat (os adaptadores Claude/Codex só aceitam local nativo), e a home abaixo seria a do
+ *  host: recusa com `unsupported_host`. Num servidor (SSH, host WSL com orcad) recusa `remote_host`.
+ *  O pin no WSL vale para terminais. */
+function assertStructuredPinLaunchable(
+  agent: string,
+  accountId: string,
+  location: StructuredPinLocation | null,
+  settings: PinnedAccountLaunchCheck['settings']
+): void {
+  const connectionId =
+    location && location.executionHostId !== 'local' ? location.executionHostId : null
+  if (!connectionId && location?.wslDistro) {
+    throw new AgentLaunchAccountInvalidError('unsupported_host', accountId, agent)
+  }
+  assertPinnedAccountLaunchable({ agent, accountId, settings, connectionId })
+}
+
+/** Por que este host não fixaria `accountId` num chat estruturado em `location`; null fixa. É a mesma
+ *  regra do `agentSession.create`, para quem só quer o motivo (ex.: troca de conta de um bot). */
+export function structuredSessionPinRefusal(
+  agent: string,
+  accountId: string,
+  location: StructuredPinLocation | null,
+  settings: PinnedAccountLaunchCheck['settings']
+): AgentLaunchAccountInvalidReason | null {
+  try {
+    assertStructuredPinLaunchable(agent, accountId, location, settings)
+    return null
+  } catch (error) {
+    if (error instanceof AgentLaunchAccountInvalidError) {
+      return error.reason
+    }
+    throw error
+  }
+}
+
 /** O `pinnedAccountId` de uma requisição de home; num `launch`, só depois de conferir que o chat roda
- *  local nativo (sem SSH/WSL) e que a conta pode ser usada. Sem pin devolve `{}`. */
+ *  local nativo (sem SSH, servidor nem WSL) e que a conta pode ser usada. Sem pin devolve `{}`. */
 export function checkedPinnedHomeRequest(
   agent: string,
   pinnedAccountId: string | undefined,
   purpose: 'launch' | 'read' | 'identity' | 'catalog',
-  location: Pick<AgentSessionExecutionLocation, 'executionHostId' | 'wslDistro'> | null,
+  location: StructuredPinLocation | null,
   settings: () => PinnedAccountLaunchCheck['settings']
 ): { pinnedAccountId?: string } {
   if (!pinnedAccountId) {
     return {}
   }
   if (purpose === 'launch') {
-    assertPinnedAccountLaunchable({
-      agent,
-      accountId: pinnedAccountId,
-      settings: settings(),
-      connectionId:
-        location && location.executionHostId !== 'local' ? location.executionHostId : null,
-      wsl: Boolean(location?.wslDistro)
-    })
+    assertStructuredPinLaunchable(agent, pinnedAccountId, location, settings())
   }
   return { pinnedAccountId }
 }
