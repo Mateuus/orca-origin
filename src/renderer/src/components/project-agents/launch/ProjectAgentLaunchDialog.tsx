@@ -46,6 +46,7 @@ import {
   type ProjectAgentLaunchApi,
   type ProjectAgentLaunchRequest
 } from './use-project-agent-launch-preview'
+import { runThenSettle } from '@/lib/project-agents/run-then-settle'
 
 export type ProjectAgentLaunchWorktree = { id: string; label: string }
 
@@ -132,26 +133,31 @@ function LaunchDialogBody({
     setLaunching(true)
     onBusy(true)
     setFailure(null)
-    try {
-      const result = await api.launch({
-        ...request,
-        task: task.trim() ? task : undefined,
-        worktree: worktreeId,
-        // Orquestrador no chat: o brief fica no rascunho para o usuário ajustar modelo e esforço
-        // no seletor do chat antes de enviar; o que ele escolher lá vale.
-        promptDelivery: modelIsSeed ? 'draft' : 'submit'
-      })
-      if (result.ok) {
-        onLaunched(result)
-        return
+    await runThenSettle(
+      async () => {
+        try {
+          const result = await api.launch({
+            ...request,
+            task: task.trim() ? task : undefined,
+            worktree: worktreeId,
+            // Orquestrador no chat: o brief fica no rascunho para o usuário ajustar modelo e esforço
+            // no seletor do chat antes de enviar; o que ele escolher lá vale.
+            promptDelivery: modelIsSeed ? 'draft' : 'submit'
+          })
+          if (result.ok) {
+            onLaunched(result)
+            return
+          }
+          setFailure(result.issues.map((issue) => issue.message))
+        } catch (error) {
+          setFailure([errorMessage(error)])
+        }
+      },
+      () => {
+        setLaunching(false)
+        onBusy(false)
       }
-      setFailure(result.issues.map((issue) => issue.message))
-    } catch (error) {
-      setFailure([errorMessage(error)])
-    } finally {
-      setLaunching(false)
-      onBusy(false)
-    }
+    )
   }
 
   return (
