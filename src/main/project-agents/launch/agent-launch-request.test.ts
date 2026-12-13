@@ -84,12 +84,33 @@ describe('buildProjectAgentLaunchRequest', () => {
 describe('hostProjectAgentAccountPin', () => {
   const ready = () => true
 
-  it('fixa no Windows local; WSL e ambiente de outro host recusam', () => {
-    const pin = hostProjectAgentAccountPin({ platform: 'win32', runtimeReady: ready })
+  it('fixa no Windows local e no WSL dele; ambiente de outro host recusa', () => {
+    const pin = hostProjectAgentAccountPin({
+      platform: 'win32',
+      runtimeReady: ready,
+      wslRuntimeReady: ready
+    })
     expect(pin('claude', 'windows')).toBeNull()
     expect(pin('codex', 'windows')).toBeNull()
-    expect(pin('claude', 'wsl:Ubuntu')).toBe('wsl')
+    expect(pin('claude', 'wsl:Ubuntu')).toBeNull()
+    expect(pin('codex', 'wsl:Ubuntu')).toBeNull()
     expect(pin('claude', 'linux')).toBe('unsupported-host')
+  })
+
+  it('WSL sem o serviço de contas WSL, ou fora de um desktop Windows, recusa com `wsl`', () => {
+    const noWslClaude = hostProjectAgentAccountPin({
+      platform: 'win32',
+      runtimeReady: ready,
+      wslRuntimeReady: (provider) => provider === 'codex'
+    })
+    expect(noWslClaude('claude', 'wsl:Ubuntu')).toBe('wsl')
+    expect(noWslClaude('codex', 'wsl:Ubuntu')).toBeNull()
+    const linux = hostProjectAgentAccountPin({
+      platform: 'linux',
+      runtimeReady: ready,
+      wslRuntimeReady: ready
+    })
+    expect(linux('claude', 'wsl:Ubuntu')).toBe('wsl')
   })
 
   it('host sem o serviço de contas (orcad, WSL host) ou build sem pin recusam', () => {

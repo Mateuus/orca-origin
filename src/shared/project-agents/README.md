@@ -148,11 +148,19 @@ nunca é trocada e nunca serve de plano B.
 O pin vale **por ambiente**, com a mesma regra do `agent.launch`
 (`src/main/project-agents/launch/project-agent-account-pin.ts`):
 
-| Ambiente do projeto                                                           | Pin | `accountPinRefusal` |
-| ----------------------------------------------------------------------------- | --- | ------------------- |
-| Windows/macOS/Linux local (nativo)                                            | sim | `null`              |
-| `wsl:<distro>`                                                                | não | `wsl`               |
-| host remoto (orcad no WSL), ambiente de outro host, serviço de contas ausente | não | `unsupported-host`  |
+| Ambiente do projeto                                                 | Pin | `accountPinRefusal` |
+| ------------------------------------------------------------------- | --- | ------------------- |
+| Windows/macOS/Linux local (nativo)                                  | sim | `null`              |
+| `wsl:<distro>` num desktop Windows (conta da mesma distro)          | sim | `null`              |
+| `wsl:<distro>` sem o serviço de contas WSL neste processo           | não | `wsl`               |
+| host remoto (orcad no WSL), ambiente de outro host, serviço ausente | não | `unsupported-host`  |
+
+No WSL o pin vale para **terminais**: o chat estruturado do desktop não roda numa distro (o Orca
+recusa um chat pedido explicitamente e cai em terminal quando o chat é só o padrão). O Claude fixado
+usa um ponteiro próprio da conta dentro da distro
+(`~/.local/share/orca/claude-profiles/pinned-wsl-<build>/<accountId>`), e o Codex a home WSL da
+própria conta; o ponteiro e a conta selecionados na distro não mudam. Um projeto movido para o host
+WSL (orcad na distro) continua sem pin: aquele servidor não tem as contas do desktop.
 
 SSH já não tem agentes de projeto (`availability: 'ssh-unsupported'`); fork e resume não fazem parte
 do lançamento de um agente (só lançamentos novos levam pin).
