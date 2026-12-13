@@ -44,7 +44,8 @@ export function workerSurfaceFactory(
     })
   }
   return {
-    createStructuredSession: async ({ worktreeId }) => {
+    // ORCA-ORIGIN: `accountId`/`pinnedAccountId` vêm do intent (conta fixada do worker-start).
+    createStructuredSession: async ({ worktreeId, accountId }) => {
       recordSurfaceStage(worktreeId)
       const dispatch = args.db.getDispatchContextById(args.dispatchId)
       const session = await createStructuredWorkerSessionForWorktree({
@@ -55,7 +56,8 @@ export function workerSurfaceFactory(
         parentPermission: args.parentPermission,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
         effects: args.effects,
-        person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId)
+        person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId),
+        ...(accountId ? { accountId } : {})
       })
       onStructuredSession(session)
       return {
@@ -64,7 +66,7 @@ export function workerSurfaceFactory(
         fence: session.fence
       }
     },
-    createTerminalAgent: async ({ worktreeId }) => {
+    createTerminalAgent: async ({ worktreeId, pinnedAccountId }) => {
       recordSurfaceStage(worktreeId)
       const dispatch = args.db.getDispatchContextById(args.dispatchId)
       const terminal = await createExistingWorktreeWorkerTerminal({
@@ -76,7 +78,8 @@ export function workerSurfaceFactory(
         ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
         taskId: args.taskId,
         effects: args.effects,
-        person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId)
+        person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId),
+        ...(pinnedAccountId ? { pinnedAccountId } : {})
       })
       onTerminalCreation(terminal)
       return {

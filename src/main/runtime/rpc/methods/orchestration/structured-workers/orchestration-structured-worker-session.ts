@@ -140,6 +140,8 @@ export async function createStructuredWorkerSession(args: {
   /** The dispatch's model, effort and inherited chat permission seeds. */
   options?: Readonly<Record<string, string>>
   person: NewChatTabPerson
+  /** ORCA-ORIGIN: conta gerenciada fixada do worker. */
+  accountId?: string
 }): Promise<{
   identity: StructuredWorkerIdentity
   host: StructuredAgentSessionHost
@@ -186,7 +188,9 @@ export async function createStructuredWorkerSession(args: {
       ...(args.options?.model ? { optionsMode: 'replace-model-selection' as const } : {}),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
       atRest: true,
-      activate: false
+      activate: false,
+      // ORCA-ORIGIN: o chat do worker nasce fixado na conta pedida no worker-start.
+      ...(args.accountId ? { accountId: args.accountId } : {})
     })
     if (!created.ok) {
       throw new OrchestrationError(

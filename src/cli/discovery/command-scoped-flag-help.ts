@@ -189,7 +189,13 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'orchestration dispatch-show': {
     from: '--from <handle>        Coordinator handle the --preamble preview names (defaults to this chat or terminal)'
   },
+  // ORCA-ORIGIN: --account (conta fixada) em agent launch e worker-start.
+  'agent launch': {
+    account: '--account <id|e-mail> Fixa a sessão nesta conta gerenciada (Claude/Codex, só local)'
+  },
   'orchestration worker-start': {
+    account:
+      '--account <id|e-mail> Fixa o worker nesta conta gerenciada (com --agent claude|codex)',
     for: '--for <message_id>     Link the worker to a question you are starting it to answer',
     'retry-of':
       '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
