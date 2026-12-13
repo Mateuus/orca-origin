@@ -9,10 +9,17 @@ export const AGENT_ACCOUNT_SWITCH_FRAME_KIND = 'notice:account-switch'
 export const AGENT_ACCOUNT_SWITCH_COPY =
   'Finishing this turn on {{from}}. Your next message uses {{to}}.'
 export const AGENT_ACCOUNT_NOT_MOVED_COPY = "Couldn't move this chat to {{to}}: {{reason}}"
+// ORCA-ORIGIN: fallback de conta de um bot: a conversa fixada foi movida de conta pelo limite de uso.
+export const AGENT_ACCOUNT_LIMIT_MOVE_COPY =
+  '{{from}} reached its usage limit. This chat continues on {{to}}.'
 const MAX_ACCOUNT_LABEL_CHARS = 320
 const MAX_REASON_CHARS = 1_000
 
-export type AgentAccountSwitchNotice = { from: string; to: string } | { to: string; reason: string }
+export type AgentAccountSwitchNotice =
+  | { from: string; to: string }
+  | { to: string; reason: string }
+  // ORCA-ORIGIN: troca explícita de conta fixada (fallback de bot); clientes antigos leem `{from,to}`.
+  | { from: string; to: string; cause: 'usage-limit' }
 
 function label(value: unknown, max = MAX_ACCOUNT_LABEL_CHARS): string | null {
   const text = typeof value === 'string' ? value.trim() : ''
@@ -39,6 +46,9 @@ export function readAgentAccountSwitchFrame(
       return { to, reason }
     }
     const from = label('from' in value ? value.from : null)
+    if (from && to && 'cause' in value && value.cause === 'usage-limit') {
+      return { from, to, cause: 'usage-limit' }
+    }
     return from && to ? { from, to } : null
   } catch {
     return null
@@ -47,6 +57,12 @@ export function readAgentAccountSwitchFrame(
 
 /** The sentence clients that predate the notice print. */
 export function agentAccountSwitchText(notice: AgentAccountSwitchNotice): string {
+  if ('cause' in notice) {
+    return AGENT_ACCOUNT_LIMIT_MOVE_COPY.replace('{{from}}', () => notice.from).replace(
+      '{{to}}',
+      () => notice.to
+    )
+  }
   return 'reason' in notice
     ? AGENT_ACCOUNT_NOT_MOVED_COPY.replace('{{to}}', () => notice.to).replace(
         '{{reason}}',

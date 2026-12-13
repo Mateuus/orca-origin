@@ -144,6 +144,12 @@ export function bindLookAroundToAutomations(
         })
         .catch((error: unknown) => console.warn('[bots] tidy-up tick failed', error))
     }
+    // ORCA-ORIGIN: fallback de conta dos bots (troca a conta fixada de um chat no limite de uso).
+    if (hasEnabledBots()) {
+      void import('../origin/bot-accounts/bot-account-runtime')
+        .then(({ tickBotAccountFallback }) => tickBotAccountFallback(runtime))
+        .catch((error: unknown) => console.warn('[bots] account fallback tick failed', error))
+    }
     // A usage-limit wait whose reset passed with no continue scheduled ends on this minute.
     void Promise.resolve()
       .then(() => runtime.botItems.usageLimitTick(Date.now()))

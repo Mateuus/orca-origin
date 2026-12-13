@@ -3,6 +3,7 @@ import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../../../src/shared
 import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
 import * as CodexReroute from '../../../../../../src/shared/native-chat/transcript/notices/codex-model-reroute'
 import {
+  AGENT_ACCOUNT_LIMIT_MOVE_COPY,
   AGENT_ACCOUNT_NOT_MOVED_COPY,
   AGENT_ACCOUNT_SWITCH_COPY
 } from '../../../../../../src/shared/native-chat/transcript/notices/agent-account-switch-notice'
@@ -263,10 +264,12 @@ export function MobileNativeChatNoticeRow({
                       )
                     : look.reason
               })
-            : t('chat.notice.accountSwitch', AGENT_ACCOUNT_SWITCH_COPY, {
-                from: look.from,
-                to: look.to
-              })}
+            : // ORCA-ORIGIN: `cause` é a troca de conta fixada pelo fallback de um bot no limite de uso.
+              t(
+                'cause' in look ? 'chat.notice.accountLimitMove' : 'chat.notice.accountSwitch',
+                'cause' in look ? AGENT_ACCOUNT_LIMIT_MOVE_COPY : AGENT_ACCOUNT_SWITCH_COPY,
+                { from: look.from, to: look.to }
+              )}
         </MobileNativeChatQuietNotice>
       )
     case 'permission-next-message':
