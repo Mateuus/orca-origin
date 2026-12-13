@@ -22,6 +22,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { RuntimePtyController } from '../../terminal/lifecycle/runtime-pty-controller-contract'
 import { readAgentPaneForeground } from './agent-pane-foreground-read'
 import { resolveHostClaudePaneFolder } from './claude-host-account-switch'
+import { ptyPinnedAccountId } from '../../../origin/account-pin/terminal-account-pin'
 
 type PaneRecord = { pty: RuntimePtyWorktreeRecord; session: AgentProviderSessionMetadata | null }
 type RestartedClaudeEntry = {
@@ -113,7 +114,8 @@ export function createClaudeAutomaticTerminalAdapter(
   }
   const toClaudePane = (pane: PaneRecord, paneKey: string): AutomaticSwitchTerminalPane => {
     const team = isTeam(pane.pty.ptyId)
-    const cannotFollow = !pane.session || team
+    // ORCA-ORIGIN: um terminal fixado não segue troca de conta.
+    const cannotFollow = !pane.session || team || ptyPinnedAccountId(pane.pty) !== undefined
     return {
       agent: 'claude',
       pty: pane.pty,
