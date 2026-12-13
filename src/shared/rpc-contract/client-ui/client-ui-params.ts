@@ -3,6 +3,8 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ClientUiStatusBarFields } from './client-ui-status-bar-params'
 import { BotItemActivityMarksParam, BotSidebarViewParam } from './client-ui-bot-params'
+// ORCA-ORIGIN: categorias da seção Bots.
+import { BotCategoriesParam } from '../../origin/bot-categories/bot-categories-param'
 import { isFeatureTipSeenId } from '../../feature-education/feature-tips'
 import {
   WORKTREE_CARD_PROPERTIES,
@@ -161,6 +163,9 @@ export const UiUpdateFields = lazyZodSchema(() =>
       botSidebarView: BotSidebarViewParam.optional(),
       botsVisibleHostIds: z.array(z.string()).nullable().optional(),
       botChatFolds: z.record(z.string(), z.enum(['open', 'folded'])).optional(),
+      // ORCA-ORIGIN: categorias da seção Bots e o filtro por projeto.
+      botCategories: BotCategoriesParam.optional(),
+      botsProjectScoped: z.boolean().optional(),
       botItemActivityMarks: BotItemActivityMarksParam.optional(),
       activityMarkSeeds: StringArray.optional(),
       agentsShowChildAgents: z.boolean().optional(),

@@ -1,4 +1,6 @@
 import type { RetainedUpdateTarget } from './retained-update-target'
+// ORCA-ORIGIN: categorias da seção Bots.
+import type { BotCategoriesSlice } from '@/origin/bot-categories/bot-categories-store'
 import type { StatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { BrowserDevToolsDockLayout } from '../../../../../shared/browser/devtools/browser-devtools-dock'
@@ -33,7 +35,7 @@ import type { BotSidebarView } from '../../../../../shared/bots/bot-sidebar-view
 import type { BotChatFold } from '../../../../../shared/bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../../../../../shared/bots/bot-item-activity-marks'
 
-export type UISlicePreferences = {
+export type UISlicePreferences = BotCategoriesSlice & {
   gitGraphFiltersByWorktree?: PersistedUIState['gitGraphFiltersByWorktree']
   /** Which list the sidebar body shows. Navigator-only; does not change the active view. */
   sidebarBody: 'workspaces' | 'agents'

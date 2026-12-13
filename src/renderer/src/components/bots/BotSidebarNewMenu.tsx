@@ -21,6 +21,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotShareLink } from './sharing/bot-share-receive-open'
 import { openBotTemplates } from './templates/bot-templates-open'
+// ORCA-ORIGIN: categorias da seção Bots.
+import { openBotCategoryNameDialog } from '@/origin/bot-categories/bot-category-name-dialog-state'
 
 export function BotSidebarNewMenu({
   open,
@@ -106,6 +108,11 @@ export function BotSidebarNewMenu({
             {t('bots.folders.new', 'New folder')}
           </DropdownMenuItem>
         )}
+        {/* ORCA-ORIGIN: categoria da seção Bots, só deste computador. */}
+        <DropdownMenuItem onSelect={() => openBotCategoryNameDialog({ mode: 'create' })}>
+          <FolderPlus />
+          {t('bots.categories.newCategory', 'New category…')}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => openBotTemplates()}>
           <LayoutTemplate />

@@ -2118,6 +2118,14 @@
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents"
+    },
+    "categories": {
+      "count_one": "{{count}} bot",
+      "count_other": "{{count}} bots",
+      "scope": {
+        "hidden_one": "{{count}} bot from other projects hidden",
+        "hidden_other": "{{count}} bots from other projects hidden"
+      }
     }
   },
   "browser": {

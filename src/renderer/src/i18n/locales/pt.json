@@ -35539,6 +35539,37 @@
         "notFound": "Não está entre as contas gerenciadas",
         "unsupportedHost": "Não pode ser fixada onde este bot roda"
       }
+    },
+    "categories": {
+      "createTitle": "Nova categoria",
+      "renameTitle": "Renomear categoria",
+      "createDescription": "Categorias agrupam os bots na barra lateral. Só este computador as vê.",
+      "renameDescription": "Escolha um novo nome para esta categoria.",
+      "nameLabel": "Nome da categoria",
+      "cancel": "Cancelar",
+      "create": "Criar",
+      "save": "Salvar",
+      "uncategorized": "Sem categoria",
+      "count_one": "{{count}} bot",
+      "count_other": "{{count}} bots",
+      "count_many": "{{count}} bots",
+      "working": "{{count}} em execução",
+      "actions": "Ações da categoria {{name}}",
+      "rename": "Renomear…",
+      "linkProject": "Vincular a projeto",
+      "unlinkProject": "Desvincular {{project}}",
+      "unlinkMissing": "Desvincular projeto removido",
+      "delete": "Excluir categoria",
+      "moveTo": "Mover para categoria",
+      "newCategory": "Nova categoria…",
+      "scope": {
+        "toggle": "Mostrar só os bots do projeto aberto",
+        "toggleAria": "Mostrar só as categorias vinculadas ao projeto aberto",
+        "hidden_one": "{{count}} bot de outros projetos oculto",
+        "hidden_other": "{{count}} bots de outros projetos ocultos",
+        "hidden_many": "{{count}} bots de outros projetos ocultos",
+        "showAll": "Mostrar todos"
+      }
     }
   },
   "speechModelUpdate": {

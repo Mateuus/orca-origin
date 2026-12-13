@@ -35,6 +35,9 @@ export const PAIRING_LOCAL_UI_FIELDS = [
   'botSidebarView',
   'botsVisibleHostIds',
   'botChatFolds',
+  // ORCA-ORIGIN: as categorias da seção Bots e o filtro por projeto são deste cliente, como a ordem e os filtros dela.
+  'botCategories',
+  'botsProjectScoped',
   'botItemActivityMarks',
   'activityMarkSeeds',
   'agentsShowChildAgents',

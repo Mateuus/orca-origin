@@ -6,10 +6,13 @@ import { botChatFoldKey, withBotChatFold } from '../../../../../shared/bots/bot-
 import { BOT_ITEM_ACTIVITY_MARKS_MAX } from '../../../../../shared/bots/bot-item-activity-marks'
 import { writeBotItemActivityMarks } from './bot-item-activity-marks-write'
 import { withActivityMarkSeeds } from '../../../../../shared/agent-status/activity-marks/activity-mark-seeds'
+// ORCA-ORIGIN: categorias da seção Bots.
+import { createBotCategoriesActions } from '@/origin/bot-categories/bot-categories-store'
 
 /** The bot sidebar's persisted preferences: its height, view, chat folds and hidden bot workspaces. */
 export function createUiBotPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
+    ...createBotCategoriesActions(set, get),
     hideBotCreatedWorkspaces: true,
     setHideBotCreatedWorkspaces: (v) => {
       set({ hideBotCreatedWorkspaces: v })
