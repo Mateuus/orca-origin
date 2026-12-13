@@ -25,6 +25,7 @@ import {
   type ReleaseChannel
 } from '../../../../../shared/updater/release-channel'
 import { appStoreActions } from '@/store/actions'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 export function ReleaseChannelSection(): React.JSX.Element {
   const t = useTranslate()
@@ -223,7 +224,8 @@ export function ReleaseChannelSection(): React.JSX.Element {
           message: t(
             'settings.about.channel.unknownVersion',
             "Orca {{version}} isn't a release build, so its channel can't be changed here.",
-            { version: appVersion }
+            // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+            { version: formatOriginVersionLabel(appVersion) }
           )
         }
       : null)

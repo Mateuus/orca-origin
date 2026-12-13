@@ -34,6 +34,7 @@ import {
   getDialogDescription,
   getNotesPlaceholder
 } from './crash-report-dialog-copy'
+import { formatOriginVersionLabel } from '../../../../shared/origin/origin-version-label'
 
 type CrashReportDialogSurfaceProps = {
   open: boolean
@@ -266,7 +267,8 @@ export function CrashReportDialogSurface({
               ).toLocaleString(intlLocale)}{' '}
               · {report.platform} {report.arch} ·{' '}
               {t('auto.components.crash.report.CrashReportDialog.835037edc9', 'Orca')}{' '}
-              {report.appVersion}
+              {/* ORCA-ORIGIN: versão exibida com o sufixo -origin. */}
+              {formatOriginVersionLabel(report.appVersion)}
             </div>
             <pre className="mt-1.5 whitespace-pre-wrap [overflow-wrap:anywhere]">
               {diagnosticText}

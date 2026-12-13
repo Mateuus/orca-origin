@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../../store/index'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 const AUTOMATIC_UPDATE_TOAST_ID = 'automatic-desktop-update'
 
@@ -12,7 +13,8 @@ function applyUpdaterStatus(status: UpdateStatus): void {
     if (!previous.automaticDownload || previous.state !== 'downloading') {
       toast.info(
         translate('updates.automatic.downloading', 'Downloading Orca {{version}}…', {
-          version: status.version
+          // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+          version: formatOriginVersionLabel(status.version)
         }),
         { id: AUTOMATIC_UPDATE_TOAST_ID }
       )
@@ -21,7 +23,8 @@ function applyUpdaterStatus(status: UpdateStatus): void {
     if (!previous.automaticDownload || previous.state !== 'downloaded' || !previous.installing) {
       toast.loading(
         translate('updates.automatic.installing', 'Installing Orca {{version}}…', {
-          version: status.version
+          // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+          version: formatOriginVersionLabel(status.version)
         }),
         {
           id: AUTOMATIC_UPDATE_TOAST_ID,

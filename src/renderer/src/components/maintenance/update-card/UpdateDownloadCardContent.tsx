@@ -6,6 +6,7 @@ import { Button } from '../../ui/button'
 import { Progress } from '../../ui/progress'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { formatOriginVersionLabel } from '../../../../../shared/origin/origin-version-label'
 
 function isAnimatedGif(url: string | undefined): boolean {
   return typeof url === 'string' && url.toLowerCase().endsWith('.gif')
@@ -83,7 +84,8 @@ export function UpdateDownloadingContent({
         {release
           ? release.description
           : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
-              value0: version
+              // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+              value0: formatOriginVersionLabel(version)
             })}
       </p>
       {showReleaseNotes && releaseNotesUrl && (
@@ -148,18 +150,21 @@ export function UpdateReadyToInstallContent({
           ? t(
               'updates.emergencyRequired.summary',
               'Orca {{version}} is required. Restart to update.',
-              { version }
+              // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+              { version: formatOriginVersionLabel(version) }
             )
           : requiredByTeam
             ? t(
                 'updates.teamRequired.summary',
                 'Your team requires Orca {{version}}. Restart to update.',
-                { version }
+                // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+                { version: formatOriginVersionLabel(version) }
               )
             : t(
                 'auto.components.UpdateCard.6714206e5a',
                 "Orca v{{value0}} is downloaded. Restart when you're ready.",
-                { value0: version }
+                // ORCA-ORIGIN: versão exibida com o sufixo -origin.
+                { value0: formatOriginVersionLabel(version) }
               )}
       </p>
       {automaticInstallHeld && (

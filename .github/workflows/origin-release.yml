@@ -4,8 +4,10 @@
 #   Windows: orca-origin-windows-setup.exe(.blockmap), latest.yml e stable.yml (cópia do latest.yml;
 #            o app lê stable.yml, ver WINDOWS_X64_UPDATE_CHANNEL em src/shared/updater/release-channel.ts)
 #   Linux:   orca-origin-linux.AppImage e latest-linux.yml
-# Versão = a do package.json (igual à tag do upstream); tag do release = v<versão>.
-# Disparo (confirme antes): gh workflow run origin-release.yml --ref release/vX.Y.Z -R Mateuus/orca-origin
+# Versão técnica = a do package.json (igual à do upstream; é o que vai no latest.yml/stable.yml).
+# Nome da versão = <versão>-origin: tag do release v<versão>-origin, título "Orca Origin <versão>-origin".
+# O feed do updater (releases/latest/download/stable.yml) não depende do nome da tag.
+# Disparo (confirme antes): gh workflow run origin-release.yml --ref release/vX.Y.Z-origin -R Mateuus/orca-origin
 name: Orca Origin Release
 
 on:
@@ -24,7 +26,9 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      label: ${{ steps.version.outputs.label }}
       tag: ${{ steps.version.outputs.tag }}
+      upstream_tag: ${{ steps.version.outputs.upstream_tag }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,8 +44,12 @@ jobs:
             echo "::error::Versão '$version' não é estável X.Y.Z; o updater trata qualquer '-' como RC."
             exit 1
           fi
+          # Mesmo sufixo de ORIGIN_VERSION_LABEL_SUFFIX (src/shared/origin/origin-product-identity.ts).
+          label="$version-origin"
           echo "version=$version" >>"$GITHUB_OUTPUT"
-          echo "tag=v$version" >>"$GITHUB_OUTPUT"
+          echo "label=$label" >>"$GITHUB_OUTPUT"
+          echo "tag=v$label" >>"$GITHUB_OUTPUT"
+          echo "upstream_tag=v$version" >>"$GITHUB_OUTPUT"
 
       - name: Recusar release já existente
         shell: bash
@@ -196,7 +204,8 @@ jobs:
       contents: write
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
-      VERSION: ${{ needs.prepare.outputs.version }}
+      LABEL: ${{ needs.prepare.outputs.label }}
+      UPSTREAM_TAG: ${{ needs.prepare.outputs.upstream_tag }}
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -209,7 +218,7 @@ jobs:
           set -euo pipefail
           existing="$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$TAG^{}" "refs/tags/$TAG" | head -n 1 | cut -f1)"
           if [[ -n "$existing" && "$existing" != "$GITHUB_SHA" ]]; then
-            echo "::warning::A tag $TAG já existe no fork apontando para $existing (provavelmente a tag oficial copiada no fork). O release usará essa tag; o código-fonte anexado pelo GitHub será o dela, não o de $GITHUB_SHA."
+            echo "::warning::A tag $TAG já existe no fork apontando para $existing. O release usará essa tag; o código-fonte anexado pelo GitHub será o dela, não o de $GITHUB_SHA."
           fi
 
       - name: Publicar release
@@ -219,11 +228,11 @@ jobs:
         run: |
           set -euo pipefail
           ls -la release-assets
-          notes="Orca Origin $VERSION, baseado no Orca oficial $TAG (https://github.com/stablyai/orca/releases/tag/$TAG). Build sem assinatura de código."
+          notes="Orca Origin $LABEL, baseado no Orca oficial $UPSTREAM_TAG (https://github.com/stablyai/orca/releases/tag/$UPSTREAM_TAG). Build sem assinatura de código."
           gh release create "$TAG" release-assets/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Orca Origin $VERSION" \
+            --title "Orca Origin $LABEL" \
             --notes "$notes" \
             --latest
 

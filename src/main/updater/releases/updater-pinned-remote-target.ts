@@ -1,5 +1,6 @@
 import { normalizeTagToVersion, type ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
+import { formatOriginReleaseTag } from '../../../shared/origin/origin-version-label'
 import type { DelayedUpdate } from '../../../shared/updater/update-status-types'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
@@ -58,7 +59,8 @@ export async function isPinnedInstallAllowedByDelay(options: {
   if (selection.delayDays <= 0) {
     return true
   }
-  const tag = `v${normalizeTagToVersion(options.expectedVersion)}`
+  // ORCA-ORIGIN: as tags do fork levam -origin (v1.4.308-origin).
+  const tag = formatOriginReleaseTag(normalizeTagToVersion(options.expectedVersion))
   const now = (options.now ?? Date.now)()
   const minReleaseAgeMs = updateDelayDaysToMs(selection.delayDays)
   const requiredAsset = isLinuxHeadlessServerTarget(options)
@@ -112,10 +114,11 @@ export async function resolveHostPinnedRemoteTarget(options: {
   fetchAgeTags?: typeof fetchNewerReleaseTagsWithReadiness
   runningDaemonProtocolVersion?: number
 }): Promise<HostPinnedTargetResult> {
-  const tag = options.rawTag.trim()
+  // ORCA-ORIGIN: canoniza para a tag do fork; aceita também a forma oficial (v1.4.308).
+  const tag = formatOriginReleaseTag(normalizeTagToVersion(options.rawTag.trim()))
   const version = normalizeTagToVersion(tag)
   if (!isValidVersion(version)) {
-    return { kind: 'invalid-tag', tag }
+    return { kind: 'invalid-tag', tag: options.rawTag.trim() }
   }
   if (compareVersions(version, options.currentVersion) <= 0) {
     return { kind: 'not-available', delayedUpdate: null }

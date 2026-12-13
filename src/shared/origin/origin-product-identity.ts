@@ -34,3 +34,6 @@ export const ORIGIN_CLI_REGISTRATION_DETAIL =
 
 /** Feedback e relatórios de falha do fork não vão para a equipe do Orca oficial. */
 export const ORIGIN_FEEDBACK_DISABLED_MESSAGE = `Orca Origin doesn't send feedback to the official Orca team. Report it at ${ORIGIN_ISSUES_URL}.`
+
+/** Sufixo do *nome* exibido da versão (1.4.308-origin). A versão técnica continua a do upstream. */
+export const ORIGIN_VERSION_LABEL_SUFFIX = '-origin'

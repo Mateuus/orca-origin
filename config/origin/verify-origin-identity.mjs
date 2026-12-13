@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ORCA-ORIGIN: trava de identidade do fork. Falha se o updater do desktop (fontes ou out/main)
 // apontar para os releases do Orca oficial, ou se a config de empacotamento publicar fora de
-// Mateuus/orca-origin. Roda no sync (origin/scripts/sync-upstream.*) e no workflow de release.
+// Mateuus/orca-origin, ou se o nome de versão "<versão>-origin" vazar para a versão técnica.
+// Roda no sync (origin/scripts/sync-upstream.*) e no workflow de release.
 // Uso: node config/origin/verify-origin-identity.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -15,7 +16,8 @@ const EXPECTED = {
   repo: 'orca-origin',
   appId: 'dev.mateuus.orca-origin',
   productName: 'Orca Origin',
-  packageName: 'orca-origin'
+  packageName: 'orca-origin',
+  versionLabelSuffix: '-origin'
 }
 // Formas literais e escapadas (regex) da URL de releases do upstream.
 const UPSTREAM_RELEASES_IN_SOURCE = [
@@ -126,6 +128,29 @@ function checkBuilderConfig() {
   expectEqual('deb.packageName', config.deb?.packageName, EXPECTED.packageName)
 }
 
+// Versão técnica = a do upstream (X.Y.Z); o sufixo -origin é só do nome exibido e da tag do release.
+function checkVersionLabel() {
+  const version = require(join(root, 'package.json')).version
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    failures.push(`package.json version deve ser X.Y.Z como no upstream; veio ${version}.`)
+  }
+  const identity = readFileSync(join(root, 'src/shared/origin/origin-product-identity.ts'), 'utf8')
+  if (!identity.includes(`ORIGIN_VERSION_LABEL_SUFFIX = '${EXPECTED.versionLabelSuffix}'`)) {
+    failures.push(`ORIGIN_VERSION_LABEL_SUFFIX deve ser '${EXPECTED.versionLabelSuffix}'.`)
+  }
+  const channel = readFileSync(join(root, 'src/shared/updater/release-channel.ts'), 'utf8')
+  if (!channel.includes('releases/tag/${formatOriginReleaseTag(')) {
+    failures.push('getReleaseNotesUrlForVersion deve montar a tag com formatOriginReleaseTag.')
+  }
+  const workflow = readFileSync(join(root, '.github/workflows/origin-release.yml'), 'utf8')
+  if (
+    !workflow.includes(`label="$version${EXPECTED.versionLabelSuffix}"`) ||
+    !workflow.includes('echo "tag=v$label"')
+  ) {
+    failures.push(`origin-release.yml deve publicar a tag v<versão>${EXPECTED.versionLabelSuffix}.`)
+  }
+}
+
 // app-update.yml gerado pelo electron-builder dentro do app empacotado (se houver build em dist/).
 function checkPackagedUpdateConfig() {
   const dist = join(root, 'dist')
@@ -145,6 +170,7 @@ function checkPackagedUpdateConfig() {
 checkUpdaterSources()
 checkBuiltMain()
 checkBuilderConfig()
+checkVersionLabel()
 checkPackagedUpdateConfig()
 
 for (const note of notes) {
