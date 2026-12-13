@@ -24424,7 +24424,8 @@
         "automaticSwitchOnwardMoved": "{{from}} não está conectado. Alternado para {{to}}",
         "permissionNextMessage": "{{mode}} se aplica a partir da sua próxima mensagem. Interrompa esta resposta para aplicar agora.",
         "permissionOwnNextMessage": "As configurações de {{agent}} se aplicam a partir da sua próxima mensagem. Interrompa esta resposta para aplicá-las agora.",
-        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}."
+        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}.",
+        "accountLimitMove": "{{from}} atingiu o limite de uso. Este chat continua em {{to}}."
       },
       "composer": {
         "planMode": "Planejar",
@@ -35505,6 +35506,39 @@
     "chatAgentSwitch": {
       "thisChatOnly": "Somente este chat",
       "defaultStays": "O padrão de {{name}} continua sendo {{agent}}. Troque no Home Chat para alterá-lo."
+    },
+    "account": {
+      "title": "Conta",
+      "primary": "Conta principal",
+      "followsSelection": "Seleção do Orca",
+      "followsSelectionDetail": "Usa a conta selecionada em Contas",
+      "rowWithFallback": "{{alias}} + {{count}} no fallback",
+      "primaryFoot": "Conversas novas nascem fixadas nesta conta. Os apelidos são os mesmos dos Agentes de projeto.",
+      "noAccountHere": "sem conta aqui",
+      "unsupportedAgent": "{{agent}} não tem contas gerenciadas. Só chats do Claude e do Codex podem ser fixados em uma conta.",
+      "hostRefusal": "Com uma conta definida, as conversas novas de {{name}} são recusadas em vez de usar a seleção do Orca: {{reason}}",
+      "fallbackTitle": "Fallback",
+      "addFallback": "Adicionar",
+      "fallbackFoot": "Quando uma conversa atinge o limite de uso, ela continua na próxima conta desta lista. Se todas estiverem no limite, o bot espera. Conversas novas sempre começam na conta principal.",
+      "noFallback": "Sem fallback",
+      "noFallbackDetail": "No limite de uso, o bot espera o limite renovar",
+      "model": "Modelo",
+      "sameModel": "Mesmo modelo",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "removeFallback": "Remover",
+      "switchesTitle": "Trocas recentes",
+      "switchReasonLimit": "{{account}} atingiu o limite de uso",
+      "problem": {
+        "aliasMissing": "Este apelido não existe mais",
+        "aliasUnbound": "Sem conta {{agent}} em {{where}}",
+        "accountMissing": "A conta dele foi removida de Contas",
+        "signedOut": "Desconectada — entre de novo em Contas",
+        "wrongProvider": "Não é uma conta {{agent}}",
+        "wrongRuntime": "Criada para outro ambiente",
+        "notFound": "Não está entre as contas gerenciadas",
+        "unsupportedHost": "Não pode ser fixada onde este bot roda"
+      }
     }
   },
   "speechModelUpdate": {

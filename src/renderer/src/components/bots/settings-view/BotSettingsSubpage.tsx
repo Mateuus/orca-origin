@@ -17,6 +17,8 @@ import { BotMemoryTopicFiles } from './BotMemoryTopicFiles'
 import type { BotSettingsPlace } from './bot-settings-place'
 import { BotSharingPage } from './BotSharingPage'
 import { BotWhoCanAskPage } from './BotWhoCanAskPage'
+// ORCA-ORIGIN: conta do provedor de IA e fallback do bot.
+import { BotAccountSettings } from '@/origin/bot-accounts/BotAccountSettings'
 
 type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 
@@ -54,6 +56,8 @@ export function BotSettingsSubpage({
       return <BotAgentSettings bot={bot} update={update} />
     case 'permissions':
       return <BotPermissionSettings bot={bot} update={update} />
+    case 'account':
+      return <BotAccountSettings bot={bot} update={update} />
     case 'computer':
       return <BotComputerPage bot={bot} folderPath={home?.folderPath ?? null} />
     case 'look-around':

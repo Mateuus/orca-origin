@@ -23,6 +23,8 @@ import {
   setBotSettingsPlace
 } from './bot-settings-place'
 import { BotSettingsView } from './BotSettingsView'
+// ORCA-ORIGIN: conta e fallback do bot (página "Conta").
+import * as botAccount from '@/origin/bot-accounts/bot-account-fixture'
 const now = Date.now()
 const HOUR = 60 * 60 * 1000
 
@@ -137,7 +139,9 @@ function stub(bot: Bot = builder): void {
     'bots.memory.history': () => ({ rows: [] }),
     'bots.list': () => ({ bots: [bot] }),
     'bots.share.status': () => ({ status: 'ok', value: [] }),
-    'bots.groups.list': () => ({ groups: [] })
+    'bots.groups.list': () => ({ groups: [] }),
+    // ORCA-ORIGIN: conta e fallback do bot.
+    'bots.account.status': () => botAccount.fixtureBotAccountStatus(bot.id, now)
   }
   Reflect.set(window.api, 'runtime', {
     ...window.api.runtime,
@@ -253,6 +257,9 @@ export const rootNarrow = at('panel', null, 260)
 export const rootPage = at('page', null, 900)
 export const agent = at('panel', 'agent')
 export const permissions = at('panel', 'permissions')
+// ORCA-ORIGIN: a página "Conta" com conta principal, fallback e uma troca recente; e a raiz com a linha.
+export const account = at('panel', 'account', 380, botAccount.withFixtureBotAccount(builder))
+export const accountRoot = at('panel', null, 380, botAccount.withFixtureBotAccount(builder))
 export const computer = at('panel', 'computer')
 export const lookAround = at('panel', 'look-around')
 export const tidyUp = at('panel', 'tidy-up')
