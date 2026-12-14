@@ -58,5 +58,5 @@ export function restoreOrcadHostAccountLaunchEnv(
       ? { expectDesktopPush: true, refreshClaudeProfile: createWslHostClaudeProfileRefresh() }
       : {}
   )
-  restoreWslHostAccountPins(userDataPath)
+  void restoreWslHostAccountPins(userDataPath)
 }
