@@ -7,9 +7,8 @@ import { join } from 'node:path'
 import type { AgentLaunchAccountInvalidReason } from '../../../shared/origin/account-pin/agent-account-pin'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionRecordStore } from '../../runtime/agent-session/records/agent-session-record-store'
-import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import type { PinnedAccountLaunchCheck } from './agent-account-pin-validation'
-import { structuredSessionPinRefusal } from './structured-session-account-pin'
+import { pinnedClaudeRoute, structuredSessionPinRefusal } from './structured-session-account-pin'
 
 export type SessionRepinRefusal =
   | AgentLaunchAccountInvalidReason
@@ -30,7 +29,8 @@ export type SessionPinPlace = {
 
 /** Por que o host não fixaria `accountId` no lugar onde este chat roda; null fixa. A única recusa
  *  de pin dos bots (repin e conversa nova): a mesma regra do chat estruturado fixado, que recusa WSL
- *  (o chat não roda numa distro) e servidor remoto. */
+ *  pelo desktop (o chat não roda numa distro) e servidor remoto, e aceita o orcad de um host WSL
+ *  com as contas da distro. */
 export function sessionPinRefusal(
   record: SessionPinPlace,
   accountId: string,
@@ -39,10 +39,11 @@ export function sessionPinRefusal(
   return structuredSessionPinRefusal(record.provider, accountId, record.location, settings)
 }
 
-/** As homes Claude gerenciadas ligam `projects` à home padrão; só assim `--resume` acha a conversa
- *  na outra conta. Confere pelo caminho real, sem ler nenhum arquivo de credencial. */
+/** As homes Claude gerenciadas ligam `projects` à home padrão (no host ou na distro de um host WSL);
+ *  só assim `--resume` acha a conversa na outra conta. Confere pelo caminho real, sem ler nenhum
+ *  arquivo de credencial. */
 async function claudeHistoryShared(fromAccountId: string, toAccountId: string): Promise<boolean> {
-  const router = getClaudeProfileRouter()
+  const router = pinnedClaudeRoute()
   if (!router) {
     return false
   }

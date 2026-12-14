@@ -24,7 +24,8 @@ export type AgentLaunchAccountInvalidReason =
   | 'wrong_runtime'
   | 'signed_out'
   | 'unsupported_host'
-  /** SSH ou servidor Orca (inclusive o host WSL, orcad na distro): as contas do desktop não vão até lá. */
+  /** SSH ou servidor Orca: as contas do desktop não vão até lá. No host WSL (orcad na distro) só os
+   *  chats dos bots fixam, com as contas que o desktop mandou para a distro; sem elas, isto. */
   | 'remote_host'
 
 /** Só Claude e Codex têm contas gerenciadas que um lançamento pode fixar. */
@@ -76,7 +77,7 @@ const REASON_MESSAGES: Record<AgentLaunchAccountInvalidReason, string> = {
   unsupported_host:
     'Este lançamento não pode fixar a conta {id}: o Orca não tem como aplicá-la aqui (terminal reaproveitado, chat no WSL ou serviço de contas indisponível neste processo).',
   remote_host:
-    'Este lançamento não pode fixar a conta {id}: sessões por SSH ou num servidor Orca (inclusive o host WSL) não fixam conta; só as deste computador, nativas ou no WSL.'
+    'Este lançamento não pode fixar a conta {id}: sessões por SSH ou num servidor Orca não fixam conta; só as deste computador, nativas ou no WSL. Num host WSL, só os chats dos bots fixam, depois que o Orca deste computador manda as contas da distro.'
 }
 
 export function agentLaunchAccountInvalidMessage(

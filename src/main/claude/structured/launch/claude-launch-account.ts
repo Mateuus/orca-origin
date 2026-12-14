@@ -7,6 +7,7 @@ import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/cl
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { AgentLaunchAccountInvalidError } from '../../../origin/account-pin/agent-account-pin-validation'
+import { wslHostPinnedClaudeRoute } from '../../../origin/account-pin/wsl-host-pinned-account'
 
 /** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
 export async function followsDesktopClaudeSelection(
@@ -31,10 +32,12 @@ export async function prepareClaudeLaunchAccount(
   pinnedAccountId?: string
 ): Promise<ClaudeAccountRecipe> {
   if (pinnedAccountId) {
-    if (!router) {
+    // ORCA-ORIGIN: sem roteador local (orcad de host WSL), as contas que o desktop mandou à distro.
+    const route = router ?? wslHostPinnedClaudeRoute()
+    if (!route) {
       throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
     }
-    const pinned = await router.prepareAccountLaunch(pinnedAccountId)
+    const pinned = await route.prepareAccountLaunch(pinnedAccountId)
     applyClaudeEnvPatch(env, pinned.envPatch)
     return { route: 'managed', accountId: pinnedAccountId, home: pinned.configDir }
   }
@@ -68,10 +71,11 @@ export async function withClaudeLaunchAccountPin(
   pinnedAccountId?: string
 ): Promise<Record<string, string>> {
   if (pinnedAccountId) {
-    if (!router) {
+    const route = router ?? wslHostPinnedClaudeRoute()
+    if (!route) {
       throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
     }
-    const pinnedHome = router.accountHome(pinnedAccountId)
+    const pinnedHome = route.accountHome(pinnedAccountId)
     return { ...env, ...claudeConfigDirEnvPatch(pinnedHome, { env }) }
   }
   const home = router

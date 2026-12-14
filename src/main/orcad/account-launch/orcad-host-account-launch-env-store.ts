@@ -9,6 +9,8 @@ import {
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { createWslHostClaudeProfileRefresh } from './orcad-wsl-host-claude-profile-refresh'
+// ORCA-ORIGIN: as contas fixáveis dos bots voltam junto com a conta selecionada.
+import { restoreWslHostAccountPins } from '../../origin/bot-accounts/wsl-host-account-pins-state'
 
 const FILE_NAME = 'host-account-launch-env.json'
 
@@ -56,4 +58,5 @@ export function restoreOrcadHostAccountLaunchEnv(
       ? { expectDesktopPush: true, refreshClaudeProfile: createWslHostClaudeProfileRefresh() }
       : {}
   )
+  restoreWslHostAccountPins(userDataPath)
 }
