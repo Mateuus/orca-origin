@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type * as NodeFs from 'node:fs'
+import type * as NodeFsPromises from 'node:fs/promises'
 import type * as NodeOs from 'node:os'
 import type * as ClaudeAccountFolder from '../../claude-accounts/sign-in/claude-account-folder'
 import {
@@ -15,7 +15,8 @@ import { prepareClaudeLaunchAccount } from '../../claude/structured/launch/claud
 import {
   currentWslHostAccountPins,
   restoreWslHostAccountPins,
-  setWslHostAccountPins
+  setWslHostAccountPins,
+  wslHostAccountPinsWritten
 } from '../bot-accounts/wsl-host-account-pins-state'
 import { AgentLaunchAccountInvalidError } from './agent-account-pin-validation'
 import {
@@ -26,25 +27,28 @@ import { wslHostCodexHomes } from './wsl-host-pinned-account'
 
 // O orcad roda dentro da distro: a home do usuário é Linux e as pastas de conta já foram montadas
 // pelo desktop (marcador presente). Credenciais não existem aqui e nunca são lidas.
-const guest = vi.hoisted(() => ({ refreshed: [] as string[] }))
+const guest = vi.hoisted(() => {
+  const refreshed: string[] = []
+  return { refreshed }
+})
 
 vi.mock('node:os', async (importOriginal) => ({
   ...(await importOriginal<typeof NodeOs>()),
   homedir: () => '/home/alice'
 }))
 
-vi.mock('node:fs', async (importOriginal) => {
-  const actual = await importOriginal<typeof NodeFs>()
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof NodeFsPromises>()
   return {
     ...actual,
-    existsSync: (path: string) =>
-      String(path).includes('/.local/share/orca/') || actual.existsSync(path)
+    access: async (path: string) =>
+      String(path).includes('/.local/share/orca/') ? undefined : actual.access(path)
   }
 })
 
 vi.mock('../../claude-accounts/sign-in/claude-account-folder', async (importOriginal) => ({
   ...(await importOriginal<typeof ClaudeAccountFolder>()),
-  readClaudeFolderLogin: (stateFile: string) =>
+  readClaudeFolderLoginAsync: async (stateFile: string) =>
     /[\\/]acct-/.test(stateFile) ? { email: 'a@example.com' } : null
 }))
 
@@ -114,10 +118,10 @@ describe('orcad de host WSL: chat de bot fixado nas contas que o desktop mandou 
   const previous = { flag: process.env[ORCAD_WSL_HOST_ENV], distro: process.env.WSL_DISTRO_NAME }
   const profile = mkdtempSync(join(tmpdir(), 'orcad-host-pins-'))
 
-  beforeAll(() => {
+  beforeAll(async () => {
     process.env[ORCAD_WSL_HOST_ENV] = '1'
     process.env.WSL_DISTRO_NAME = 'Ubuntu'
-    restoreWslHostAccountPins(profile)
+    await restoreWslHostAccountPins(profile)
     setWslHostAccountPins(PINS)
   })
 
@@ -189,9 +193,14 @@ describe('orcad de host WSL: chat de bot fixado nas contas que o desktop mandou 
     expect(currentWslHostAccountPins()).toEqual(before)
   })
 
-  it('um orcad que reinicia sem o desktop volta às mesmas contas; outra distro é recusada', () => {
-    restoreWslHostAccountPins(profile)
-    expect(currentWslHostAccountPins()).toEqual(PINS)
+  it('um orcad que reinicia sem o desktop volta às mesmas contas; outra distro é recusada', async () => {
+    await wslHostAccountPinsWritten()
+    // Um processo novo: o estado em memória some e só o arquivo do perfil do orcad sobra.
+    vi.resetModules()
+    const rebooted = await import('../bot-accounts/wsl-host-account-pins-state')
+    expect(rebooted.currentWslHostAccountPins()).toBeNull()
+    await rebooted.restoreWslHostAccountPins(profile)
+    expect(rebooted.currentWslHostAccountPins()).toEqual(PINS)
     expect(() => setWslHostAccountPins({ ...PINS, wslDistro: 'Debian', accounts: [] })).toThrow()
     expect(currentWslHostAccountPins()).toEqual(PINS)
   })

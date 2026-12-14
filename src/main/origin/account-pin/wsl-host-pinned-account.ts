@@ -4,9 +4,9 @@
 // marcadores do Orca, com o mesmo refresh que ele já faz na conta selecionada. Nunca lê credencial,
 // nunca cria pasta de conta e nunca cai na conta selecionada da distro.
 
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, dirname, posix } from 'node:path'
+import { posix } from 'node:path'
 import {
   CLAUDE_INJECTED_CONFIG_DIR_ENV,
   CLAUDE_PROFILE_POINTER_ENV
@@ -20,10 +20,12 @@ import { claudeProfileMarkerPath } from '../../claude-accounts/profiles/claude-p
 import { wslClaudeProfile } from '../../claude-accounts/profiles/wsl/claude-profile-wsl-paths'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import {
-  claudeStateFile,
-  readClaudeFolderLogin
+  claudeStateFileAsync,
+  readClaudeFolderLoginAsync
 } from '../../claude-accounts/sign-in/claude-account-folder'
-import { resolveGuestCodexAccountHome } from '../../codex-accounts/managed-homes/guest-codex-account-homes'
+import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
+import { GUEST_CODEX_ACCOUNTS_ROOT_SEGMENTS } from '../../codex-accounts/managed-homes/guest-codex-account-homes'
+import { readOwnedHostCodexManagedHome } from '../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
 import { createWslHostClaudeProfileRefresh } from '../../orcad/account-launch/orcad-wsl-host-claude-profile-refresh'
 import {
   currentWslHostAccountPins,
@@ -41,9 +43,9 @@ export type PinnedClaudeRoute = {
 type HostDeps = {
   pins: WslHostAccountPins
   userHome: string
-  hasFile: (path: string) => boolean
+  hasFile: (path: string) => Promise<boolean>
   refresh: ReturnType<typeof createWslHostClaudeProfileRefresh>
-  hasOwnLogin: (home: string) => boolean
+  hasOwnLogin: (home: string) => Promise<boolean>
 }
 
 function refuse(pins: WslHostAccountPins, agent: string, accountId: string): never {
@@ -73,12 +75,12 @@ export function wslHostClaudeRoute(deps: HostDeps): PinnedClaudeRoute {
       const { home, env } = claudeAccount(deps, accountId)
       const { profile } = wslClaudeProfile(deps.userHome, deps.pins.wslDistro, accountId)
       // A pasta é montada pelo desktop quando a conta entra; sem ela não há o que fixar.
-      if (!deps.hasFile(claudeProfileMarkerPath(profile))) {
+      if (!(await deps.hasFile(claudeProfileMarkerPath(profile)))) {
         throw new AgentLaunchAccountInvalidError('unsupported_host', accountId, 'claude')
       }
       // O refresh do orcad para a conta selecionada, aqui na pasta da conta fixada.
       await deps.refresh({ wslDistro: deps.pins.wslDistro, claude: { ...env }, terminal: {} })
-      if (!deps.hasOwnLogin(home)) {
+      if (!(await deps.hasOwnLogin(home))) {
         throw new AgentLaunchAccountInvalidError('signed_out', accountId, 'claude')
       }
       const pointer = env[CLAUDE_PROFILE_POINTER_ENV]
@@ -95,11 +97,13 @@ export function wslHostClaudeRoute(deps: HostDeps): PinnedClaudeRoute {
   }
 }
 
-/** A home Codex da conta, só se for a pasta gerida pelo Orca para este id (marcador de dono). */
+/** A home Codex da conta, só se for a pasta gerida pelo Orca para este id. Conferida só pelo caminho
+ *  (sem disco): o marcador de dono é lido no preparo, sem bloquear o loop do orcad. */
 function codexHome(pins: WslHostAccountPins, accountId: string, userHome: string): string {
   const env = wslHostPinnedEnv(pins, 'codex', accountId)
-  const home = resolveGuestCodexAccountHome(env?.CODEX_HOME, userHome)
-  if (!home || basename(dirname(home)) !== accountId) {
+  const home = posix.join(userHome, ...GUEST_CODEX_ACCOUNTS_ROOT_SEGMENTS, accountId, 'home')
+  const candidate = env?.CODEX_HOME?.trim()
+  if (!candidate?.startsWith('/') || posix.normalize(candidate) !== home) {
     refuse(pins, 'codex', accountId)
   }
   return home
@@ -113,6 +117,16 @@ export function wslHostCodexHomes(
     read: (accountId) => codexHome(pins, accountId, userHome),
     prepare: async (accountId, launchEnv) => {
       const home = codexHome(pins, accountId, userHome)
+      // A pasta é do Orca e desta conta (marcador de dono); senão não há o que fixar.
+      const owned = await readOwnedHostCodexManagedHome({
+        candidatePath: home,
+        managedAccountsRoot: posix.join(userHome, ...GUEST_CODEX_ACCOUNTS_ROOT_SEGMENTS),
+        systemCodexHomePath: getSystemCodexHomePath(),
+        expectedAccountId: accountId
+      })
+      if (!owned) {
+        refuse(pins, 'codex', accountId)
+      }
       const select = wslHostCodexHomeSelector()
       // Os hooks de status desta home, como numa home mandada pelo desktop.
       const selected = select
@@ -139,9 +153,14 @@ export function wslHostPinnedClaudeRoute(): PinnedClaudeRoute | undefined {
   return wslHostClaudeRoute({
     pins,
     userHome,
-    hasFile: existsSync,
+    hasFile: (path) =>
+      access(path).then(
+        () => true,
+        () => false
+      ),
     refresh,
-    hasOwnLogin: (home) => readClaudeFolderLogin(claudeStateFile(home, userHome)) !== null
+    hasOwnLogin: async (home) =>
+      (await readClaudeFolderLoginAsync(await claudeStateFileAsync(home, userHome))) !== null
   })
 }
 

@@ -41,7 +41,11 @@ import {
   wslHostAliasMap,
   wslHostEnvironment
 } from '../../../shared/origin/bot-accounts/wsl-host-account-pins'
-import { currentWslHostAccountPins, isWslHostOrcad } from './wsl-host-account-pins-state'
+import {
+  currentWslHostAccountPins,
+  isWslHostOrcad,
+  wslHostAccountPinsRestored
+} from './wsl-host-account-pins-state'
 
 export type BotAccountHostContext = {
   /** Null: o agente do bot não tem contas gerenciadas. */
@@ -117,6 +121,7 @@ async function botAccountSource(
   path: string
 ): Promise<BotAccountSource> {
   if (isWslHostOrcad()) {
+    await wslHostAccountPinsRestored()
     const pins = currentWslHostAccountPins()
     return pins
       ? {
