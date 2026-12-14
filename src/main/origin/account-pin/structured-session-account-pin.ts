@@ -15,6 +15,17 @@ import {
   prepareCodexPinnedAccountHome,
   readCodexPinnedAccountHome
 } from './codex-pinned-account-home'
+import { wslHostPinRefusal } from '../../../shared/origin/bot-accounts/wsl-host-account-pins'
+import {
+  currentWslHostAccountPins,
+  isWslHostOrcad
+} from '../bot-accounts/wsl-host-account-pins-state'
+import { wslHostPinnedClaudeRoute, type PinnedClaudeRoute } from './wsl-host-pinned-account'
+
+/** O roteador que fixa contas Claude neste processo: o do desktop, ou o do orcad de um host WSL. */
+export function pinnedClaudeRoute(): PinnedClaudeRoute | undefined {
+  return getClaudeProfileRouter() ?? wslHostPinnedClaudeRoute()
+}
 
 /** A pasta de conta (CLAUDE_CONFIG_DIR / CODEX_HOME) de uma sessão fixada. `launch` prepara a do Codex;
  *  leituras não têm efeitos. A pasta do Claude é preparada a cada spawn (`prepareAccountLaunch`). */
@@ -29,7 +40,7 @@ export async function pinnedStructuredAccountHomePath(
       ? prepareCodexPinnedAccountHome(pinnedAccountId, launchEnv)
       : readCodexPinnedAccountHome(pinnedAccountId)
   }
-  const router = getClaudeProfileRouter()
+  const router = pinnedClaudeRoute()
   if (!router) {
     throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
   }
@@ -40,14 +51,22 @@ type StructuredPinLocation = Pick<AgentSessionExecutionLocation, 'executionHostI
 
 /** Um chat estruturado fixado só roda no host nativo deste computador. Numa distro WSL local o Orca
  *  nem cria o chat (os adaptadores Claude/Codex só aceitam local nativo), e a home abaixo seria a do
- *  host: recusa com `unsupported_host`. Num servidor (SSH, host WSL com orcad) recusa `remote_host`.
- *  O pin no WSL vale para terminais. */
+ *  host: recusa com `unsupported_host`. Num servidor (SSH) recusa `remote_host`. O pin no WSL vale
+ *  para terminais e, no orcad de um host WSL, para os chats dele com as contas que o desktop mandou
+ *  para a distro (sem elas, `remote_host` como antes). */
 function assertStructuredPinLaunchable(
   agent: string,
   accountId: string,
   location: StructuredPinLocation | null,
   settings: PinnedAccountLaunchCheck['settings']
 ): void {
+  if (isWslHostOrcad()) {
+    const reason = wslHostPinRefusal(currentWslHostAccountPins(), agent, accountId, location)
+    if (reason) {
+      throw new AgentLaunchAccountInvalidError(reason, accountId, agent)
+    }
+    return
+  }
   const connectionId =
     location && location.executionHostId !== 'local' ? location.executionHostId : null
   if (!connectionId && location?.wslDistro) {

@@ -1,6 +1,7 @@
-// ORCA-ORIGIN: a cadeia de contas de um bot resolvida neste host: apelidos do `project-agents.json`,
-// contas gerenciadas do ambiente onde a casa do bot roda e o que o pin recusaria ali. É a mesma
-// leitura para a conversa nova, para o fallback e para a tela "Conta"; nenhuma cai na seleção global.
+// ORCA-ORIGIN: a cadeia de contas de um bot resolvida neste host: apelidos do `project-agents.json`
+// (no orcad de um host WSL, os que o desktop resolveu para a distro), contas gerenciadas do ambiente
+// onde a casa do bot roda e o que o pin recusaria ali. É a mesma leitura para a conversa nova, para o
+// fallback e para a tela "Conta"; nenhuma cai na seleção global.
 
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import {
@@ -35,12 +36,18 @@ import {
   sessionPinRefusal,
   type SessionPinPlace
 } from '../account-pin/structured-session-account-repin'
+import {
+  wslHostAccounts,
+  wslHostAliasMap,
+  wslHostEnvironment
+} from '../../../shared/origin/bot-accounts/wsl-host-account-pins'
+import { currentWslHostAccountPins, isWslHostOrcad } from './wsl-host-account-pins-state'
 
 export type BotAccountHostContext = {
   /** Null: o agente do bot não tem contas gerenciadas. */
   provider: PinnableAccountAgent | null
   environment: ProjectAgentEnvironment
-  /** O host não fixa conta onde a casa do bot roda (SSH, WSL, servidor remoto); null fixa. */
+  /** O host não fixa conta onde a casa do bot roda (SSH, WSL pelo desktop, servidor); null fixa. */
   hostRefusal: AgentLaunchAccountInvalidReason | null
   aliases: Readonly<Record<string, ProjectAgentAlias>>
   /** Contas gerenciadas deste provedor neste ambiente. */
@@ -91,7 +98,41 @@ function hostPinRefusal(
   }
   const outside =
     place.location.executionHostId !== LOCAL_EXECUTION_HOST_ID || place.location.wslDistro !== null
+  // O orcad de um host WSL fixa com as contas que o desktop mandou; sem elas, é servidor remoto.
+  if (isWslHostOrcad()) {
+    return outside || !currentWslHostAccountPins() ? 'remote_host' : null
+  }
   return outside || !pinnedAccountRuntimeReady(provider) ? 'unsupported_host' : null
+}
+
+type BotAccountSource = Pick<BotAccountHostContext, 'environment' | 'aliases'> & {
+  /** Todas as contas gerenciadas do ambiente, de qualquer provedor. */
+  accounts: readonly ProjectAgentAccount[]
+}
+
+/** Apelidos e contas do ambiente do bot. No orcad de um host WSL, os que o desktop resolveu para a
+ *  distro (a fonte da verdade continua no desktop); nos demais hosts, os do próprio host. */
+async function botAccountSource(
+  runtime: OrcaRuntimeService,
+  path: string
+): Promise<BotAccountSource> {
+  if (isWslHostOrcad()) {
+    const pins = currentWslHostAccountPins()
+    return pins
+      ? {
+          environment: wslHostEnvironment(pins),
+          aliases: wslHostAliasMap(pins),
+          accounts: wslHostAccounts(pins)
+        }
+      : { environment: hostProjectAgentEnvironment(process.platform), aliases: {}, accounts: [] }
+  }
+  const settings = runtime.requireStore().getSettings()
+  const { aliases } = await projectAgentsHost(runtime).deps.state.read()
+  return {
+    environment: detectProjectAgentEnvironment(path, process.platform),
+    aliases,
+    accounts: listProjectAgentAccounts(settings, hostProjectAgentEnvironment(process.platform))
+  }
 }
 
 /** Lê tudo que a cadeia do bot precisa neste host; sem efeitos. */
@@ -101,14 +142,12 @@ export async function readBotAccountHostContext(
 ): Promise<BotAccountHostContext> {
   const provider = isPinnableAccountAgent(bot.agent) ? bot.agent : null
   const place = await botPinPlace(runtime, bot, bot.agent)
-  const environment = detectProjectAgentEnvironment(place.path, process.platform)
-  const projectAgents = projectAgentsHost(runtime)
+  const source = await botAccountSource(runtime, place.path)
+  const { environment, aliases } = source
   const settings = runtime.requireStore().getSettings()
-  const { aliases } = await projectAgents.deps.state.read()
-  const accounts = listProjectAgentAccounts(
-    settings,
-    hostProjectAgentEnvironment(process.platform)
-  ).filter((account) => account.provider === provider && account.environment === environment)
+  const accounts = source.accounts.filter(
+    (account) => account.provider === provider && account.environment === environment
+  )
   const pinRefusal = (accountId: string): AgentLaunchAccountInvalidReason | null =>
     provider ? sessionPinRefusal(place, accountId, settings) : 'wrong_provider'
   const chain =

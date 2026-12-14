@@ -1,8 +1,10 @@
 // ORCA-ORIGIN: acesso às homes de contas Codex fixadas. Instalado só onde o serviço de runtime home
-// existe (desktop e serve); sem ele, um lançamento fixado é recusado, nunca levado à seleção global.
+// existe (desktop e serve); no orcad de um host WSL, as homes da distro que o desktop mandou. Sem
+// nenhum dos dois, um lançamento fixado é recusado, nunca levado à seleção global.
 
 import { AgentLaunchAccountInvalidError } from './agent-account-pin-validation'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import { wslHostPinnedCodexHomes } from './wsl-host-pinned-account'
 
 export type CodexPinnedAccountHomes = {
   /** Preparo completo de launch (histórico, config, hooks, sandbox) da home da conta. */
@@ -18,10 +20,12 @@ export function installCodexPinnedAccountHomes(homes: CodexPinnedAccountHomes | 
 }
 
 function requireInstalled(accountId: string): CodexPinnedAccountHomes {
-  if (!installed) {
+  // No orcad de um host WSL, as homes das contas que o desktop mandou para a distro.
+  const homes = wslHostPinnedCodexHomes() ?? installed
+  if (!homes) {
     throw new AgentLaunchAccountInvalidError('unsupported_host', accountId, 'codex')
   }
-  return installed
+  return homes
 }
 
 export function prepareCodexPinnedAccountHome(

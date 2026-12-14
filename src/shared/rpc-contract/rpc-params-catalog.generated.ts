@@ -207,7 +207,7 @@ import {
   BotRemoteOfferReserve,
   BotRemoteOfferSubmit
 } from './bot-remote-offer-params'
-import { BotAccountStatusParams } from './bots-account-params'
+import { BotAccountStatusParams, WslHostAccountPinsParams } from './bots-account-params'
 import {
   ComposioApp,
   ComposioApps,
@@ -1506,6 +1506,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.access.decide': BotAccessDecide,
   'bots.access.list': null,
   'bots.access.redeem': BotAccessRedeem,
+  'bots.account.setHostPins': WslHostAccountPinsParams,
   'bots.account.status': BotAccountStatusParams,
   'bots.activity': BotActivityRead,
   'bots.agentChoices': BotAgentChoices,

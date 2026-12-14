@@ -9,6 +9,8 @@ import { stopCodexStateDbBackfillRecoveries } from '../../codex/history/index/co
 import type { GetSelectedCodexHomePath } from '../../ipc/pty/host-env/types'
 import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
+// ORCA-ORIGIN: a home Codex de um bot fixado passa pelo mesmo preparo (hooks de status).
+import { installWslHostCodexHomeSelector } from '../../origin/bot-accounts/wsl-host-account-pins-state'
 
 /** Keep host status hooks and session discovery in client-selected managed CODEX_HOME paths. */
 export function orcadCodexAccountHomes(
@@ -29,6 +31,7 @@ export function orcadCodexAccountHomes(
     }
     return home
   }
+  installWslHostCodexHomeSelector(selectLaunchHome)
   return {
     selectLaunchHome,
     /** Read selected homes without hook reconciliation for record-less catalogs. */

@@ -757,6 +757,7 @@
     "bots.access.decide",
     "bots.access.list",
     "bots.access.redeem",
+    "bots.account.setHostPins",
     "bots.account.status",
     "bots.asks",
     "bots.avatar.slackIcon.upload",
