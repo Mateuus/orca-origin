@@ -30791,6 +30791,8 @@
       "followsSelectionDetail": "Usa a conta selecionada em Contas",
       "rowWithFallback": "{{alias}} + {{count}} no fallback",
       "primaryFoot": "Conversas novas nascem fixadas nesta conta. Os apelidos são os mesmos dos Agentes de projeto.",
+      "newHint": "As conversas novas começam fixadas nesta conta. O fallback é configurado nas configurações do bot.",
+      "newSaveFailed": "O bot foi criado, mas não foi possível definir a conta dele. Defina nas configurações do bot.",
       "noAccountHere": "sem conta aqui",
       "unsupportedAgent": "{{agent}} não tem contas gerenciadas. Só chats do Claude e do Codex podem ser fixados em uma conta.",
       "hostRefusal": "Com uma conta definida, as conversas novas de {{name}} são recusadas em vez de usar a seleção do Orca: {{reason}}",

@@ -30259,6 +30259,8 @@
       "followsSelectionDetail": "Uses the account selected in Accounts",
       "rowWithFallback": "{{alias}} + {{count}} fallback",
       "primaryFoot": "New chats start pinned to this account. Aliases are shared with Project agents.",
+      "newHint": "New chats start pinned to this account. Add fallback accounts in the bot settings.",
+      "newSaveFailed": "The bot was created, but its account could not be set. Set it in the bot settings.",
       "noAccountHere": "no account here",
       "unsupportedAgent": "{{agent}} has no managed accounts. Only Claude and Codex chats can be pinned to an account.",
       "hostRefusal": "With an account set, new chats of {{name}} are refused instead of using Orca’s selection: {{reason}}",

@@ -39,7 +39,6 @@ import { botAgentChoices } from '../../../../shared/bots/bot-agent-choices'
 import { proposalCreateParams } from '../../../../shared/bots/bot-proposal'
 import { BOTS_TEMPLATES_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { useBotHostHas } from '@/lib/bot-host-status'
-import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../shared/bots/bot-avatar-color'
 import { botTemplate, type BotTemplateSkill } from '../../../../shared/bots/bot-templates'
 import { botTemplateWord } from '../../../../shared/bots/bot-template-text'
 import { NewBotTemplateParts } from './NewBotTemplateParts'
@@ -47,7 +46,7 @@ import { NewBotProposalFields, NewBotTakesOver } from './NewBotProposalFields'
 import { NewBotPurposeField } from './NewBotPurposeField'
 import { BARE_HEADING_CLASS, FIELD_ERROR, keyboardNavMarkerHandlers } from './new-bot-bare-fields'
 import { openBotTemplates } from './templates/bot-templates-open'
-import { pictureTintFor } from './avatar-picture-tint'
+import { newBotBandColor } from './avatar-picture-tint'
 import {
   canonicalDraft,
   draftOf,
@@ -71,6 +70,8 @@ import {
   useNewBotProjectField
 } from './BotProjectPicker'
 import type { NewBotDialogProps } from './new-bot-dialog-types'
+// ORCA-ORIGIN: conta do bot escolhida já na criação (a tela "Conta" das configurações edita depois).
+import { NewBotAccountPicker, useNewBotAccount } from '@/origin/bot-accounts/NewBotAccountPicker'
 import { useShareOrigin } from './sharing/NewBotFromShareParts'
 
 export function NewBotDialog({
@@ -113,6 +114,7 @@ export function NewBotDialog({
   // A bot from someone else's link starts on Ask, whatever the owner's chats do.
   const runnable = agentAskedBy ? botAgentChoices(menu.model, undefined, true) : undefined
   const agentSetup = useBotAgentSetup(menu, hostId, initialSetup, fromShare && 'ask', runnable)
+  const accountField = useNewBotAccount(hostId, agentSetup.setup.agent, open && !fromShare)
   const [creating, setCreating] = useState(false)
   const createInFlight = useRef(false)
   const [submitted, setSubmitted] = useState(false)
@@ -152,6 +154,7 @@ export function NewBotDialog({
         picture.dirty ||
         agentSetup.dirty ||
         projectField.dirty ||
+        accountField.dirty ||
         Boolean(hostChoice.dirty) ||
         intake.reading,
       skills: kept
@@ -167,6 +170,7 @@ export function NewBotDialog({
     projectField.reset()
     setDraft(draftOf(proposal, initialPurpose))
     agentSetup.reset()
+    accountField.reset()
     picture.reset()
     intake.dismiss()
     face.reset()
@@ -253,6 +257,8 @@ export function NewBotDialog({
     if (!bot) {
       return
     }
+    // ORCA-ORIGIN: `bots.create` não leva conta; grava o apelido escolhido logo após criar.
+    await accountField.saveOn(bot)
     // Closes once the bot exists, as a new workspace's composer does; its page opens next and shows
     // its agent starting.
     createdBot.current = true
@@ -267,9 +273,7 @@ export function NewBotDialog({
   const shownOrigin = useShareOrigin(fromShare) ?? origin
   const pictureButton = { picture, intake, submitted, generate: face, disabled: creating }
   const showTemplateLink = !proposal && !fromShare && !fromTemplates && !name && !draft.purpose
-  const band = picture.shownUpload
-    ? pictureTintFor(picture.shownUpload)
-    : (picture.color ?? DEFAULT_BOT_AVATAR_COLOR)
+  const band = newBotBandColor(picture)
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -368,6 +372,7 @@ export function NewBotDialog({
                   : undefined
               }
             />
+            <NewBotAccountPicker field={accountField} disabled={creating} />
             <BotProjectPicker
               hostId={hostId}
               field={projectField}
