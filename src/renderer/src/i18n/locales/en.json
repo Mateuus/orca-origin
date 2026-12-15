@@ -35026,7 +35026,9 @@
         "wrongRuntime": "Made for another environment",
         "notFound": "Not among the managed accounts",
         "unsupportedHost": "Can’t be pinned where this bot runs"
-      }
+      },
+      "newHint": "New chats start pinned to this account. Add fallback accounts in the bot settings.",
+      "newSaveFailed": "The bot was created, but its account could not be set. Set it in the bot settings."
     },
     "categories": {
       "createTitle": "New category",

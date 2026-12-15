@@ -35538,7 +35538,9 @@
         "wrongRuntime": "Criada para outro ambiente",
         "notFound": "Não está entre as contas gerenciadas",
         "unsupportedHost": "Não pode ser fixada onde este bot roda"
-      }
+      },
+      "newHint": "As conversas novas começam fixadas nesta conta. O fallback é configurado nas configurações do bot.",
+      "newSaveFailed": "O bot foi criado, mas não foi possível definir a conta dele. Defina nas configurações do bot."
     },
     "categories": {
       "createTitle": "Nova categoria",

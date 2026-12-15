@@ -1,5 +1,6 @@
 // A picture's tint for surfaces that take the avatar's color (the New bot dialog's band): the color of its
 // background, read once from the outer ring as it is taken in, so the subject in the middle doesn't sway it.
+import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../shared/bots/bot-avatar-color'
 
 /** The ring sampled, as a share of the side. */
 const RING = 0.1
@@ -114,4 +115,15 @@ export function rememberPictureTint(png: string, tint: string | null): void {
 /** The tint read when `png` was taken in; null when it has none or was not taken in this session. */
 export function pictureTintFor(png: string | null | undefined): string | null {
   return png ? (tints.get(png) ?? null) : null
+}
+
+/** ORCA-ORIGIN: the New bot dialog's band color, moved out of NewBotDialog.tsx to keep it under
+ *  max-lines: the taken-in picture's tint, else the mascot's tile color. */
+export function newBotBandColor(picture: {
+  shownUpload: string | null
+  color: string | null
+}): string | null {
+  return picture.shownUpload
+    ? pictureTintFor(picture.shownUpload)
+    : (picture.color ?? DEFAULT_BOT_AVATAR_COLOR)
 }
