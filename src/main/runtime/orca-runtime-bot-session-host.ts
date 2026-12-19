@@ -149,4 +149,12 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
       repliesInSlack: (id: string) => !!this.store && sessionRepliesInSlack(this.store, id)
     }
   }
+
+  // ORCA-ORIGIN: a lista de repositórios ou projetos mudou; a descoberta de personas varre de novo.
+  override notifyProjectBoundBotMcpScopesChanged(): void {
+    void import('../origin/bot-autocreate/bot-persona-discovery-schedule')
+      .then(({ scheduleBotPersonaDiscovery }) => scheduleBotPersonaDiscovery(this))
+      .catch((error: unknown) => console.warn('[bots] persona discovery schedule failed', error))
+    super.notifyProjectBoundBotMcpScopesChanged()
+  }
 }

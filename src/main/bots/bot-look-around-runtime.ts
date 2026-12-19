@@ -150,6 +150,10 @@ export function bindLookAroundToAutomations(
         .then(({ tickBotAccountFallback }) => tickBotAccountFallback(runtime))
         .catch((error: unknown) => console.warn('[bots] account fallback tick failed', error))
     }
+    // ORCA-ORIGIN: descoberta de `.orca/bot/<pasta>/PERSONA.md` (na partida e a cada intervalo).
+    void import('../origin/bot-autocreate/bot-persona-discovery-schedule')
+      .then(({ tickBotPersonaDiscovery }) => tickBotPersonaDiscovery(runtime))
+      .catch((error: unknown) => console.warn('[bots] persona discovery tick failed', error))
     // A usage-limit wait whose reset passed with no continue scheduled ends on this minute.
     void Promise.resolve()
       .then(() => runtime.botItems.usageLimitTick(Date.now()))

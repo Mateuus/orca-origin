@@ -6,16 +6,23 @@ import {
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { SLACK_MARKDOWN, SLACK_MENTION, TEXT_FILE } from './slack'
+// ORCA-ORIGIN: criação direta por agente e `orca bot discover`.
+import {
+  BOT_AGENT_CREATE_FLAGS,
+  BOT_AGENT_CREATE_NOTES,
+  BOT_CREATE_USAGE,
+  BOT_DISCOVER_SPEC
+} from '../origin/bot-autocreate-specs'
 
 const BOT_NOTES = ['A bot lives on the computer that runs the command, in ~/.orca/bots/<name>.']
 
 export const BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['bot', 'create'],
+    // ORCA-ORIGIN: sem --offer o agente cria o bot na hora; com --offer segue o card do Orca.
     summary:
-      'Propose a new bot to your owner as a card in your chat; it is created only when they accept',
-    usage:
-      'orca bot create --offer --name <name> --purpose <one sentence> [--on <saved Orca server>] [--template <id>] [--agent <agent>] [--model <id>] [--effort <level>] [--watches <text>] [--does <text>] [--reports <text>] [--worktree <selector>]... [--json]',
+      'Create a bot now (agents can, unless the owner turned it off), or propose one to your owner as a card with --offer',
+    usage: BOT_CREATE_USAGE,
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'name',
@@ -29,12 +36,16 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       'watches',
       'does',
       'reports',
-      'worktree'
+      'worktree',
+      // ORCA-ORIGIN: criação direta por agente.
+      ...BOT_AGENT_CREATE_FLAGS
     ],
     repeatableFlags: ['worktree'],
     booleanFlags: ['offer'],
     notes: [
-      "Run it from a bot's chat when your owner asks for a new bot, or work fits no bot `orca bot list` shows. Nothing is created until they press Create bot (or Edit it first).",
+      // ORCA-ORIGIN: criação direta por agente, de qualquer sessão (terminal ou chat).
+      ...BOT_AGENT_CREATE_NOTES,
+      "With --offer: run it from a bot's chat when your owner asks for a new bot, or work fits no bot `orca bot list` shows. Nothing is created until they press Create bot (or Edit it first).",
       '--on names the saved Orca server where the bot would live. Omit it to propose a bot on this chat’s computer. --environment still selects the runtime receiving the command. A remote offer requires remote creation support to accept and cannot include --worktree.',
       '--purpose becomes the first line of its SOUL.md, written before its first turn; it starts by reading and reporting only. --template takes a built-in template id (pr-review, release, support…; a wrong id lists them all) and fills --name, --purpose, --watches, --does and --reports when you leave them out.',
       "--worktree takes id:<id> or name:<workspace name>, as `orca worktree ps` shows them; the new bot's first turn takes each over. Repeat it for several.",
@@ -42,6 +53,8 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       '--model and --effort propose a model id and reasoning effort for that agent.'
     ]
   },
+  // ORCA-ORIGIN: descoberta das personas `.orca/bot/<pasta>/PERSONA.md`.
+  BOT_DISCOVER_SPEC,
   {
     path: ['bot', 'list'],
     summary: 'List the bots you can reach, what each is for, and the address that reaches it',

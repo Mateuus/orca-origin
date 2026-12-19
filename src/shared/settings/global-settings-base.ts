@@ -34,6 +34,8 @@ import type { WorktreeDeletionPreferences } from '../worktree/removal/worktree-d
 import type { AgentPermissionGlobalSettings } from '../agent-launch/permissions/tui-agent-permission-choice'
 import type { TerminalColorOverrideGlobalSettings } from '../terminal-themes/terminal-color-overrides'
 import type { BotsGlobalSettings } from '../bots-global-settings'
+// ORCA-ORIGIN: as opções de bots criados por agentes e descobertos em `.orca/bot/<pasta>/PERSONA.md`.
+import type { BotAutocreateGlobalSettings } from '../origin/bot-autocreate/bot-autocreate-settings'
 import type { WindowMaterialSettings } from '../app-lifecycle/windows/window-material'
 import type { EditorSaveSettings } from '../editor/saving/editor-save-settings'
 import type { NestedWorkerDepthSettings } from '../orchestration/workers/nested-worker-depth'
@@ -112,6 +114,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   DesktopWindowSettings &
   EditorSaveSettings &
   BotsGlobalSettings &
+  BotAutocreateGlobalSettings &
   BrowserPasswordsGlobalSettings &
   BrowserSignInImportGlobalSettings &
   BrowserMemorySaverGlobalSettings &

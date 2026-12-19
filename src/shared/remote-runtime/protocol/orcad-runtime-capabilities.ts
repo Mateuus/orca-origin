@@ -1,5 +1,7 @@
 // ORCA-ORIGIN: capacidade das contas fixáveis dos bots de um host WSL (lista abaixo).
 import { BOT_ACCOUNT_HOST_PINS_RUNTIME_CAPABILITY } from '../../origin/bot-accounts/bot-account-host-pins-capability'
+// ORCA-ORIGIN: capacidade dos métodos `bots.origin.*` de bots criados sem o diálogo (lista abaixo).
+import { BOT_AUTOCREATE_RUNTIME_CAPABILITY } from '../../origin/bot-autocreate/bot-autocreate-capability'
 
 // Older hosts lack terminalCensus; absent capability means unverifiable, never zero terminals.
 export const ORCAD_TERMINAL_CENSUS_RUNTIME_CAPABILITY = 'orcad.terminal-census.v1' as const
@@ -64,6 +66,8 @@ export const WSL_HOST_WINDOWS_DRIVE_FOLDER_RUNTIME_CAPABILITY =
 export const ORCAD_RUNTIME_CAPABILITIES = [
   // ORCA-ORIGIN: aceita as contas fixáveis dos bots de um host WSL (`bots.account.setHostPins`).
   BOT_ACCOUNT_HOST_PINS_RUNTIME_CAPABILITY,
+  // ORCA-ORIGIN: aceita as opções de bots criados por agentes e descobertos (`bots.origin.*`).
+  BOT_AUTOCREATE_RUNTIME_CAPABILITY,
   WSL_HOST_WINDOWS_DRIVE_FOLDER_RUNTIME_CAPABILITY,
   ORCAD_STALE_LOCK_RECLAIM_RUNTIME_CAPABILITY,
   ORCAD_TERMINAL_CENSUS_RUNTIME_CAPABILITY,

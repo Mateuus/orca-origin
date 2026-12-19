@@ -9,6 +9,8 @@ import { wslOrcadHostSupports } from '../../wsl/orcad/wsl-orcad-host-environment
 import { callRuntimeEnvironment } from '../runtime-environments/requests/runtime-environment-transport-routing'
 // ORCA-ORIGIN: contas fixáveis dos bots do host WSL, enviadas junto com a conta selecionada.
 import { pushWslHostAccountPins } from '../../origin/bot-accounts/wsl-host-account-pins-push'
+// ORCA-ORIGIN: opções de bots criados por agentes e descobertos nas personas, copiadas ao host WSL.
+import { pushWslHostBotAutocreateSettings } from '../../origin/bot-autocreate/wsl-host-bot-autocreate-push'
 
 // Add waits for the seed, so a slow host must not hold the dialog for the default RPC timeout.
 export const SEED_DEADLINE_MS = 5_000
@@ -77,6 +79,7 @@ export function pushHostAccounts(
       wslOrcadHostSupports(environmentId, capability, () => call('status.get', undefined))
   })
   pushWslHostAccountPins(getUserDataPath, environmentId, distro)
+  pushWslHostBotAutocreateSettings(getUserDataPath, environmentId, distro)
 }
 
 // A hung call must not hold that host's push queue.

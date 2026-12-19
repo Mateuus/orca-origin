@@ -15,7 +15,8 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
   },
   {
     name: 'bot-create',
-    keys: ['bot create'],
+    // ORCA-ORIGIN: `bot discover` mora com o create (bots descobertos nas personas).
+    keys: ['bot create', 'bot discover'],
     load: async () => (await import('./bot-create.js')).BOT_CREATE_HANDLERS
   },
   {

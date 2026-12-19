@@ -42,6 +42,8 @@ import { BOT_COMPOSIO_EVENTS_METHODS } from './bots-composio-events'
 import { WEBHOOK_METHODS } from './webhooks'
 // ORCA-ORIGIN: conta e fallback dos bots (`bots.account.status`).
 import { BOT_ACCOUNT_METHODS } from '../../../origin/bot-accounts/bot-account-status-method'
+// ORCA-ORIGIN: bots criados por agentes e descobertos em `.orca/bot/<pasta>/PERSONA.md` (`bots.origin.*`).
+import { BOT_AUTOCREATE_METHODS } from '../../../origin/bot-autocreate/bot-autocreate-methods'
 
 export const BOT_RPC_METHODS = [
   ...BOT_METHODS,
@@ -87,5 +89,7 @@ export const BOT_RPC_METHODS = [
   ...BOT_COMPOSIO_EVENTS_METHODS,
   ...WEBHOOK_METHODS,
   // ORCA-ORIGIN: conta e fallback dos bots.
-  ...BOT_ACCOUNT_METHODS
+  ...BOT_ACCOUNT_METHODS,
+  // ORCA-ORIGIN: bots criados por agentes e descobertos nas personas.
+  ...BOT_AUTOCREATE_METHODS
 ] as const

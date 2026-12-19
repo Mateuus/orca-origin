@@ -209,6 +209,11 @@ import {
 } from './bot-remote-offer-params'
 import { BotAccountStatusParams, WslHostAccountPinsParams } from './bots-account-params'
 import {
+  BotAgentCreateParams,
+  BotAutocreateNoticesParams,
+  BotAutocreateSettingsParams
+} from './bots-autocreate-params'
+import {
   ComposioApp,
   ComposioApps,
   ComposioBot,
@@ -1634,6 +1639,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.offer.reservation': BotOfferKey,
   'bots.offer.reserve': BotRemoteOfferReserve,
   'bots.offer.settle': BotRemoteOfferReceipt,
+  'bots.origin.agentCreate': BotAgentCreateParams,
+  'bots.origin.autocreateNotices': BotAutocreateNoticesParams,
+  'bots.origin.autocreateSettings': BotAutocreateSettingsParams,
+  'bots.origin.discover': null,
   'bots.request.outcome': BotRequestOutcomeParams,
   'bots.roster': BotRoster,
   'bots.sendRunAgain': BotRunSendAgainParams,

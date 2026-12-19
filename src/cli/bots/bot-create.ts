@@ -1,5 +1,6 @@
 // `orca bot create --offer`: shows the owner a card proposing a new bot, which creates nothing until
 // they press Create bot. Creating a bot is the owner's, in Orca.
+// ORCA-ORIGIN: sem --offer, o agente cria o bot na hora (`bots.origin.agentCreate`), se o dono deixar.
 import * as z from 'zod'
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { BOT_AGENTS, isBotAgent, type BotAgent } from '../../shared/bot-types'
@@ -29,6 +30,7 @@ import type { RuntimeClient } from '../runtime/client'
 import { callBots } from './bot'
 import { WORKTREE_PS_SINCE_READ_LIMIT } from '../workspaces/worktree-ps-recent'
 import { readWorktreePsAcrossServers } from '../workspaces/worktree-ps-fleet'
+import { createBotNow, discoverBots } from '../origin/bot-autocreate-cli'
 
 /** The listed row a selector names, when exactly one does. */
 function rowFor(
@@ -197,13 +199,13 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
 
 export const BOT_CREATE_HANDLERS: Record<string, CommandHandler> = {
   'bot create': async (context) => {
-    // Only the owner creates a bot, in Orca; from the CLI a bot can only propose one.
+    // ORCA-ORIGIN: sem --offer cria na hora; o host recusa se o dono desligou "Agentes podem criar bots".
     if (!context.flags.has('offer')) {
-      throw new RuntimeClientError(
-        'invalid_argument',
-        'A bot can’t create a bot. Propose one with --offer; your owner creates it from the card.'
-      )
+      await createBotNow(context)
+      return
     }
     await offer(context)
-  }
+  },
+  // ORCA-ORIGIN: varre agora as personas `.orca/bot/<pasta>/PERSONA.md`.
+  'bot discover': discoverBots
 }
