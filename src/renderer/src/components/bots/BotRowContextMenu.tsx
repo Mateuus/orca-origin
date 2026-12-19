@@ -57,7 +57,6 @@ import { useDeleteBot } from './use-delete-bot'
 import { appStoreActions } from '@/store/actions'
 // ORCA-ORIGIN: categorias da seção Bots.
 import { BotCategoryMoveMenuItem } from '@/origin/bot-categories/BotCategoryMoveMenu'
-import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 
 export function BotRowWindowMenuItems({
   bot,

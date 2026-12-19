@@ -24,7 +24,9 @@ export async function followsDesktopClaudeSelection(
 
 /** The account a launch runs under is the current selection; the receipt records what it used. */
 export async function prepareClaudeLaunchAccount(
-  router: Pick<ClaudeProfileRouter, 'prepareLaunch' | 'prepareAccountLaunch' | 'systemDefaultHome'> | undefined,
+  router:
+    | Pick<ClaudeProfileRouter, 'prepareLaunch' | 'prepareAccountLaunch' | 'systemDefaultHome'>
+    | undefined,
   env: Record<string, string>,
   recordHome: string,
   followDesktopSelection = false,
@@ -38,7 +40,11 @@ export async function prepareClaudeLaunchAccount(
       throw new AgentLaunchAccountInvalidError('unsupported_host', pinnedAccountId, 'claude')
     }
     const pinned = await route.prepareAccountLaunch(pinnedAccountId)
-    applyClaudeEnvPatch(env, pinned.envPatch)
+    // A conta fixada é uma conta gerenciada: o token OAuth herdado sai, como num perfil selecionado.
+    applyClaudeLaunchPreparation(env, {
+      envPatch: pinned.envPatch,
+      provenance: `profile:${pinnedAccountId}`
+    })
     return { route: 'managed', accountId: pinnedAccountId, home: pinned.configDir }
   }
   if (!router) {

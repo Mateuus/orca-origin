@@ -34,7 +34,7 @@ export type AgentAccountSwitchNotice =
   | { from: string; to: string; fromUnknown?: true; toUnknown?: true }
   | { to: string; reason: string; toUnknown?: true }
   // ORCA-ORIGIN: troca explícita de conta fixada (fallback de bot); clientes antigos leem `{from,to}`.
-  | { from: string; to: string; cause: 'usage-limit' }
+  | { from: string; to: string; cause: 'usage-limit'; fromUnknown?: true; toUnknown?: true }
 
 function label(value: unknown, max = MAX_ACCOUNT_LABEL_CHARS): string | null {
   const text = typeof value === 'string' ? value.trim() : ''
