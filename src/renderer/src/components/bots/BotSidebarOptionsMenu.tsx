@@ -107,7 +107,9 @@ export function BotSidebarOptionsMenu({
       ...view,
       hideSharedBots: sharingOffered && view.hideSharedBots,
       hidePoppedOutBots: showHidePoppedOut && view.hidePoppedOutBots
-    }) + Number(hostFiltered) + projectScopeFilters
+    }) +
+    Number(hostFiltered) +
+    projectScopeFilters
   // Only while team sharing is offered and something is shared with this account (or on to undo).
   const showHideShared = sharingOffered && (anyShared || view.hideSharedBots)
   const title = t('bots.options.title', 'Bot options')

@@ -1,10 +1,11 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey, useAppStoreFields } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: as linhas da seção Bots com as categorias: cada categoria (cabeçalho + bots) primeiro,
 // depois "Sem categoria". A ordem e os filtros já aplicados valem dentro de cada uma. Sem categorias,
 // as linhas são as entradas de sempre, sem cabeçalho nenhum. Com "Mostrar só os bots do projeto aberto"
 // em efeito, só os bots desse projeto aparecem (pelo vínculo do bot ou da categoria), e uma linha no
 // fim diz quantos ficaram ocultos.
 import { useEffect, useMemo } from 'react'
-import { useAppStore } from '@/store'
 import {
   setBotCategoryCollapsed,
   type BotCategory
@@ -62,13 +63,13 @@ const entryProjectId = (entry: ScopedEntry): string | null => entry.bot?.project
 
 /** O projeto que filtra a lista, ou null quando a opção está desligada. */
 function useBotScopeProjectId(entries: readonly ScopedEntry[]): string | null {
-  const state = useAppStore((s) => s.botCategories)
-  const scoped = useAppStore((s) => s.botsProjectScoped)
+  const state = useAppStoreKey('botCategories')
+  const scoped = useAppStoreKey('botsProjectScoped')
   const projectId = useActiveBotScopeProject()
-  const openKey = useAppStore((s) =>
+  const openKey = useAppStoreFields(['activeWorkspaceKey', 'activeWorktreeId'], (s) =>
     getActiveSidebarWorkspaceId(s.activeWorkspaceKey, s.activeWorktreeId)
   )
-  const hostId = useAppStore((s) => s.activeWorkspaceExecutionHostId ?? null)
+  const hostId = useAppStoreKey('activeWorkspaceExecutionHostId', (hostId) => hostId ?? null)
   if (!scoped) {
     return null
   }
@@ -89,16 +90,20 @@ function useBotScopeProjectId(entries: readonly ScopedEntry[]): string | null {
  *  essas). */
 export function useBotCategoryRows<E extends ScopedEntry>(
   entries: readonly E[],
-  factsById: ReadonlyMap<string, BotPreviewFacts>
+  factsById: ReadonlyMap<string, BotPreviewFacts>,
+  enabled = true
 ): {
   rows: (E | BotCategoryListRow)[]
   shown: E[]
   hasCategories: boolean
 } {
-  const state = useAppStore((s) => s.botCategories)
+  const state = useAppStoreKey('botCategories')
   const projectId = useBotScopeProjectId(entries)
   useBotCategoryRepoMigration()
   return useMemo(() => {
+    if (!enabled) {
+      return { rows: [...entries], shown: [...entries], hasCategories: false }
+    }
     const { sections, uncategorized, hiddenCount } = partitionBotEntriesForProject(
       entries,
       state,
@@ -144,7 +149,7 @@ export function useBotCategoryRows<E extends ScopedEntry>(
     }
     rows.push(...hiddenRow)
     return { rows, shown, hasCategories: true }
-  }, [entries, state, factsById, projectId])
+  }, [entries, state, factsById, projectId, enabled])
 }
 
 /** Uma linha que precisa aparecer (revelar, renomear, prévia do teclado) dentro de uma categoria
@@ -154,8 +159,8 @@ export function useOpenBotCategoryFor(
   reveal: { target: { entryKey?: string } } | null,
   preview: { botEntryKey?: string } | null | undefined
 ): void {
-  const state = useAppStore((s) => s.botCategories)
-  const update = useAppStore((s) => s.updateBotCategories)
+  const state = useAppStoreKey('botCategories')
+  const update = appStoreActions.updateBotCategories
   const key = [renameKey, reveal?.target.entryKey, preview?.botEntryKey].find(
     (candidate) => candidate && state.assignments[candidate]
   )
@@ -171,13 +176,14 @@ export function useOpenBotCategoryFor(
  *  arrastar mede) e o balde único do arrastar, na ordem da tela. */
 export function useBotCategorySection<E extends ScopedEntry>(
   entries: readonly E[],
-  facts: readonly (BotPreviewFacts & { bot: Pick<Bot, 'hostId' | 'id'> })[]
+  facts: readonly (BotPreviewFacts & { bot: Pick<Bot, 'hostId' | 'id'> })[],
+  enabled = true
 ) {
   const factsById = useMemo(
     () => new Map(facts.map((fact) => [botSidebarEntryKey(fact.bot), fact])),
     [facts]
   )
-  const layout = useBotCategoryRows(entries, factsById)
+  const layout = useBotCategoryRows(entries, factsById, enabled)
   return useMemo(
     () => ({
       ...layout,

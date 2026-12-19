@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: de onde a UI lê a conta fixada de uma sessão. No chat, do `pinnedAccountId` que o host
 // publica no resumo de status; no terminal, do `ORCA_PINNED_ACCOUNT_ID` que o main carimba no
 // `launchConfig.agentEnv` do painel (o mesmo que reabre e acorda o agente na mesma conta).
@@ -10,7 +11,6 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from 'react'
-import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -75,5 +75,7 @@ export function terminalPinnedAccountId(
 
 /** A conta fixada do agente de uma aba de terminal; null = sem pin. */
 export function useTerminalTabPinnedAccountId(tabId: string | null): string | null {
-  return useAppStore((state) => (tabId ? (terminalPinnedAccountId(state, tabId) ?? null) : null))
+  return useAppStoreKey('agentLaunchConfigByPaneKey', (entries) =>
+    tabId ? (terminalPinnedAccountId({ agentLaunchConfigByPaneKey: entries }, tabId) ?? null) : null
+  )
 }

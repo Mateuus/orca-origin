@@ -1,3 +1,4 @@
+import { appStoreActions } from '@/store/actions'
 // ORCA-ORIGIN: criar ou renomear uma categoria da seção Bots, no molde unificado dos diálogos de
 // formulário (ProjectAgentAliasDialog): tamanho "form", rótulo dialog-field e Cancelar do DialogCancel.
 import React, { useId, useRef, useState } from 'react'
@@ -14,7 +15,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import {
   assignBotCategory,
@@ -41,7 +41,7 @@ function BotCategoryNameDialog({
   request: BotCategoryNameRequest
 }): React.JSX.Element {
   const t = useTranslate()
-  const update = useAppStore((s) => s.updateBotCategories)
+  const update = appStoreActions.updateBotCategories
   const inputRef = useRef<HTMLInputElement>(null)
   const inputId = useId()
   const [name, setName] = useState(request.mode === 'rename' ? request.name : '')

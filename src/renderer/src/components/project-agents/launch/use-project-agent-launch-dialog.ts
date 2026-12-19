@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type { ProjectAgentView } from '../../../../../shared/project-agents/project-agent-api-types'
@@ -5,7 +6,6 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { useTranslate } from '@/i18n/use-translate'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import { useAppStore } from '@/store/index'
 import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { projectAgentDisplayName } from '../list/project-agent-row-model'
 import { projectAgentLaunchApi } from '../model/project-agents-apis'
@@ -24,7 +24,7 @@ export function useProjectAgentLaunchDialog(
   const t = useTranslate()
   const [agent, setAgent] = useState<ProjectAgentView | null>(null)
   const worktrees: readonly Worktree[] = useWorktreesForRepo(repo?.id ?? null)
-  const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const { client, load, aliases, reload } = data
   const repoId = repo?.id ?? null
   const api = useMemo(

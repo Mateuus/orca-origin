@@ -1,3 +1,9 @@
+import {
+  synchronousHomeUnavailable,
+  structuredAccountReadPurpose,
+  type PreparedChatCodexHome,
+  type PendingChatCodexHome
+} from './structured-session-account-home-state'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
@@ -22,16 +28,8 @@ import { checkedPinnedHomeRequest } from '../../../origin/account-pin/structured
 
 export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
   // Single-flight and memoized per host Codex selection so concurrent/repeated non-Codex spawns prepare once.
-  private preparedNonCodexChatCodexHome: {
-    key: string
-    generation: number
-    home: string
-  } | null = null
-  private pendingNonCodexChatCodexHome: {
-    key: string
-    generation: number
-    promise: Promise<{ matched: boolean; home: string | null }>
-  } | null = null
+  private preparedNonCodexChatCodexHome: PreparedChatCodexHome | null = null
+  private pendingNonCodexChatCodexHome: PendingChatCodexHome | null = null
   private codexSelectionGeneration = 0
   private codexSelectionGenerationWatched = false
   private lastObservedCodexSelectionKey: string | null = null
@@ -102,7 +100,6 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     purpose: 'read' | 'identity' = 'read'
   ): Promise<AgentSessionAccountHome | null> {
     const { provider, location } = record
-    const metadata = structuredAgentRuntimeMetadata(provider)
     // ORCA-ORIGIN: um chat fixado lança sempre na sua conta, tenha ou não conversa ainda.
     const pin = record.pinnedAccountId
     if (pin) {
@@ -111,16 +108,11 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
       return (await read?.({ launchEnv, location })) ?? null
     }
     // A chat with no conversation yet starts wherever the selection now points (its catalog read).
-    const beforeFirstTurn =
-      metadata?.followsSelectionBeforeFirstTurn === true && record.providerHandleChain.length === 0
-    if (!metadata?.launchFollowsSelection?.() && !beforeFirstTurn) {
+    const readPurpose = structuredAccountReadPurpose(record, purpose)
+    if (readPurpose === null) {
       return null
     }
-    const read = this.structuredAgentAccountHomeResolver(
-      provider,
-      '',
-      beforeFirstTurn ? 'catalog' : purpose
-    )
+    const read = this.structuredAgentAccountHomeResolver(provider, '', readPurpose)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
     return (await read?.({ launchEnv, location })) ?? null
   }
@@ -137,16 +129,9 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     if (normalizeCodexRuntimeSelection(settings).host !== null) {
       return false
     }
-    try {
-      const home = read({ launchEnv: this.structuredAgentLaunchEnv('codex', settings) })
-      if (home instanceof Promise) {
-        home.catch(() => {})
-        return false
-      }
-      return home === null
-    } catch {
-      return false
-    }
+    return synchronousHomeUnavailable(() =>
+      read({ launchEnv: this.structuredAgentLaunchEnv('codex', settings) })
+    )
   }
 
   /** The same account, prepared for a start in `launchDirectory` as a create prepares it. */

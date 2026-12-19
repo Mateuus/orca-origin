@@ -51,7 +51,7 @@ import { CodexResetConfirmation } from '../../status-bar/accounts/CodexResetCred
 import { useAutomaticAccountSwitching } from './providers/AutomaticAccountSwitchingSetting'
 import { appStoreActions } from '@/store/actions'
 // ORCA-ORIGIN: grupo de apelidos dos agentes de projeto.
-import { ProjectAgentAliasesGroup } from '../project-agent-aliases/ProjectAgentAliasesGroup'
+import { renderProjectAgentAliases } from './accounts-pane-project-aliases'
 
 export function AccountsPane({
   settings,
@@ -323,11 +323,7 @@ export function AccountsPane({
     codexSectionShown ? renderCodexAccountsSection(model, t, intlLocale) : null,
     claudeSectionShown ? renderClaudeAccountsSection(model, t, intlLocale) : null,
     // ORCA-ORIGIN: apelidos de conta dos agentes de projeto, no mesmo host destas contas.
-    matchesSettingsSearch(searchQuery, {
-      title: t('projectAgents.aliases.title', 'Account aliases')
-    }) ? (
-      <ProjectAgentAliasesGroup key={`aliases:${accountOwnerKey}`} target={accountOwner} />
-    ) : null,
+    renderProjectAgentAliases(searchQuery, t, accountOwnerKey, accountOwner),
     matches(getAccountsAntigravitySearchEntries()) ? (
       <SettingsSearchScope
         key={`antigravity:${accountOwnerKey}:${accountRuntime.runtime}:${accountRuntime.wslDistro ?? ''}`}

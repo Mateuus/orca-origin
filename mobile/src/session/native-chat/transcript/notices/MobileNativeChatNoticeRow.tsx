@@ -1,3 +1,4 @@
+import { toneColor } from './mobile-notice-tone-color'
 import { MobileNativeChatGoalCheckNotice } from './MobileNativeChatGoalCheckNotice'
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
@@ -9,10 +10,7 @@ import { useContext, useId, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { AlertCircle, AlertTriangle, CircleCheck, Info } from 'lucide-react-native'
 import { MobileNativeChatInterruptedContinueButton } from './MobileNativeChatInterruptedContinueButton'
-import {
-  nativeChatNoticeBlock,
-  type NativeChatNoticeTone
-} from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
+import { nativeChatNoticeBlock } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
 import type { NativeChatBlock } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { readWholeAgentSessionFailureFact } from '../../../../../../src/shared/agent-session/failures/agent-session-failure'
 import { isAgentSessionSetupFailureKind } from '../../../../../../src/shared/agent-session/failures/agent-session-visible-failures'
@@ -30,7 +28,6 @@ import {
   mobileNativeChatDividerStylesSheet
 } from '../MobileNativeChatDivider'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
-import type { MobilePalette } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { mobileNativeChatNoticeStylesSheet } from './mobile-native-chat-notice-styles'
@@ -55,11 +52,6 @@ import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclo
 import { sheetPrimaryButtonStylesSheet } from '../../../../components/sheets/SheetPrimaryButton'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
-function toneColor(colors: MobilePalette, tone: NativeChatNoticeTone): string {
-  return { warning: colors.statusAmber, error: colors.statusRed, notice: colors.textMuted }[tone]
-}
-
-// Render system notices separately so they cannot read as the agent’s own prose.
 export function MobileNativeChatNoticeRow({
   blocks,
   fontScale,

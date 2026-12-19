@@ -3,6 +3,7 @@
 // servidor em projeto remoto (mesmo caminho de `callRuntimeRpc`). Contrato em
 // src/shared/project-agents/README.md.
 import type { z } from 'zod'
+import { isProjectAgentEnvironment } from '../../../../shared/project-agents/project-agent-environment'
 import type {
   ProjectAgentAliasesSnapshot,
   ProjectAgentInstructionChange,
@@ -48,6 +49,20 @@ function call<T>(
   return callRuntimeRpc<T>(target, method, params, { timeoutMs })
 }
 
+async function callAliases(target: RuntimeClientTarget, method: string, params?: unknown) {
+  const snapshot = await call<ProjectAgentAliasesSnapshot>(target, method, params)
+  if (
+    !snapshot ||
+    !isProjectAgentEnvironment(snapshot.hostEnvironment) ||
+    !Array.isArray(snapshot.environments) ||
+    !Array.isArray(snapshot.aliases) ||
+    !Array.isArray(snapshot.accounts)
+  ) {
+    throw new Error('The host returned an invalid project-agent accounts response.')
+  }
+  return snapshot
+}
+
 /** API da UI. `target` vem de `ipcOrRuntimeTargetForHostId(hostId do projeto)`. */
 export function projectAgentsClient(target: RuntimeClientTarget) {
   return {
@@ -64,15 +79,13 @@ export function projectAgentsClient(target: RuntimeClientTarget) {
       call<{ routingHash: string }>(target, M.setOrchestrator, params),
     setProjectState: (params: In<typeof ProjectAgentsSetProjectStateParams>) =>
       call<{ ok: true }>(target, M.setProjectState, params),
-    aliases: () => call<ProjectAgentAliasesSnapshot>(target, M.aliases),
-    aliasCreate: (name: string) =>
-      call<ProjectAgentAliasesSnapshot>(target, M.aliasCreate, { name }),
-    aliasDelete: (name: string) =>
-      call<ProjectAgentAliasesSnapshot>(target, M.aliasDelete, { name }),
+    aliases: () => callAliases(target, M.aliases),
+    aliasCreate: (name: string) => callAliases(target, M.aliasCreate, { name }),
+    aliasDelete: (name: string) => callAliases(target, M.aliasDelete, { name }),
     aliasBind: (params: In<typeof ProjectAgentsAliasBindParams>) =>
-      call<ProjectAgentAliasesSnapshot>(target, M.aliasBind, params),
+      callAliases(target, M.aliasBind, params),
     aliasUnbind: (params: In<typeof ProjectAgentsAliasUnbindParams>) =>
-      call<ProjectAgentAliasesSnapshot>(target, M.aliasUnbind, params),
+      callAliases(target, M.aliasUnbind, params),
     launchPreview: (params: In<typeof ProjectAgentsLaunchPreviewParams>) =>
       call<ProjectAgentLaunchPreview>(target, M.launchPreview, params),
     launch: (params: In<typeof ProjectAgentsLaunchParams>) =>

@@ -1,3 +1,5 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: "Mover para categoria" no menu de contexto de um bot da seção Bots.
 import React from 'react'
 import { Check, FolderInput, Plus } from 'lucide-react'
@@ -9,7 +11,6 @@ import {
   ContextMenuSubTrigger
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import {
   assignBotCategory,
   botCategoryProject
@@ -18,9 +19,9 @@ import { openBotCategoryNameDialog } from './bot-category-name-dialog-state'
 
 export function BotCategoryMoveMenuItem({ entryKey }: { entryKey: string }): React.JSX.Element {
   const t = useTranslate()
-  const state = useAppStore((s) => s.botCategories)
-  const update = useAppStore((s) => s.updateBotCategories)
-  const projects = useAppStore((s) => s.projects)
+  const state = useAppStoreKey('botCategories')
+  const update = appStoreActions.updateBotCategories
+  const projects = useAppStoreKey('projects')
   const current = state.assignments[entryKey] ?? null
   const move = (categoryId: string | null): void =>
     update((next) => assignBotCategory(next, entryKey, categoryId))

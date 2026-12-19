@@ -177,6 +177,7 @@ const SidebarNav = React.memo(function SidebarNav({
       {projectScoped ? null : (
         <>
           <SetupGuideSidebarEntry />
+          <ProjectAgentsSidebarNavButton />
           {appRailVisible ? null : (
             <React.Suspense fallback={null}>
               <LazySidebarTaskNavButton />

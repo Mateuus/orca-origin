@@ -4,6 +4,7 @@ import { isNonEmptyString, isPlainObject, parseExactHostId } from './window-clai
 
 export const BOT_OPEN_SETTINGS_PLACES = [
   'agent',
+  'account',
   'permissions',
   'computer',
   'look-around',

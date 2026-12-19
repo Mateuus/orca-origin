@@ -37,7 +37,6 @@ import {
 import { resolveUncommittedStructuredCreate } from './structured-agent-session-precommit-refusal'
 import { expectingCreatorToReadPromptSuggestions } from './structured-agent-session-creator-reads'
 import { assertClientAttachPinMatchesHome } from '../../../../../origin/account-pin/structured-session-account-pin'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { projectReceiptDeviceAttach } from '../subscriptions/structured-agent-session-receipt-devices'
 import {
   structuredAgentSessionClosedBeforeCreate,

@@ -97,6 +97,9 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
     'src/main/browser/cookies/sources/source-sites/browser-cookie-source-sites-worker-entry.ts'
   ),
   // Why: a first account setup can merge a large history tree with sync fs calls.
+  'official-bots-import-worker-entry': resolve(
+    'src/main/origin/official-bots-import-worker-entry.ts'
+  ),
   'claude-profile-setup-worker-entry': resolve(
     'src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts'
   ),

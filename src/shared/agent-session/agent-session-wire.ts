@@ -1,3 +1,11 @@
+import type {
+  AgentSessionPromptSuggestion,
+  AgentSessionLatestTurn
+} from './agent-session-prompt-suggestion'
+export type {
+  AgentSessionPromptSuggestion,
+  AgentSessionLatestTurn
+} from './agent-session-prompt-suggestion'
 import type { AgentSessionForkNaming } from './conversation-naming/agent-session-fork-name'
 import type { AgentSessionContextUsage } from './conversation-context/agent-session-context-usage'
 import type { AgentSessionFrameFields } from './view/live-read/agent-session-frame-fields'
@@ -22,8 +30,7 @@ import type {
   AgentJournalRenderItem,
   AgentJournalResetReason,
   AgentJournalResolution,
-  AgentJournalSubmission,
-  AgentJournalTurnLifecycle
+  AgentJournalSubmission
 } from './journal/agent-session-journal-types'
 import type { AgentTurnOutcome } from '../agent-status/lifecycle/agent-turn-outcome'
 import type { AgentSessionRecord } from './lifecycle/agent-session-record'
@@ -39,21 +46,6 @@ import type {
   AgentSessionTurnRetryKind
 } from './agent-session-turn-activity-wire'
 export type { AgentSessionTurnActivity, AgentSessionTurnRetryActivity, AgentSessionTurnRetryKind }
-
-/** The agent's guess at the user's next prompt; never journaled, replaced when a turn opens. */
-export type AgentSessionPromptSuggestion = {
-  id: string
-  text: string
-}
-
-/** Newest turn across the whole journal, including off-page long-running turns. null means no turn; older hosts omit it and clients derive from loaded rows. */
-export type AgentSessionLatestTurn = {
-  /** The record's journal key, which rows of the turn name as their scope. */
-  itemId: string
-  /** Host clock at the record's creation, as on its own row; a revision does not move it. */
-  observedAt: number
-  turn: AgentJournalTurnLifecycle
-}
 
 export const AGENT_SESSION_ID_MAX_LENGTH = 512
 

@@ -23,7 +23,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 })
 
 // End to end on a simulated WSL host: the real guard, store and RPC methods.
-describe('agents-only Windows-drive folder over RPC', () => {
+// This integration uses Linux paths and mountinfo, even while simulating WSL.
+describe.skipIf(process.platform === 'win32')('agents-only Windows-drive folder over RPC', () => {
   let sandbox: string
   let drive: string
   let restore: () => void

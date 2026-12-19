@@ -1,3 +1,5 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: ações de uma categoria da seção Bots: renomear, ligar a um projeto ou desligar, excluir.
 import React, { useState } from 'react'
 import { Check, Ellipsis, FolderGit2, Pencil, Trash2, Unlink } from 'lucide-react'
@@ -13,7 +15,6 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { BotProjectMark } from '@/components/bots/BotProjectPicker'
 import {
   handleRepoHeaderActionPointerDown,
@@ -64,8 +65,8 @@ export function BotCategoryMenu({
 function BotCategoryMenuContent({ category }: { category: BotCategory }): React.JSX.Element {
   const t = useTranslate()
   // Os mesmos projetos do "Projeto vinculado" das configurações do bot.
-  const projects = useAppStore((s) => s.projects)
-  const update = useAppStore((s) => s.updateBotCategories)
+  const projects = useAppStoreKey('projects')
+  const update = appStoreActions.updateBotCategories
   const linked = category.projectId
     ? projects.find((project) => project.id === category.projectId)
     : undefined

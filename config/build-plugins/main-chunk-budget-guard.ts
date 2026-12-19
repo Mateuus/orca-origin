@@ -132,6 +132,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
     number
   >
 > = {
+  'official-bots-import-worker-entry': 1900 * 1024,
   'runtime-environment-store-worker-entry': 1650 * 1024,
   'bots-db-worker-entry': 1700 * 1024,
   'foreign-sqlite-reader-entry': 1800 * 1024,

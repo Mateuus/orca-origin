@@ -3,7 +3,8 @@
 
 import type { Bot } from '../../../shared/bot-types'
 import { createBackgroundStructuredAgentSession } from '../../runtime/rpc/methods/structured-agent-session-create-background'
-import { createStructuredAgentSessionForWorktree } from '../../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create'
+import type { createStructuredAgentSessionForWorktree } from '../../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create'
+import { createStructuredAgentSessionForWorktreeLazily } from '../../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create-lazy'
 import { botNewSessionAccountId } from './bot-session-account'
 
 type CreateArgs = Omit<Parameters<typeof createStructuredAgentSessionForWorktree>[0], 'accountId'>
@@ -17,6 +18,6 @@ export async function createBotStructuredSession(
   const accountId = await botNewSessionAccountId(args.runtime, bot)
   const create = background
     ? createBackgroundStructuredAgentSession
-    : createStructuredAgentSessionForWorktree
+    : createStructuredAgentSessionForWorktreeLazily
   return create({ ...args, ...(accountId ? { accountId } : {}) })
 }

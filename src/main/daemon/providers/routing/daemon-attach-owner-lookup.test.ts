@@ -259,7 +259,8 @@ describe('stable pane adoption after a stale owner inventory', () => {
     saved.expectBindingPreserved()
   })
 
-  it.each(['owner', 'empty', 'superseded'] as const)(
+  // Legacy exit proof is intentionally unavailable on Windows.
+  it.skipIf(process.platform === 'win32').each(['owner', 'empty', 'superseded'] as const)(
     'discards a %s snapshot after a previously requested legacy retirement acknowledges',
     async (scenario) => {
       const current = adapter(64)

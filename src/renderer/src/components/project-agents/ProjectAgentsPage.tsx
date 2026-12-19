@@ -1,6 +1,7 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import React, { useMemo, useState } from 'react'
 import { useMobilePageEscape } from '@/components/mobile/use-mobile-page-escape'
-import { useAppStore } from '@/store/index'
 import { ProjectAgentDeleteDialog } from './editor/ProjectAgentDeleteDialog'
 import { ProjectAgentEditorSheet } from './editor/ProjectAgentEditorSheet'
 import { ProjectAgentLaunchDialog } from './launch/ProjectAgentLaunchDialog'
@@ -12,9 +13,9 @@ import { ProjectAgentInstructionsDialog } from './setup/ProjectAgentInstructions
 
 /** Página "Agentes de projeto" do rail: o projeto ativo por padrão, trocável no cabeçalho. */
 export default function ProjectAgentsPage(): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
-  const activeRepoId = useAppStore((s) => s.activeRepoId)
-  const closePage = useAppStore((s) => s.closeProjectAgentsPage)
+  const repos = useAppStoreKey('repos')
+  const activeRepoId = useAppStoreKey('activeRepoId')
+  const closePage = appStoreActions.closeProjectAgentsPage
   const [pickedRepoId, setPickedRepoId] = useState<string | null>(null)
   const [section, setSection] = useState<ProjectAgentsPageSection>('agents')
   // Igual a Plugins/Automações: Esc sai do campo em foco e, depois, fecha a página.

@@ -1,9 +1,9 @@
+import { appStoreActions } from '@/store/actions'
 // ORCA-ORIGIN: as linhas que as categorias põem na lista da seção Bots: o cabeçalho de cada categoria
 // e, com "Mostrar só os bots do projeto aberto" em efeito, a linha do fim com os ocultos.
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { BotCategoryHeader } from './BotCategoryHeader'
 import type { BotCategoryListRow, BotProjectScopeNoteRow } from './use-bot-category-rows'
 
@@ -18,7 +18,7 @@ export function BotCategoryRow({ row }: { row: BotCategoryListRow }): React.JSX.
 /** Diz quantos bots a opção esconde e a desliga por "Mostrar todos", como os filtros ativos. */
 function BotProjectScopeNote({ row }: { row: BotProjectScopeNoteRow }): React.JSX.Element {
   const t = useTranslate()
-  const setScoped = useAppStore((s) => s.setBotsProjectScoped)
+  const setScoped = appStoreActions.setBotsProjectScoped
   return (
     // Uma frase só: estreita, a contagem quebra a linha com o link em vez de ser cortada.
     <p className="px-3 pt-2 pb-1 text-xs leading-relaxed text-muted-foreground">

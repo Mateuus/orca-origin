@@ -1,9 +1,18 @@
+import type { StartupEnvironment } from './runtime-worktree-startup-environment'
+export type { StartupEnvironment } from './runtime-worktree-startup-environment'
+import type {
+  WorktreeStartupDraftPaste,
+  WorktreeStartupFollowup
+} from './runtime-worktree-startup-followup'
+export type {
+  WorktreeStartupDraftPaste,
+  WorktreeStartupFollowup
+} from './runtime-worktree-startup-followup'
 import { prepareWorktreeModelStartupInputs } from './runtime-worktree-model-startup'
 import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import { agentStartedTelemetry } from '../../../agent-launch/agent-started-telemetry'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import type { Repo } from '../../../../shared/repository/repo-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import { repoIsRemote } from '../../../../shared/agent-launch/startup/agent-launch-remote'
@@ -15,7 +24,6 @@ import {
 } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { resolveAgentStartupPlanInputs } from '../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import type { AgentLaunchRuntime } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
-import type { resolveStartupAgentLaunchRuntime } from '../../terminal/launch/agent-launch-scope-runtime'
 import {
   buildAgentDraftLaunchPlan,
   buildAgentStartupPlan
@@ -26,36 +34,12 @@ import {
   nameLocalTypedLineShell
 } from '../../terminal/launch/agent-launch-typed-line-shell'
 import { agentCommandOverrideDetectionOptions } from '../../../preflight/installed-agent-detection'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { pinnedStartupLaunch } from '../../../origin/account-pin/terminal-account-pin'
 import type { RuntimeManagedWorktreeCreateArgs } from '../creation/runtime-managed-worktree-create-types'
-
-export type WorktreeStartupDraftPaste = { agent: TuiAgent; content: string }
-export type WorktreeStartupFollowup = {
-  agent: TuiAgent
-  prompt: string
-  beforePaste?: (ptyId: string) => Promise<string | undefined>
-}
 
 /** Require agent_started attribution on every host-built fresh launch. */
 type AttributedWorktreeStartupLaunch = WorktreeStartupLaunch & {
   telemetry: NonNullable<WorktreeStartupLaunch['telemetry']>
-}
-
-type StartupEnvironment = {
-  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>
-  settings: ReturnType<RuntimeStore['getSettings']>
-  /** Resolve the execution host's quoting/spawn fact, or the repair error that refuses startup. */
-  getLaunchRuntime: (agent: TuiAgent) => ReturnType<typeof resolveStartupAgentLaunchRuntime>
-  /** Replaces the configured arguments for this launch; `null` means none. */
-  agentArgs?: string | null
-  /** An automation's saved extras, merged over the launch's arguments. */
-  sessionOptions?: Readonly<Record<string, SessionOptionValue>>
-  extraAgentArgs?: string
-  /** Orca, not a user, types into this agent once it starts. */
-  suppressStartupUpdatePrompt?: boolean
-  /** Caller-supplied telemetry attribution, validated leniently at the host boundary. */
-  launchSource?: string
 }
 
 /** Choose requested, default or execution-host-detected agent; null means no agent. */

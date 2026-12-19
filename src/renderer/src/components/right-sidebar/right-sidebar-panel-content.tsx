@@ -40,7 +40,9 @@ function ExplorerPanel({
     <EmptyFileExplorer />
   )
 }
-const ProjectAgentsSidebarPane = lazy(() => import('../project-agents/ProjectAgentsSidebarPane'))
+const ProjectAgentsSidebarPane = lazy(
+  () => import('../project-agents/sidebar/ProjectAgentsSidebarPanel')
+)
 
 type RightSidebarPanelContentProps = {
   effectiveTab: ActiveRightSidebarTab

@@ -1,8 +1,8 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: o que o selo de conta fixada mostra. O rótulo sai da lista de contas gerenciadas
 // deste Orca: o nome dado pelo usuário ou o e-mail, nunca caminho de perfil nem credencial.
 
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
 import { getManagedAccountDisplayName } from '../../../../shared/agent-accounts/managed-account-display-names'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 
@@ -44,11 +44,11 @@ export function pinnedAccountDisplay(
 
 /** Relê só quando o rótulo dessa conta muda, não a cada escrita nas configurações. */
 export function usePinnedAccountDisplay(accountId: string | null): PinnedAccountDisplay | null {
-  const key = useAppStore((state) => {
+  const key = useAppStoreKey('settings', (settings) => {
     if (!accountId) {
       return null
     }
-    const display = pinnedAccountDisplay(state.settings, accountId)
+    const display = pinnedAccountDisplay(settings, accountId)
     return JSON.stringify([display.provider, display.label])
   })
   return useMemo(() => {

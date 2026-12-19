@@ -1,9 +1,10 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: o cabeçalho de uma categoria na seção Bots, no padrão de fold das seções do Orca:
 // seta antes do título, título, contagem e, recolhida, quantos bots estão em execução. Ligada a um
 // projeto, o título é o ícone e o nome dele, iguais aos da seção Projetos.
 import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
 import { BotProjectMark } from '@/components/bots/BotProjectPicker'
 import { ProjectHeaderActions } from '@/components/sidebar/worktree-list/rows/ProjectHeaderActions'
@@ -23,8 +24,10 @@ export const BOT_CATEGORY_HEADER_ATTRIBUTE = 'data-bot-category-header'
 export function BotCategoryHeader({ row }: { row: BotCategoryHeaderRow }): React.JSX.Element {
   const t = useTranslate()
   const { category } = row
-  const project = useAppStore((s) => (category ? botCategoryProject(category, s.projects) : null))
-  const update = useAppStore((s) => s.updateBotCategories)
+  const project = useAppStoreKey('projects', (projects) =>
+    category ? botCategoryProject(category, projects) : null
+  )
+  const update = appStoreActions.updateBotCategories
   const collapsed = category?.collapsed === true
   const label = category
     ? (project?.displayName ?? category.name)

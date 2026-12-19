@@ -51,6 +51,7 @@ import type {
 } from './profile-writing/profile-state-authority'
 
 export type StoreOptions = StoreRuntimeOptions & {
+  initialProfileStateChanged?: boolean
   initialHomeProject?: Repo
   assignOnboardingAgentSurfaceCohort?: () => OnboardingAgentSurfaceCohort
   serializedState?: string
@@ -169,6 +170,7 @@ export class Store {
         scheduleSave(this.domains.scheduling, ['legacyPaneKeyAliasEntries'])
       })
       const needsFullSave =
+        options.initialProfileStateChanged ||
         normalized.changed ||
         this.runtime.loadNeedsSave ||
         adaptedProjectGroups ||

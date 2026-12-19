@@ -1,6 +1,7 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey, useAppStoreFields } from '@/store/use-app-store-keys'
 import React from 'react'
 import { UsersRound } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
@@ -14,11 +15,11 @@ import { shouldShowProjectAgentsButton } from './project-agents-nav-visibility'
 /** A linha "Agentes de projeto" da lista lateral, igual às de Skills e Automações; com o rail ligado, mora no rail. */
 export function ProjectAgentsSidebarNavButton(): React.JSX.Element | null {
   const t = useTranslate()
-  const shown = useAppStore((s) => shouldShowProjectAgentsButton(s.settings))
-  const railVisible = useAppStore(selectAppRailVisible)
-  const active = useAppStore((s) => s.activeView === 'project-agents')
-  const openPage = useAppStore((s) => s.openProjectAgentsPage)
-  const updateSettings = useAppStore((s) => s.updateSettings)
+  const shown = useAppStoreKey('settings', shouldShowProjectAgentsButton)
+  const railVisible = useAppStoreFields(['settings', 'appRailIntroStage'], selectAppRailVisible)
+  const active = useAppStoreKey('activeView', (view) => view === 'project-agents')
+  const openPage = appStoreActions.openProjectAgentsPage
+  const updateSettings = appStoreActions.updateSettings
   if (!shown || railVisible) {
     return null
   }

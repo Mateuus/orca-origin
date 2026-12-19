@@ -202,6 +202,7 @@ export const MAIN_CHUNK_TIERS: readonly { name: string; priority: number }[] = [
 
 // Larger Zod-using SQLite workers isolated from CLI/daemon startup bundles while sharing `node-zod`.
 export const ZOD_ISOLATED_WORKER_ENTRY_NAMES = [
+  'official-bots-import-worker-entry',
   'journal-sql-worker-entry',
   'journal-sql-reader-entry'
 ] as const

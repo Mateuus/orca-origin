@@ -1822,6 +1822,14 @@
       "resumeCount_one": "Resume {{count}} Bot",
       "resumeCount_other": "Resume {{count}} Bots"
     },
+    "categories": {
+      "count_one": "{{count}} bot",
+      "count_other": "{{count}} bots",
+      "scope": {
+        "hidden_one": "{{count}} bot from other projects hidden",
+        "hidden_other": "{{count}} bots from other projects hidden"
+      }
+    },
     "chats": {
       "moreMatches_one": "{{count}} more match. Search for more of a name to narrow it.",
       "moreMatches_other": "{{count}} more matches. Search for more of a name to narrow it.",
@@ -2118,14 +2126,6 @@
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents"
-    },
-    "categories": {
-      "count_one": "{{count}} bot",
-      "count_other": "{{count}} bots",
-      "scope": {
-        "hidden_one": "{{count}} bot from other projects hidden",
-        "hidden_other": "{{count}} bots from other projects hidden"
-      }
     }
   },
   "browser": {
@@ -3510,6 +3510,11 @@
       "selected_other": "{{count}} of {{total}}"
     }
   },
+  "origin": {
+    "cli": {
+      "registrationDisabled": "Orca Origin doesn't register the global orca command, so the official Orca keeps it. Terminals opened in Orca Origin already use its own CLI."
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",
@@ -4410,11 +4415,6 @@
       "autoMovedNoticeSkippedNamed_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings."
-    }
-  },
-  "origin": {
-    "cli": {
-      "registrationDisabled": "Orca Origin doesn't register the global orca command, so the official Orca keeps it. Terminals opened in Orca Origin already use its own CLI."
     }
   }
 }

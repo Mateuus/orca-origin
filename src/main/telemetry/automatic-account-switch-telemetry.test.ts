@@ -413,6 +413,11 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
     })
 
     client.trackAppOpenedOnce()
+    await vi.waitFor(() => {
+      expect(fakeInstances[0]?.captured.some((message) => message.event === 'app_opened')).toBe(
+        true
+      )
+    })
 
     const fakeCut = {
       id: 'session-secret-123',

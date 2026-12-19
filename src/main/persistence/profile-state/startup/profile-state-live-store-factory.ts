@@ -1,3 +1,4 @@
+import { prepareOfficialBotsForStartup } from '../../../origin/official-bots-startup'
 import type { OnboardingAgentSurfaceCohort } from '../../../../shared/telemetry/telemetry-settings-types'
 import { ProtectedSecretPersistence } from '../../../credentials/protected-secret-persistence'
 import { hydrateProfileSecretsForLoad } from '../../loading-store/profile-loading/hydrate-profile-secrets'
@@ -77,11 +78,9 @@ export async function createLiveProfileStateStore(
       console.error('[persistence] Skipping layout repairs at load until the profile copy succeeds')
     }
     const protectedSecrets = new ProtectedSecretPersistence()
-    const hydratedParsed = await hydrateProfileSecretsForLoad(
-      protectedSecrets,
-      parsed,
-      serializedState
-    )
+    const hydrated = await hydrateProfileSecretsForLoad(protectedSecrets, parsed, serializedState)
+    const officialBots = await prepareOfficialBotsForStartup(options.dataFile, hydrated)
+    const hydratedParsed = officialBots.parsed
     const initialAuthorityState =
       initial.takeParsedState || hydratedParsed !== undefined
         ? { authority, takeParsedState: () => hydratedParsed }
@@ -90,6 +89,7 @@ export async function createLiveProfileStateStore(
       ...prepared,
       store: new Store({
         dataFile: options.dataFile,
+        initialProfileStateChanged: officialBots.changed,
         storageAuthority: options.storageAuthority,
         initialHomeProject:
           options.initializeHomeWorkspace && parsed === undefined && serializedState === undefined

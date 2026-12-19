@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: na ordem Manual, soltar um bot sob o cabeçalho de outra categoria o move para ela. O
 // arrastar de sempre continua gravando a ordem; aqui só se lê onde o ponteiro soltou.
 import { useCallback, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
@@ -39,7 +40,10 @@ export function useBotCategoryDrop(
   drag: ProjectGroupHeaderDragController,
   draggable: boolean
 ): PointerDownHandler {
-  const enabled = useAppStore((s) => draggable && s.botCategories.categories.length > 0)
+  const enabled = useAppStoreKey(
+    'botCategories',
+    (categories) => draggable && categories.categories.length > 0
+  )
   const draggingId = drag.state.draggingGroupId
   const { onHandlePointerDown } = drag
   const draggingRef = useRef(draggingId)

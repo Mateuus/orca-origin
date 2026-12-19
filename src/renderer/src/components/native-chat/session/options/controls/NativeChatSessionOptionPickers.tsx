@@ -1,3 +1,5 @@
+import type { NativeChatSessionOptionPickersProps } from './native-chat-session-option-picker-props'
+export type { NativeChatSessionOptionPickersProps } from './native-chat-session-option-picker-props'
 import { memo, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent } from '@/components/ui/popover'
@@ -8,7 +10,6 @@ import {
   sessionOptionDispatchUnconfirmed,
   type SessionOptionDescriptor,
   type SessionOptionsCliUpdate,
-  type SessionOptionsSurface,
   type SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
@@ -40,22 +41,6 @@ import { isAgentSessionProviderSwitchReleased } from '../../../../../../../share
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 import { ChatPinnedAccountBadge } from '../../../../project-agents/badge/SessionPinnedAccountBadges'
 
-export type NativeChatSessionOptionPickersProps = {
-  surface: SessionOptionsSurface | null
-  snapshot: SessionOptionDescriptor[]
-  isWorking: boolean
-  pickerRequest?: NativeChatOptionPickerRequest | null
-  /** Where focus lands after a visit that changed something; see `useNativeChatPickerFocusReturn`. */
-  focusComposer?: () => void
-  /** Present on structured chats that can switch harnesses in place. */
-  harnessSwitch?: NativeChatHarnessSwitchControl | null
-  /** The chat's agent, whose logo the compact pill shows when no switch picks another. */
-  agent?: string
-  /** Fixtures only: open the popover on initial mount. */
-  defaultOpen?: boolean
-}
-
-/** A descriptor write in flight; its value shows until it settles. */
 type PendingPick = { id: string; value?: SessionOptionValue }
 const NO_PENDING_PICKS: ReadonlyMap<string, PendingPick> = new Map()
 

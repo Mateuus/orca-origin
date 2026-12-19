@@ -1,3 +1,4 @@
+import { reasonClause } from './structured-worker-reason-clause'
 import { stampWorkerChatActsFor } from '../../../../../bots/team-share/bot-share-chats'
 import {
   closeStructuredAgentSessionChild,
@@ -248,10 +249,6 @@ export async function discardStructuredWorkerSession(
 }
 
 /** A submission reason as a clause: host sentences end in a period, legacy markers do not. */
-function reasonClause(reason: string | null | undefined): string {
-  return (reason ?? 'no reason given').replace(/[.\s]+$/, '')
-}
-
 /** What a preamble send reads of the host. */
 type StructuredWorkerPreambleHost = StructuredAgentTurnHost & {
   reads: Pick<StructuredAgentSessionHost['reads'], 'agentStarting'>

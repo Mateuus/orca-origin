@@ -352,7 +352,7 @@ export function NewBotDialogBody({
             }
           />
           <NewBotAccountPicker field={accountField} disabled={creating} />
-            <BotProjectPicker
+          <BotProjectPicker
             hostId={hostId}
             field={projectField}
             onManageProjects={handleManageProjects}
