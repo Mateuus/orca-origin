@@ -9,6 +9,8 @@ import {
 } from '@/components/settings/bots/bot-settings-section-ids'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/workspace-cleanup-settings-search'
+// ORCA-ORIGIN: busca das opções de bots criados por agentes e descobertos nas personas.
+import { botAutocreateSearchEntries } from '../../../origin/bot-autocreate/bot-autocreate-copy'
 
 // Bots live on this computer; a web client has none of its own.
 
@@ -41,6 +43,8 @@ export function buildBotsPageSettingsSections({
             'Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.'
           )
         },
+        // ORCA-ORIGIN: "Agentes podem criar bots" e "Criar bots a partir de .orca/bot/*/PERSONA.md".
+        ...botAutocreateSearchEntries(translate),
         getWorkspaceCleanupSettingsSearchParts().botWorkspaces
       ],
       group: 'setup'

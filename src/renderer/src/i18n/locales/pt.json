@@ -3757,7 +3757,11 @@
       "queueFollowUps": "Enfileirar mensagens enquanto o bot trabalha",
       "queueFollowUpsDescription": "Aguarde o bot terminar. Quando desativado, ele lê as mensagens seguintes na próxima etapa. Não afeta o Slack.",
       "askAgentSwitch": "Perguntar antes de trocar o agente de um bot",
-      "askAgentSwitchDescription": "Trocar de agente no Chat da Página Inicial também muda o agente padrão do bot."
+      "askAgentSwitchDescription": "Trocar de agente no Chat da Página Inicial também muda o agente padrão do bot.",
+      "agentCreate": "Agentes podem criar bots",
+      "agentCreateDescription": "Agentes de qualquer sessão podem criar um bot na hora com orca bot create, com os padrões do Orca e sem turno inicial. Desligado, eles só podem propor um bot por card.",
+      "personaDiscovery": "Criar bots a partir de .orca/bot/*/PERSONA.md",
+      "personaDiscoveryDescription": "Cada .orca/bot/<pasta>/PERSONA.md dos repositórios vira um bot vinculado ao projeto, sem turno inicial. Bots que você apagar não voltam."
     },
     "automaticUpdates": {
       "title": "Comportamento de atualização",
@@ -35570,6 +35574,11 @@
         "hidden_many": "{{count}} bots de outros projetos ocultos",
         "showAll": "Mostrar todos"
       }
+    },
+    "autocreate": {
+      "agentCreated": "Agente {{agent}} criou o bot {{name}}",
+      "agentCreatedUnknown": "Um agente criou o bot {{name}}",
+      "personaCreated": "Bot {{name}} criado a partir de .orca/bot/{{folder}}/PERSONA.md"
     }
   },
   "speechModelUpdate": {

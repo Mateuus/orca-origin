@@ -2441,7 +2441,11 @@
       "askAgentSwitch": "Ask before switching a bot’s agent",
       "askAgentSwitchDescription": "Switching agents in Home Chat also changes the bot’s default agent.",
       "queueFollowUps": "Queue follow-ups while a bot works",
-      "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected."
+      "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.",
+      "agentCreate": "Agents can create bots",
+      "agentCreateDescription": "Agents in any session can create a bot right away with orca bot create, using Orca’s defaults and no first turn. When off, they can only propose one with a card.",
+      "personaDiscovery": "Create bots from .orca/bot/*/PERSONA.md",
+      "personaDiscoveryDescription": "Each repository’s .orca/bot/<folder>/PERSONA.md becomes a bot linked to its project, with no first turn. Bots you delete don’t come back."
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -35056,6 +35060,11 @@
         "hidden_other": "{{count}} bots from other projects hidden",
         "showAll": "Show all"
       }
+    },
+    "autocreate": {
+      "agentCreated": "Agent {{agent}} created the bot {{name}}",
+      "agentCreatedUnknown": "An agent created the bot {{name}}",
+      "personaCreated": "Bot {{name}} created from .orca/bot/{{folder}}/PERSONA.md"
     }
   },
   "plugins": {

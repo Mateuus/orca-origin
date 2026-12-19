@@ -1,6 +1,8 @@
 import { useAppStore } from '../../store'
 import type { BotDeepLinkOutcome } from '../../../../shared/bot-deep-link'
 import { watchAccessRequests } from '@/lib/bot-access-requests'
+// ORCA-ORIGIN: toast de bot criado por agente ou descoberto numa persona.
+import { watchBotAutocreateNotices } from '../../origin/bot-autocreate/bot-autocreate-toasts'
 import { createLazyEventBridge } from './lazy-event-bridge'
 
 /** Pulls until none is left, since one doorbell can stand for two links. */
@@ -47,6 +49,8 @@ export function registerBotDeepLinkIpcBridge(unsubs: (() => void)[]): void {
     handlers.dispose()
   })
   unsubs.push(watchAccessRequests())
+  // ORCA-ORIGIN: avisos de bots criados sem o diálogo "Novo bot".
+  unsubs.push(watchBotAutocreateNotices())
   unsubs.push(window.api.ui.onBotLinkPending(() => pullBotLink(deliverConsumed, isDisposed)))
   pullBotLink(deliverConsumed, isDisposed)
 }
