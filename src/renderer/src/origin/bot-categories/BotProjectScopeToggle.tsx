@@ -1,5 +1,5 @@
 import { appStoreActions } from '@/store/actions'
-import { useAppStoreKey, useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // ORCA-ORIGIN: o filtro "Mostrar só os bots do projeto aberto" no menu de opções da seção Bots.
 import React from 'react'
 import { FolderGit2 } from 'lucide-react'
@@ -11,16 +11,9 @@ import type { HostedEntry } from '../../../../shared/bots/bot-sidebar-host-filte
 const boundToProject = (entry: HostedEntry): boolean =>
   entry.kind === 'bot' && 'projectId' in entry.bot && typeof entry.bot.projectId === 'string'
 
-/** O filtro só faz sentido com algum bot ou categoria vinculados a projeto; ligado, fica para
- *  desligar. */
+/** O filtro só faz sentido com algum bot vinculado a projeto; ligado, fica para desligar. */
 function useBotProjectScopeOffered(entries: readonly HostedEntry[]): boolean {
-  const offered = useAppStoreFields(
-    ['botsProjectScoped', 'botCategories'],
-    (s) =>
-      s.botsProjectScoped ||
-      s.botCategories.categories.some((category) => category.projectId || category.repoId)
-  )
-  return offered || entries.some(boundToProject)
+  return useAppStoreKey('botsProjectScoped') || entries.some(boundToProject)
 }
 
 /** Conta nos filtros ativos do menu enquanto está ligado. */
@@ -46,7 +39,7 @@ export function BotProjectScopeToggle({
       label={t('bots.categories.scope.toggle', "Show only the open project's bots")}
       ariaLabel={t(
         'bots.categories.scope.toggleAria',
-        'Show only the bots and categories linked to the open project'
+        'Show only the bots linked to the open project'
       )}
       checked={checked}
       onChange={setScoped}

@@ -49,6 +49,10 @@ import {
 } from './bot-window-scope'
 import { appStoreActions } from '@/store/actions'
 import * as cycle from './bots-keyboard-cycle-publication'
+import {
+  useBotCategoriesFolderMigration,
+  useBotProjectScopedEntries
+} from '@/origin/bot-categories/use-bot-project-scope'
 
 const BotEntry = lazyWithPreload(
   () => import('./BotSidebarEntry').then((module) => ({ default: module.BotSidebarEntry })),
@@ -116,8 +120,12 @@ export function SidebarBotsSectionContent({
   // Folds even while empty, so the onboarding card can be put away. A fold landing mid-search
   // (another writer) still leaves the results showing until the search ends.
   const collapsed = !tabScoped && savedCollapsed && !searchOpen
+  // ORCA-ORIGIN: "Mostrar só os bots do projeto aberto" (a busca continua vendo todos) e a migração
+  // das categorias do fork para as pastas.
+  const scopedEntries = useBotProjectScopedEntries(savedEntries, foldersEnabled)
+  useBotCategoriesFolderMigration(foldersEnabled)
   const list = useBotSidebarList(
-    savedEntries,
+    scopedEntries,
     botWorkspaceId,
     activeWorkspaceId,
     tabScoped,
