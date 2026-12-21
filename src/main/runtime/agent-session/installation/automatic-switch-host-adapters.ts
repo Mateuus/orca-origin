@@ -265,7 +265,8 @@ export function createHostAutomaticSwitchAdapters(
     }
   }
 
-  const dataAdapter = (provider: ManagedDataAccountProvider, label: string) =>
+  // ORCA-ORIGIN: perfis Muse ainda não entram na troca automática.
+  const dataAdapter = (provider: Exclude<ManagedDataAccountProvider, 'muse'>, label: string) =>
     createManagedDataSwitchAdapter(provider, label, {
       settings: deps.settings,
       saveState: (patch) => deps.requireStore().updateSettings?.(patch),

@@ -17,6 +17,8 @@ export type RuntimeAccountServices = {
 export type AccountsSnapshot = {
   opencode?: ManagedDataAccountsState
   devin?: ManagedDataAccountsState
+  // ORCA-ORIGIN: perfis Muse gerenciados.
+  muse?: ManagedDataAccountsState
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState

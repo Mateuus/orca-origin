@@ -139,6 +139,13 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'curl -fsSL https://qoder.com.cn/install | bash',
     windowsInstallScript: 'https://qoder.com.cn/install.ps1'
   },
+  // ORCA-ORIGIN: instalador oficial do Muse Code (Meta); `muse login` aprova um código no navegador.
+  {
+    agent: 'muse',
+    loginCommand: ['muse', 'login'],
+    installCommand: 'curl -fsSL https://dev.meta.ai/install.sh | bash',
+    windowsInstallScript: 'https://dev.meta.ai/install.ps1'
+  },
   // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
   {
     agent: 'antigravity',

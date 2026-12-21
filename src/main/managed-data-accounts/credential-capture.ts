@@ -7,6 +7,7 @@ import SyncDatabase from '../sqlite/sync-database'
 import { tableExists } from '../opencode-usage/schema-helpers'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
+import { captureMuseCredentials } from '../origin/muse-accounts/muse-account-profile'
 
 const credential = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
@@ -87,6 +88,10 @@ export async function captureDataAccountCredentials(
   sourceDataHome: string,
   destinationDataHome: string
 ): Promise<string[]> {
+  // ORCA-ORIGIN: no Muse, a "pasta de dados" do perfil é o XDG_CONFIG_HOME com o auth.json.
+  if (provider === 'muse') {
+    return captureMuseCredentials(sourceDataHome, destinationDataHome)
+  }
   if (provider === 'devin') {
     const source = join(sourceDataHome, 'devin', 'credentials.toml')
     requireRegularFile(source)

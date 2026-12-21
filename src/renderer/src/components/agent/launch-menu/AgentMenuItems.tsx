@@ -26,6 +26,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { AgentMenuLoadingRows } from './AgentMenuLoadingRows'
 import { useNewTabAgentMenuRows } from './use-new-tab-agent-menu-rows'
+import { MuseInstallMenuItem } from '@/components/origin/muse/MuseInstallMenuItem'
 import type { NewTabAgentMenuModel } from './new-tab-agent-menu-model'
 import { useAgentDetectionTargetForWorktree } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
 import {
@@ -204,6 +205,8 @@ export function ProjectedAgentMenuItems({
           )
         })
       )}
+      {/* ORCA-ORIGIN: oferta de instalar o Muse quando ele não foi detectado. */}
+      {pickerInventory ? null : <MuseInstallMenuItem model={model} disabled={disabled} />}
       <OpenAgentSettingsMenuItem />
     </>
   )

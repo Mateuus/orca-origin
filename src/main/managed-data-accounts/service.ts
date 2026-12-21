@@ -37,7 +37,8 @@ export class ManagedDataAccountService {
       removeDirectory
     )
     if (existsSync(root)) {
-      for (const provider of ['opencode', 'devin'] as const) {
+      // ORCA-ORIGIN: perfis Muse moram no mesmo cofre (login em <perfil>/data/muse/auth.json).
+      for (const provider of ['opencode', 'devin', 'muse'] as const) {
         void this.mutate(async () => {
           const registered = new Set(this.list(provider).accounts.map((account) => account.id))
           await this.profileRemoval.retry(provider, registered)

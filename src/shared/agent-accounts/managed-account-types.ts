@@ -1,7 +1,9 @@
 import type { CodexAccountSelectionTarget } from './codex/codex-selection-lane'
 import type { ClaudeAccountSwitchRunningSessions } from './claude/claude-account-switch-settings'
 
-export type ManagedDataAccountProvider = 'opencode' | 'devin'
+// ORCA-ORIGIN: contas Muse (login Meta) usam o mesmo cofre de perfis do OpenCode e do Devin.
+export const MANAGED_DATA_ACCOUNT_PROVIDERS = ['opencode', 'devin', 'muse'] as const
+export type ManagedDataAccountProvider = (typeof MANAGED_DATA_ACCOUNT_PROVIDERS)[number]
 
 export type ManagedDataAccountSummary = {
   id: string

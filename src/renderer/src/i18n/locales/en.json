@@ -36019,6 +36019,17 @@
     },
     "cli": {
       "registrationDisabled": "Orca Origin doesn't register the global orca command, so the official Orca keeps it. Terminals opened in Orca Origin already use its own CLI."
+    },
+    "muse": {
+      "install": "Install Muse",
+      "installHint": "Runs Meta’s official installer in a terminal",
+      "notInstalledTitle": "Muse isn’t installed on this computer",
+      "notInstalledBody": "Install Muse Code, then add a Meta account here to keep a separate sign-in per profile.",
+      "installing": "The Muse installer is running in a terminal. When it finishes, add an account here or run `muse login`.",
+      "noWorkspace": "Open a workspace to run this command. It was copied to the clipboard.",
+      "openFailed": "Could not open a terminal for this command.",
+      "addAccount": "Sign in with a Meta account",
+      "signingIn": "Approve the code in your browser. The new Muse account shows up here when sign-in finishes."
     }
   },
   "projectAgents": {

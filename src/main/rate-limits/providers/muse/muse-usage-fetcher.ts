@@ -11,6 +11,7 @@ import { hostShellEnvironment } from '../../../runtime/agent-session/environment
 import { resolveHiddenProbeCwd, withHiddenProbeCwdRecovery } from '../../../lib/hidden-probe-cwd'
 import { parseMuseUsageStdout } from './muse-usage-response'
 import { readMuseVersionFile, resolveMuseInstall } from './muse-install-layout'
+import { activeMuseProfileEnvironment } from '../../../origin/muse-accounts/muse-active-profile'
 
 // `muse usage --json` reads the subscription allowance without a model turn (Muse 1.4.13+).
 const MUSE_USAGE_ARGS: readonly string[] = ['usage', '--json']
@@ -91,7 +92,12 @@ export async function fetchMuseRateLimits(
 
   try {
     // Muse lives on the login-shell PATH, not Electron's.
-    const env = { ...(await resolveEnvironment()), ...MUSE_PROBE_ENV }
+    // ORCA-ORIGIN: lê o uso da conta Muse ativa (perfil gerenciado), não só a do sistema.
+    const env = {
+      ...(await resolveEnvironment()),
+      ...(options.resolveEnvironment ? {} : activeMuseProfileEnvironment()),
+      ...MUSE_PROBE_ENV
+    }
     const program = await resolve(TUI_AGENT_CONFIG.muse.detectCmd, {
       platform: options.platform ?? process.platform,
       env

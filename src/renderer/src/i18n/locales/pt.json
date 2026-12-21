@@ -36586,6 +36586,17 @@
     },
     "cli": {
       "registrationDisabled": "O Orca Origin não registra o comando global orca, que continua sendo do Orca oficial. Os terminais abertos no Orca Origin já usam o CLI dele."
+    },
+    "muse": {
+      "install": "Instalar Muse",
+      "installHint": "Roda o instalador oficial da Meta num terminal",
+      "notInstalledTitle": "O Muse não está instalado neste computador",
+      "notInstalledBody": "Instale o Muse Code e depois adicione aqui uma conta Meta para ter um login separado por perfil.",
+      "installing": "O instalador do Muse está rodando num terminal. Quando terminar, adicione uma conta aqui ou rode `muse login`.",
+      "noWorkspace": "Abra um workspace para rodar este comando. Ele foi copiado.",
+      "openFailed": "Não foi possível abrir um terminal para este comando.",
+      "addAccount": "Entrar com uma conta Meta",
+      "signingIn": "Aprove o código no navegador. A nova conta Muse aparece aqui quando o login terminar."
     }
   },
   "projectAgents": {

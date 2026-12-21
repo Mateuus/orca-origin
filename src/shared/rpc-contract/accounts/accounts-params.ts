@@ -7,7 +7,8 @@ import {
 
 export const ManagedDataAccountProviderParams = lazyZodSchema(() =>
   z.object({
-    provider: z.enum(['opencode', 'devin'])
+    // ORCA-ORIGIN: contas Muse gerenciadas.
+    provider: z.enum(['opencode', 'devin', 'muse'])
   })
 )
 export const AddDataAccountParams = lazyZodSchema(() =>

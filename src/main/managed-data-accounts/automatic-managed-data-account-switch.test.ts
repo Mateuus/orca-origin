@@ -39,7 +39,8 @@ afterEach(() => {
 })
 
 async function harness(
-  provider: ManagedDataAccountProvider,
+  // ORCA-ORIGIN: Muse fica fora da troca automática.
+  provider: Exclude<ManagedDataAccountProvider, 'muse'>,
   accounts: {
     id: string
     label: string

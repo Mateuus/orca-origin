@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { HandlerContext } from '../dispatch/dispatch'
@@ -76,6 +76,25 @@ export async function addDataAccount(
       rmSync(directory, { recursive: true, force: true })
     },
     async () => {
+      // ORCA-ORIGIN: o Muse grava o login em $XDG_CONFIG_HOME/muse/auth.json.
+      if (provider === 'muse') {
+        await login(
+          'muse',
+          ['login'],
+          { XDG_CONFIG_HOME: join(directory, 'config'), MUSE_NO_AUTO_UPDATE: '1' },
+          ctx.json,
+          session
+        )
+        session.registering = true
+        return ctx.client.call<ManagedDataAccountsState>('accounts.addDataFromHome', {
+          provider,
+          sourceDataHome: join(directory, 'config'),
+          // Sem --label, a conta recebe o e-mail Meta que o login gravou.
+          label: ctx.flags.has('label')
+            ? label.trim()
+            : (readMuseLoginEmail(directory) ?? label.trim())
+        })
+      }
       const dataHome = join(directory, 'data')
       await login(
         provider,
@@ -163,8 +182,11 @@ function readOpenCodeLoginOptions(
 }
 
 export async function listDataAccounts(ctx: HandlerContext, provider: unknown): Promise<void> {
-  if (provider !== 'opencode' && provider !== 'devin') {
-    throw new RuntimeClientError('invalid_argument', 'Use --agent opencode or --agent devin.')
+  if (provider !== 'opencode' && provider !== 'devin' && provider !== 'muse') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Use --agent opencode, --agent devin, or --agent muse.'
+    )
   }
   await assertDataAccountsSupported(ctx)
   const result =
@@ -181,4 +203,22 @@ export async function listDataAccounts(ctx: HandlerContext, provider: unknown): 
     }
     return formatDataAccounts(provider, state)
   })
+}
+
+// ORCA-ORIGIN: e-mail da conta Meta no auth.json do login temporário, para nomear o perfil.
+function readMuseLoginEmail(directory: string): string | undefined {
+  try {
+    let node: unknown = JSON.parse(
+      readFileSync(join(directory, 'config', 'muse', 'auth.json'), 'utf8')
+    )
+    for (const key of ['providers', 'meta', 'user_email']) {
+      node = typeof node === 'object' && node !== null ? Reflect.get(node, key) : undefined
+    }
+    const email = node
+    return typeof email === 'string' && email.trim() && email.length <= 120
+      ? email.trim()
+      : undefined
+  } catch {
+    return undefined
+  }
 }

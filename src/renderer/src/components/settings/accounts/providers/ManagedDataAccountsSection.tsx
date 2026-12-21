@@ -26,8 +26,10 @@ import { joinAccountDetails } from '../scope/accounts-pane-runtime'
 import { AccountCard } from '../account-card'
 import type { AccountsPanePaused } from '../accounts-pane-types'
 import { SavedAccountList } from '../provider-account-list'
+import { MuseInstallNotice } from '@/components/origin/muse/MuseInstallNotice'
+import { MuseAccountMenuItems } from '@/components/origin/muse/MuseAccountMenuItems'
 
-type Snapshot = { opencode?: ManagedDataAccountsState; devin?: ManagedDataAccountsState }
+type Snapshot = Partial<Record<ManagedDataAccountProvider, ManagedDataAccountsState>>
 
 function accountSearchText(account: ManagedDataAccountSummary): string {
   return [account.label, ...account.integrations].join(' ')
@@ -47,7 +49,10 @@ export function ManagedDataAccountsSection({
   const name =
     provider === 'opencode'
       ? t('auto.lib.agent.catalog.e7a4ca5103', 'OpenCode')
-      : t('auto.lib.agent.catalog.fc80296033', 'Devin')
+      : // ORCA-ORIGIN: seção de contas Muse.
+        provider === 'muse'
+        ? t('auto.lib.agent.catalog.muse_label', 'Muse')
+        : t('auto.lib.agent.catalog.fc80296033', 'Devin')
   const { query, match } = useAccountFilter(name)
   const [state, setState] = useState<ManagedDataAccountsState | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -166,6 +171,8 @@ export function ManagedDataAccountsSection({
             )}
           </div>
           <DropdownMenuSeparator />
+          {/* ORCA-ORIGIN: instalar o Muse também pelo menu de adicionar conta. */}
+          {provider === 'muse' && environmentId === null ? <MuseAccountMenuItems /> : null}
           <DropdownMenuItem
             onSelect={(event) => {
               event.preventDefault()
@@ -214,6 +221,8 @@ export function ManagedDataAccountsSection({
           {error}
         </p>
       )}
+      {/* ORCA-ORIGIN: oferta de instalar o Muse Code neste computador. */}
+      {provider === 'muse' ? <MuseInstallNotice local={environmentId === null} /> : null}
       <SavedAccountList
         accounts={accounts}
         resetKey={`${provider}:${environmentId ?? 'local'}`}
@@ -221,7 +230,10 @@ export function ManagedDataAccountsSection({
         getSearchText={accountSearchText}
         renderAccount={(account) => {
           const isActive = state?.activeAccountId === account.id
-          const integrations = account.integrations.join(', ')
+          // ORCA-ORIGIN: na conta Muse o detalhe é o e-mail, que pode já ser o nome.
+          const integrations = account.integrations
+            .filter((integration) => integration !== account.label)
+            .join(', ')
           const label = joinAccountDetails([name, account.label, integrations])
           return (
             <AccountCard
@@ -229,7 +241,10 @@ export function ManagedDataAccountsSection({
               title={account.label}
               label={label}
               active={isActive}
-              paused={pausedAccounts?.isPaused(provider, account.id) === true}
+              paused={
+                // ORCA-ORIGIN: Muse fica fora da troca automática.
+                provider !== 'muse' && pausedAccounts?.isPaused(provider, account.id) === true
+              }
               detail={integrations || undefined}
               onSelect={() => void mutate('select', account.id)}
               selecting={selecting === account.id}

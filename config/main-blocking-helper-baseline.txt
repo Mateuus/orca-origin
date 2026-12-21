@@ -658,7 +658,7 @@
 1 src/main/linear/projects/linear-project-team-queries.ts
 5 src/main/linear/teams/linear-team-queries.ts
 6 src/main/macos-permissions/macos-tcc-prompt-notice.ts
-7 src/main/managed-data-accounts/credential-capture.ts
+8 src/main/managed-data-accounts/credential-capture.ts # ORCA-ORIGIN: + captura do login Muse, uma vez por `orca account add`
 1 src/main/managed-data-accounts/profile-removal.ts
 2 src/main/managed-data-accounts/service.ts
 2 src/main/managed-server/activation/orcad-activation-fence-hold.ts
@@ -854,6 +854,7 @@
 2 src/main/orcad/serve-startup/orcad-ws-port-policy.ts
 4 src/main/orcad/updates/orcad-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installOrcadBundle (held-fence token file) and the per-generation daemon probes
 1 src/main/orcad/updates/orcad-terminal-restart-safety.ts # user-started update install only, never startup or a poll: the per-generation daemon probe before the server stops
+1 src/main/origin/muse-accounts/muse-account-profile.ts # ORCA-ORIGIN: escrita segura do auth.json, uma vez por `orca account add`
 1 src/main/persistence/atomic-snapshot-writer.ts # quit-time writeSync: renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
 7 src/main/persistence/loading-store/profile-loading/loaded-state-parsing.ts
 2 src/main/persistence/loading-store/profile-loading/prepare-loaded-terminal-settings.ts

@@ -34,7 +34,8 @@ export const DATA_ACCOUNT_METHODS = [
       // A person picked this profile: limits that ended before now no longer switch it.
       const store = runtime.requireStore?.()
       const settings = store?.getSettings()
-      if (settings) {
+      // ORCA-ORIGIN: Muse não tem troca automática, então não há cortes a dispensar.
+      if (settings && params.provider !== 'muse') {
         store?.updateSettings?.(dismissAutomaticAccountSwitchCuts(settings, [params.provider]))
       }
       return state

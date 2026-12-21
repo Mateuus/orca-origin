@@ -3,6 +3,8 @@ type OriginalManagedDataAccountEnv = {
   XDG_STATE_HOME: string | null
   OPENCODE_AUTH_CONTENT: string | null
   OPENCODE_DB: string | null
+  // ORCA-ORIGIN: perfis Muse trocam o XDG_CONFIG_HOME; snapshots antigos não têm o campo.
+  XDG_CONFIG_HOME?: string | null
   inlineAuthReference?: string
 }
 
@@ -31,6 +33,9 @@ function parseOriginalEnvironment(value: unknown): OriginalManagedDataAccountEnv
   ) {
     return undefined
   }
+  if (record.XDG_CONFIG_HOME !== undefined && !isNullableString(record.XDG_CONFIG_HOME)) {
+    return undefined
+  }
   const ref = record.inlineAuthReference
   if (ref !== undefined && (typeof ref !== 'string' || !UUID_RE.test(ref))) {
     return undefined
@@ -40,6 +45,7 @@ function parseOriginalEnvironment(value: unknown): OriginalManagedDataAccountEnv
     XDG_STATE_HOME: record.XDG_STATE_HOME,
     OPENCODE_AUTH_CONTENT: record.OPENCODE_AUTH_CONTENT,
     OPENCODE_DB: record.OPENCODE_DB,
+    ...(record.XDG_CONFIG_HOME !== undefined ? { XDG_CONFIG_HOME: record.XDG_CONFIG_HOME } : {}),
     ...(ref !== undefined ? { inlineAuthReference: ref } : {})
   }
 }
@@ -48,7 +54,9 @@ export const MANAGED_DATA_ACCOUNT_BASELINE_ENV_KEYS = [
   'XDG_DATA_HOME',
   'XDG_STATE_HOME',
   'OPENCODE_AUTH_CONTENT',
-  'OPENCODE_DB'
+  'OPENCODE_DB',
+  // ORCA-ORIGIN: base do XDG_CONFIG_HOME que um perfil Muse substitui.
+  'XDG_CONFIG_HOME'
 ] as const
 
 export function captureManagedDataAccountOriginalEnvironment(
@@ -70,6 +78,11 @@ export function restoreManagedDataAccountEnvironment(
   resolveInlineAuth?: (reference: string) => string | undefined
 ): void {
   const provider = environment.ORCA_DATA_ACCOUNT_PROVIDER
+  // ORCA-ORIGIN: perfil Muse marca só o XDG_CONFIG_HOME.
+  if (provider === 'muse') {
+    restoreMuseProfileEnvironment(environment, restoreOriginal)
+    return
+  }
   const dataHome = environment.ORCA_DATA_ACCOUNT_DATA_HOME
   if (!dataHome) {
     // A System-store resume marks only the provider.
@@ -120,6 +133,33 @@ export function restoreManagedDataAccountEnvironment(
   }
   delete environment.ORCA_DATA_ACCOUNT_DATA_HOME
   delete environment.ORCA_DATA_ACCOUNT_STATE_HOME
+  delete environment.ORCA_DATA_ACCOUNT_PROVIDER
+  delete environment[ORIGINAL_ENV]
+}
+
+// ORCA-ORIGIN: devolve o XDG_CONFIG_HOME original de um terminal aberto num perfil Muse.
+function restoreMuseProfileEnvironment(
+  environment: Record<string, string | undefined>,
+  restoreOriginal: boolean
+): void {
+  const configHome = environment.ORCA_DATA_ACCOUNT_CONFIG_HOME
+  let original: OriginalManagedDataAccountEnv | undefined
+  try {
+    if (restoreOriginal) {
+      original = parseOriginalEnvironment(JSON.parse(environment[ORIGINAL_ENV] ?? 'null'))
+    }
+  } catch {
+    // Sem snapshot: só retira o valor que o perfil pôs.
+  }
+  if (configHome !== undefined && environment.XDG_CONFIG_HOME === configHome) {
+    const value = original?.XDG_CONFIG_HOME
+    if (typeof value === 'string') {
+      environment.XDG_CONFIG_HOME = value
+    } else {
+      delete environment.XDG_CONFIG_HOME
+    }
+  }
+  delete environment.ORCA_DATA_ACCOUNT_CONFIG_HOME
   delete environment.ORCA_DATA_ACCOUNT_PROVIDER
   delete environment[ORIGINAL_ENV]
 }

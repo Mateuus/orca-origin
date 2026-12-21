@@ -1,6 +1,7 @@
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
 import { getManagedDataAccountService, type ManagedDataAccountService } from './service'
+import { applyMuseProfileEnvironment } from '../origin/muse-accounts/muse-profile-launch'
 import { MANAGED_DATA_ACCOUNT_BASELINE_ENV_KEYS } from '../../shared/agent-launch/environment/managed-data-account-environment'
 import { getAgentLaunchExecutableName } from '../../shared/agent-launch/startup/agent-command-line-intent'
 import {
@@ -29,11 +30,22 @@ export function applyManagedDataAccountEnvironment(
   }
   const agent = options.launchAgent ?? getAgentLaunchExecutableName(options.launchCommand)
   const provider =
-    agent === 'opencode' || agent === 'opencode2' ? 'opencode' : agent === 'devin' ? 'devin' : null
+    agent === 'opencode' || agent === 'opencode2'
+      ? 'opencode'
+      : agent === 'devin'
+        ? 'devin'
+        : // ORCA-ORIGIN: terminais Muse também abrem no perfil escolhido.
+          agent === 'muse'
+          ? 'muse'
+          : null
   if (!provider) {
     return
   }
   const selected = managedAccountLaunchEnvironment(service, provider, requestedAccountId)
+  if (provider === 'muse') {
+    applyMuseProfileEnvironment(service, environment, selected)
+    return
+  }
   if (!selected.XDG_DATA_HOME) {
     if (provider === 'opencode' && requestedAccountId === SYSTEM_DATA_ACCOUNT_RESUME_ID) {
       // Later launch checks can't see the consumed request; a bare marker means the System store.

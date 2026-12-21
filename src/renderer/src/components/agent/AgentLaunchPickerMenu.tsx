@@ -12,6 +12,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { choiceMatches, type AgentPickerChoice } from './agent-picker-search-rows'
 import { useTranslate } from '@/i18n/use-translate'
 import { retireAgentPickerDrafts, type AgentPickerSetupIdentity } from './AgentLaunchSetupButton'
+import { MuseInstallMenuItem } from '@/components/origin/muse/MuseInstallMenuItem'
 import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
 import {
   useAgentPickerInventoryEntries,
@@ -295,6 +296,10 @@ export function AgentLaunchPickerMenu({
               {choice.label}
             </DropdownMenuItem>
           ))}
+          {/* ORCA-ORIGIN: oferta de instalar o Muse quando ele não foi detectado. */}
+          {!query.trim() && mode !== 'select' ? (
+            <MuseInstallMenuItem model={model} disabled={disabled} />
+          ) : null}
           {!zeroReady &&
           !showBlankTerminal &&
           !visible.length &&

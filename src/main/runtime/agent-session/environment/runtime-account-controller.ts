@@ -142,12 +142,12 @@ export class RuntimeAccountController {
     return readRuntimeAccountsSnapshot(this.requireServices(), readStreamDataAccountsSnapshot)
   }
 
-  dataAccountsSnapshot(): Pick<AccountsSnapshot, 'opencode' | 'devin'> {
+  dataAccountsSnapshot(): Pick<AccountsSnapshot, ManagedDataAccountProvider> {
     if (!hasAppEnvironment()) {
       return {}
     }
-    const service = getManagedDataAccountService()
-    return { opencode: service.list('opencode'), devin: service.list('devin') }
+    const s = getManagedDataAccountService() // ORCA-ORIGIN: inclui os perfis Muse.
+    return { opencode: s.list('opencode'), devin: s.list('devin'), muse: s.list('muse') }
   }
 
   addDataFromHome(
