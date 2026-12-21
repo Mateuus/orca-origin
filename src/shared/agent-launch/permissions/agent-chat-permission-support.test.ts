@@ -35,7 +35,8 @@ const FALLBACKS: Partial<
   gemini: { 'accept-edits': 'ask', auto: 'ask' },
   cline: { 'accept-edits': 'ask', auto: 'ask' },
   dsh: { 'accept-edits': 'ask', auto: 'ask' },
-  'qoder-cn': { 'accept-edits': 'ask', auto: 'ask' }
+  'qoder-cn': { 'accept-edits': 'ask', auto: 'ask' },
+  muse: { 'accept-edits': 'ask' } // ORCA-ORIGIN: o Muse não tem um modo que só aceite edições
 }
 
 describe('savedChatPermissionMode', () => {
@@ -56,7 +57,7 @@ describe('savedChatPermissionMode', () => {
       }
     }
 
-    expect(agentsWithModes).toHaveLength(23)
+    expect(agentsWithModes).toHaveLength(24) // ORCA-ORIGIN: + muse
     expect(agentsWithoutModes).toEqual(['pi', 'aug'])
   })
 })

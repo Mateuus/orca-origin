@@ -44,7 +44,8 @@ describe('standing instructions on every start', () => {
       devin: false,
       codebuddy: true,
       dsh: true,
-      'qoder-cn': true
+      'qoder-cn': true,
+      muse: false // ORCA-ORIGIN: o Muse ainda não recebe instruções fixas do Orca
     })
   })
 
